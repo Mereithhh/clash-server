@@ -17,7 +17,6 @@ jobs:
           fetch-depth: 0
       - name: Get version
         id: get_version
-        run: |
         run: echo ::set-output name=VERSION::${GITHUB_REF/refs\/tags\//}
       - name: 展示版本
         run: echo ${{ steps.get_version.outputs.VERSION }}

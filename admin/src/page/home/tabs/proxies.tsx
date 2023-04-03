@@ -179,6 +179,10 @@ export default function ProxyTab() {
   return <div>
     <ModalForm initialValues={showEditModal ? curObj : undefined} title="新增"
       open={showCreateModal || showEditModal}
+      modalProps={{
+        destroyOnClose: true,
+      }}
+      syncToInitialValues={false}
       onOpenChange={(open) => {
         if (showCreateModal) {
           setShowCreateModal(open)
@@ -196,18 +200,21 @@ export default function ProxyTab() {
           if (data.status == "success") {
             message.success("新增成功");
             actionRef.current?.reload();
+            return true;
           } else {
             message.error("新增失败");
+            return false;
           }
-          return true;
         } else {
           const toUpload = calDto(vals);
           const { status } = await updateNode(curObj._id, toUpload);
           if (status == "success") {
             message.success("编辑成功");
             actionRef.current?.reload();
+            return true;
           } else {
             message.error("编辑失败");
+            return false;
           }
         }
 

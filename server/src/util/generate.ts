@@ -29,6 +29,13 @@ export interface GenerateConfig {
   groups?: GroupItem[]
 }
 export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
+  proxies = proxies.map((item: any) => {
+    if (item._doc) {
+      return { ...item._doc, _id: undefined };
+    } else {
+      return { ...item._doc, _id: undefined }
+    }
+  }).filter((item: any) => !!item.clashRule).map(item => yaml.load(item.clashRule));
   const { withCorp = false, groups = [] } = config || {};
   const template = loadTemplate();
   template.proxies = [...template.proxies, ...proxies];
@@ -87,6 +94,7 @@ const getBaseGroup = (proxies: ProxyItem[]) => {
     },
     {
       name: "自动测速",
+      type: "url-test",
       proxies: proxies.map(p => p.name),
     }
   ]

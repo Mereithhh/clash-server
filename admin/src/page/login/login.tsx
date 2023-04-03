@@ -3,15 +3,18 @@ import {
   ProFormText,
 } from '@ant-design/pro-components';
 import { login } from '../../utils/api';
+import { message } from 'antd';
 export default function Login() {
   return <div>
     <LoginFormPage title="订阅规则管理"
       onFinish={async (vals) => {
+        const { data, status } = await login(vals);
 
-        const { data } = await login(vals);
-        if (data) {
+        if (status == "success") {
           localStorage.setItem('token', data);
-          window.location.href = '/';
+          // window.location.href = '/';
+        } else {
+          message.error("登录失败");
         }
         return true;
       }}>

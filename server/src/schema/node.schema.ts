@@ -1,0 +1,28 @@
+
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { HydratedDocument } from 'mongoose';
+
+export type NodeDocument = HydratedDocument<Node>;
+
+@Schema()
+export class Node {
+  @Prop()
+  name: string;
+
+  @Prop()
+  type: string;
+
+  @Prop()
+  link: string;
+
+  @Prop()
+  clushRule: string;
+
+  @Prop()
+  socksRule: string;
+
+  @Prop()
+  v2rayRule: string;
+}
+
+export const NodeSchema = SchemaFactory.createForClass(Node);

@@ -38,7 +38,7 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            "docker.io/mereith/proxy-manager:test-${{ steps.get_version.outputs.VERSION }}"
+            "docker.io/mereith/proxy-manager:${{ steps.get_version.outputs.VERSION }}"
       - name: 部署到环境
         uses: steebchen/kubectl@v2.0.0
         with:

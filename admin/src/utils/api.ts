@@ -51,3 +51,35 @@ export const getSub = async (option: {
   })
   return data;
 }
+export const getGroup = async () => {
+  const { data } = await axios.get("/api/group", {
+    headers: {
+      token: localStorage.getItem("token")
+    }
+  })
+  return data;
+}
+export const addGroup = async (group: any) => {
+  const { data } = await axios.post("/api/group", group, {
+    headers: {
+      token: localStorage.getItem("token")
+    }
+  })
+  return data;
+}
+export const deleteGroup = async (id: string) => {
+  const { data } = await axios.delete("/api/group/" + id, {
+    headers: {
+      token: localStorage.getItem("token")
+    }
+  })
+  return data;
+}
+export const updateGroup = async (id: string, group: any) => {
+  const { data } = await axios.put("/api/group/" + id, group, {
+    headers: {
+      token: localStorage.getItem("token")
+    }
+  })
+  return data;
+}

@@ -47,7 +47,23 @@ export class SubController {
     const allProxies = await this.nodeProvider.findAll();
     const proxies = allProxies.filter((item: any) => sub.proxyIds.includes(item._id));
     const allGroups = await this.groupProvider.findAll();
-    const groups = allGroups.filter((item: any) => sub.groupIds.includes(item._id));
+    const groupsRaw = allGroups.filter((item: any) => sub.groupIds.includes(item._id));
+    const groups: any = [];
+    for (const each of groupsRaw) {
+      const gproxies = allProxies.filter((item: any) => each.proxies.includes(item._id)).map((p: any) => {
+        if (p._doc) {
+          return p._doc.name;
+        } else {
+          return p.name;
+        }
+      })
+      const group = {
+        name: each.name,
+        type: each.type,
+        proxies: gproxies,
+      }
+      groups.push(group);
+    }
     const yamlString = generate(proxies, {
       withCorp: sub.withCorp,
       groups,

@@ -81,7 +81,7 @@ const addExtraGroup = (template: any, groups: GroupItem[]) => {
     }
   })
   const oldGroup = template['proxy-groups'];
-  oldGroup[0].proxies = [...oldGroup[0].proxies[0], ...extraGroups.map(g => g.name), ...oldGroup[0].proxies.slice(1)];
+  oldGroup[0].proxies = [oldGroup[0].proxies[0], ...extraGroups.map(g => g.name), ...oldGroup[0].proxies.slice(1)];
   template['proxy-groups'] = [...oldGroup, ...extraGroups];
 }
 

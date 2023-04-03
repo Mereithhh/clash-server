@@ -8,3 +8,11 @@ body {
 #root {
   height: 100%;
 }
+.view-detail pre {
+  background-color: #f5f5f5;
+  margin-left: 10px;
+  padding: 8px;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  word-wrap: break-all;
+}

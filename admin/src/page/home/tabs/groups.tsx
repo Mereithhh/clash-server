@@ -1,0 +1,149 @@
+import { ModalForm, ProFormSelect, ProFormText, ProTable } from "@ant-design/pro-components";
+import { addGroup, deleteGroup, getGroup, getNodes, updateGroup } from "../../../utils/api";
+import { Button, Modal, Space, Tag, message } from "antd";
+import { useEffect, useRef, useState } from "react";
+
+export default function GroupTab() {
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [nodes, setNodes] = useState<any>([]);
+  const [curId, setCurId] = useState("");
+  const fetchNodes = async () => {
+    const { data } = await getNodes();
+    setNodes(data);
+  }
+  useEffect(() => {
+    fetchNodes()
+  }, [])
+  const actionRef: any = useRef();
+  const columns = [
+    {
+      title: "ID",
+      dataIndex: "_id",
+      width: 250
+    }, {
+      title: "名称",
+      dataIndex: "name"
+    }, {
+      title: "类型",
+      width: 100,
+      dataIndex: "type",
+      render: (type: string) => {
+        const map: any = {
+          "url-test": "green",
+          "fallback": "blue",
+          "selector": "purple",
+        }
+        return <Tag color={map[type] || "gray"}>{type}</Tag>
+      }
+    }, {
+      title: "代理",
+      dataIndex: "proxies",
+      render: (proxies: any) => {
+        return <Space>{proxies.map((item: any) => {
+          return <Tag key={item}>{nodes.find((node: any) => node._id == item)?.name || item}</Tag>
+        })}</Space>
+      }
+    }, {
+      title: "操作",
+      width: 120,
+      render: (_: any, record: any) => {
+        return <Space>
+          <a type="link" onClick={() => {
+            setCurId(record._id);
+            setShowEditModal(true)
+          }}>编辑</a>
+          <a type="link" onClick={() => {
+            Modal.confirm({
+              title: "删除",
+              content: "确定删除吗？",
+              onOk: async () => {
+                const { status } = await deleteGroup(record._id);
+                if (status == "success") {
+                  message.success("删除成功");
+                  actionRef.current.reload();
+                } else {
+                  message.error("删除失败");
+                }
+              }
+            });
+          }}>删除</a>
+        </Space>
+      }
+    }
+  ]
+  return <>
+    <ProTable search={false} pagination={{
+      hideOnSinglePage: true
+    }} actionRef={actionRef} columns={columns as any}
+      toolBarRender={() => {
+        return [<Button key="add" type="primary" onClick={() => setShowAddModal
+          (true)}>新增</Button>]
+      }}
+      request={async () => {
+        const { data, status } = await getGroup();
+        return {
+          data,
+          success: status == "success"
+          , total: data.length
+        }
+
+      }} ></ProTable>
+    <ModalForm open={showAddModal || showEditModal} onOpenChange={(o) => {
+      if (showAddModal) setShowAddModal(o);
+      if (showEditModal) setShowEditModal(o);
+    }} onFinish={async (vals) => {
+      const mode = showAddModal ? "add" : "edit";
+      if (mode == "add") {
+        const { status } = await addGroup(vals);
+        if (status == "success") {
+          message.success("添加成功");
+          actionRef.current.reload();
+          return true;
+        } else {
+          message.error("添加失败");
+          return false;
+        }
+      } else {
+        const { status } = await updateGroup(curId, vals);
+        if (status == "success") {
+          message.success("修改成功");
+          actionRef.current.reload();
+          return true;
+        }
+        else {
+          message.error("修改失败");
+          return false;
+        }
+      }
+    }}>
+      <ProFormText name="name" label="名称" />
+      <ProFormSelect name="type" label="类型" request={async () => {
+        return [
+          {
+            label: "url-test",
+            value: "url-test"
+          }, {
+            label: "fallback",
+            value: "fallback"
+          }, {
+            label: "selector",
+            value: "selector"
+          }
+        ]
+      }} />
+      <ProFormSelect label="包含代理" mode="multiple" name="proxies" request={async () => {
+        const { data, status } = await getNodes();
+        if (status == "success") {
+          return data.map((item: any) => {
+            return {
+              label: item.name,
+              value: item._id
+            }
+          })
+        }
+        return [];
+      }} />
+    </ModalForm>
+  </>
+}

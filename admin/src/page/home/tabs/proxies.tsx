@@ -44,6 +44,9 @@ export default function ProxyTab() {
     {
       title: "名称",
       dataIndex: 'name',
+      render: (name: string) => {
+        return <a onClick={() => { copyToClipboard(name) }}>{name}</a>
+      }
     },
     {
       title: 'Hysteria 链接',
@@ -220,10 +223,6 @@ export default function ProxyTab() {
                 withGroup: true,
               })
             }}>自用订阅</Button>
-            <Button onClick={() => {
-              localStorage.removeItem("token");
-              window.location.href = "/";
-            }}>登出</Button>
           </Space>
         ]
       }}

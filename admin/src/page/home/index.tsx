@@ -2,21 +2,41 @@ import { PageContainer } from "@ant-design/pro-components";
 import { useState } from "react";
 import ProxyTab from "./tabs/proxies";
 import GroupTab from "./tabs/groups";
+import NoteTab from "./tabs/note";
+import { Space, Button } from "antd";
 
 
 export default function Home() {
-  const [tab, setTab] = useState('proxy')
+  const [tab, setTab] = useState(() => {
+    const tab = localStorage.getItem('tab')
+    if (tab) {
+      return tab
+    } else {
+      return "proxy"
+    }
+  })
   const tabMap: any = {
     proxy: <ProxyTab />,
-    group: <GroupTab />
+    group: <GroupTab />,
+    note: <NoteTab />
   }
-  return <PageContainer tabActiveKey={tab} onTabChange={(key) => setTab(key)} tabList={[
+  return <PageContainer title="代理管理面板 By Mereith" extra={<Space><Button onClick={() => {
+    localStorage.removeItem('token')
+    window.location.reload()
+
+  }}>登出</Button></Space>} tabActiveKey={tab} onTabChange={(key) => {
+    setTab(key);
+    localStorage.setItem('tab', key)
+  }} tabList={[
     {
       tab: "代理管理",
       key: "proxy"
     }, {
       tab: "分组管理",
       key: "group"
+    }, {
+      tab: "备忘",
+      key: "note"
     }
   ]}>
     {tabMap[tab]}

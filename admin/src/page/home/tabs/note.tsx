@@ -1,0 +1,51 @@
+import { Card } from "antd";
+import { copyToClipboard } from "../../../utils/copy";
+
+export default function NoteTab() {
+  const notes: any = {
+    "Hysteria 项目地址": "https://hysteria.network/zh/docs/optimizations/",
+    "一键脚本项目地址": "https://github.com/emptysuns/Hi_Hysteria",
+    "脚本命令": "bash <(curl -fsSL https://git.io/hysteria.sh)",
+    "clash meta 客户端下载地址": {
+      "仓库 Release": "https://github.com/MetaCubeX/Clash.Meta/releases",
+      "Windows x64": `${window.location.origin}/clash-meta/clash.meta-windows-amd64-v1.14.3.zip`,
+      "Windows arm64": `${window.location.origin}/clash-meta/clash.meta-windows-ard64-v1.14.3.zip`,
+      "Linux x64": `${window.location.origin}/clash-meta/clash.meta-linux-amd64-v1.14.3.gz`,
+      "Linux arm64": `${window.location.origin}/clash-meta/clash.meta-linux-arm64-v1.14.3.gz`,
+      "MacOS intel": `${window.location.origin}/clash-meta/clash.meta-darwin-amd64-v1.14.3.gz`,
+      "MacOS m1": `${window.location.origin}/clash-meta/clash.meta-darwin-arm64-v1.14.3.gz`,
+    }
+  }
+  const onClick = (s: string) => {
+    const isUrl = s.startsWith('http')
+    if (isUrl) {
+      window.open(s, "_blank")
+    }
+    else {
+      copyToClipboard(s)
+    }
+  }
+  return <Card title="Hysteria 备忘">
+    {
+      Object.keys(notes).map((key) => {
+        return <Card.Grid hoverable={false} key={key} style={{ width: '50%' }}>
+          <h3>{key}</h3>
+          <p>{(() => {
+            if (typeof notes[key] === 'string') {
+              return <span className="copy-text" onClick={() => onClick(notes[key])}>{notes[key]}</span>
+            } else {
+              return <ul>
+                {
+                  Object.keys(notes[key]).map((k) => {
+                    return <li className="copy-text" onClick={() => onClick(notes[key][k])} key={k}><a href={notes[key][k]} target="_blank">{k}</a></li>
+                  })
+                }
+              </ul>
+            }
+          })()}
+          </p>
+        </Card.Grid>
+      })
+    }
+  </Card>
+}

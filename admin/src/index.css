@@ -16,3 +16,10 @@ body {
   white-space: pre-wrap;
   word-wrap: break-all;
 }
+.copy-text {
+  cursor: pointer;
+
+}
+.copy-text:hover{
+  color: #1890ff;
+}

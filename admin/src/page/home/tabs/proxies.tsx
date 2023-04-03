@@ -1,14 +1,39 @@
 import ProTable from "@ant-design/pro-table";
-import { addNode, deleteNode, getNodes, getSub } from "../../../utils/api";
+import { addNode, deleteNode, getNodes, getSub, updateNode } from "../../../utils/api";
 import { Button, Modal, Space, Tag, Typography, message } from "antd";
 import { useRef, useState } from "react";
-import { ModalForm, ProFormText } from "@ant-design/pro-form";
+import { ModalForm, ProFormText, ProFormTextArea } from "@ant-design/pro-form";
 import { parseLink } from "../../../utils/parse";
 import { copyToClipboard } from "../../../utils/copy";
 
 export default function ProxyTab() {
   const actionRef = useRef<any>();
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [curObj, setCurObj] = useState<any>({})
+  const calDto = (vals: any) => {
+    if (!vals.link) {
+      return {
+        ...vals,
+        type: "socks"
+      }
+    } else {
+      if (vals.clashRule) {
+        return {
+          ...vals,
+          type: "hysteria"
+        }
+      } else {
+        const { clashRule } = parseLink(vals.link, vals.name);
+        return {
+          ...vals,
+          type: "hysteria",
+          clashRule
+        }
+      }
+
+    }
+  }
   const fetchSub = async (config: any) => {
     const { data, status } = await getSub(config)
     if (status == "success") {
@@ -85,7 +110,7 @@ export default function ProxyTab() {
     {
       title: "操作",
       dataIndex: 'action',
-      width: 120,
+      width: 150,
       render: (record: any, records: any) => {
         return <Space size={"large"}>
           <a onClick={async () => {
@@ -125,6 +150,10 @@ export default function ProxyTab() {
 
             })
           }}>查看</a>
+          <a onClick={() => {
+            setCurObj(records);
+            setShowEditModal(true)
+          }}>编辑</a>
           <a onClick={async () => {
             Modal.confirm({
               title: "确认删除",
@@ -148,37 +177,40 @@ export default function ProxyTab() {
     }
   ]
   return <div>
-    <ModalForm title="新增"
-      open={showCreateModal}
+    <ModalForm initialValues={showEditModal ? curObj : undefined} title="新增"
+      open={showCreateModal || showEditModal}
       onOpenChange={(open) => {
-        setShowCreateModal(open);
+        if (showCreateModal) {
+          setShowCreateModal(open)
+        }
+        if (showEditModal) {
+          setShowEditModal(open)
+        }
       }}
 
       onFinish={async (vals) => {
-        let toUpload;
-        if (!vals.link) {
-          toUpload = {
-            ...vals,
-            type: "socks"
+        const mode = showCreateModal ? "create" : "edit";
+        if (mode == "create") {
+          const toUpload = calDto(vals);
+          const data = await addNode(toUpload);
+          if (data.status == "success") {
+            message.success("新增成功");
+            actionRef.current?.reload();
+          } else {
+            message.error("新增失败");
           }
+          return true;
         } else {
-          const { clashRule } = parseLink(vals.link, vals.name);
-          toUpload = {
-            ...vals,
-            type: "hysteria",
-            clashRule
+          const toUpload = calDto(vals);
+          const { status } = await updateNode(curObj._id, toUpload);
+          if (status == "success") {
+            message.success("编辑成功");
+            actionRef.current?.reload();
+          } else {
+            message.error("编辑失败");
           }
         }
 
-        const data = await addNode(toUpload);
-        if (data.status == "success") {
-          message.success("新增成功");
-          actionRef.current?.reload();
-
-        } else {
-          message.error("新增失败");
-        }
-        return true;
       }}>
       <ProFormText
         name="name"
@@ -195,6 +227,17 @@ export default function ProxyTab() {
         name="link"
         label="Hysteria 链接"
         placeholder="请输入 Hysteria 链接"
+      />
+      <ProFormTextArea
+        name="clashRule"
+        label="clash 规则"
+        placeholder="请输入 clash 规则"
+        fieldProps={{
+          autoSize: {
+            minRows: 10,
+            maxRows: 20,
+          }
+        }}
       />
       <ProFormText
         name="socksRule"

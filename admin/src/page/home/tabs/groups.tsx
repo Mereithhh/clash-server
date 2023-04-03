@@ -7,7 +7,7 @@ export default function GroupTab() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [nodes, setNodes] = useState<any>([]);
-  const [curId, setCurId] = useState("");
+  const [curObj, setCurObj] = useState<any>({});
   const fetchNodes = async () => {
     const { data } = await getNodes();
     setNodes(data);
@@ -50,7 +50,7 @@ export default function GroupTab() {
       render: (_: any, record: any) => {
         return <Space>
           <a type="link" onClick={() => {
-            setCurId(record._id);
+            setCurObj(record);
             setShowEditModal(true)
           }}>编辑</a>
           <a type="link" onClick={() => {
@@ -89,36 +89,38 @@ export default function GroupTab() {
         }
 
       }} ></ProTable>
-    <ModalForm open={showAddModal || showEditModal} onOpenChange={(o) => {
-      if (showAddModal) setShowAddModal(o);
-      if (showEditModal) setShowEditModal(o);
-    }} onFinish={async (vals) => {
-      const mode = showAddModal ? "add" : "edit";
-      if (mode == "add") {
-        const { status } = await addGroup(vals);
-        if (status == "success") {
-          message.success("添加成功");
-          actionRef.current.reload();
-          return true;
+    <ModalForm
+      initialValues={showEditModal ? curObj : undefined}
+      open={showAddModal || showEditModal} onOpenChange={(o) => {
+        if (showAddModal) setShowAddModal(o);
+        if (showEditModal) setShowEditModal(o);
+      }} onFinish={async (vals) => {
+        const mode = showAddModal ? "add" : "edit";
+        if (mode == "add") {
+          const { status } = await addGroup(vals);
+          if (status == "success") {
+            message.success("添加成功");
+            actionRef.current.reload();
+            return true;
+          } else {
+            message.error("添加失败");
+            return false;
+          }
         } else {
-          message.error("添加失败");
-          return false;
+          const { status } = await updateGroup(curObj._id, vals);
+          if (status == "success") {
+            message.success("修改成功");
+            actionRef.current.reload();
+            return true;
+          }
+          else {
+            message.error("修改失败");
+            return false;
+          }
         }
-      } else {
-        const { status } = await updateGroup(curId, vals);
-        if (status == "success") {
-          message.success("修改成功");
-          actionRef.current.reload();
-          return true;
-        }
-        else {
-          message.error("修改失败");
-          return false;
-        }
-      }
-    }}>
-      <ProFormText name="name" label="名称" />
-      <ProFormSelect name="type" label="类型" request={async () => {
+      }}>
+      <ProFormText name="name" required label="名称" rules={[{ required: true, message: "请填写名称" }]} />
+      <ProFormSelect name="type" required label="类型" rules={[{ required: true, message: "请选择类型" }]} request={async () => {
         return [
           {
             label: "url-test",
@@ -132,7 +134,7 @@ export default function GroupTab() {
           }
         ]
       }} />
-      <ProFormSelect label="包含代理" mode="multiple" name="proxies" request={async () => {
+      <ProFormSelect label="包含代理" required mode="multiple" rules={[{ required: true, message: "请选择包含的代理" }]} name="proxies" request={async () => {
         const { data, status } = await getNodes();
         if (status == "success") {
           return data.map((item: any) => {

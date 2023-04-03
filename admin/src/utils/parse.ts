@@ -52,6 +52,7 @@ const getClashRule = (obj: any) => {
   result["disable_mtu_discovery"] = true;
   result["fast-open"] = true;
   const yamlStr = yaml.dump(result);
+  console.log(yamlStr);
   return yamlStr;
 
 }

@@ -5,11 +5,11 @@ import {
 import { login } from '../../utils/api';
 import { message } from 'antd';
 export default function Login() {
-  return <div>
-    <LoginFormPage title="订阅规则管理"
+  return <div >
+    <LoginFormPage
+      title="订阅规则管理"
       onFinish={async (vals) => {
         const { data, status } = await login(vals);
-
         if (status == "success") {
           localStorage.setItem('token', data);
           window.location.href = '/';

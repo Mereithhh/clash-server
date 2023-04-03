@@ -1,0 +1,57 @@
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { AuthGuard } from 'src/guard/auth.guard';
+import { GroupProvider } from 'src/provider/group.provider';
+import { NodeProvider } from 'src/provider/node.provider';
+import { SubProvider } from 'src/provider/sub.provider';
+import { GetSubDto, SubQuery, generate } from 'src/util/generate';
+
+
+@Controller('/api/sub')
+export class SubController {
+  constructor(private readonly nodeProvider: NodeProvider, private readonly groupProvider: GroupProvider, private readonly subProvider: SubProvider) { }
+  @UseGuards(AuthGuard)
+  @Post()
+  async getSubLink(@Body() body: GetSubDto) {
+    const { proxyId, withCorp, withGroup } = body;
+    const GetSubLinkQuery: SubQuery = {
+      proxyIds: [],
+      withCorp,
+      groupIds: [],
+    };
+    if (proxyId) {
+      GetSubLinkQuery.proxyIds.push(proxyId);
+    } else {
+      const allProxy = await this.nodeProvider.findAll();
+      GetSubLinkQuery.proxyIds = allProxy.map((item: any) => item._id);
+    }
+    if (withGroup) {
+      const allGroup = await this.groupProvider.findAll();
+      GetSubLinkQuery.groupIds = allGroup.map((item: any) => item._id);
+    }
+    const sub = await this.subProvider.getSub(GetSubLinkQuery);
+    return {
+      data: sub,
+      status: "success"
+    }
+  }
+
+  @Get(":path")
+  async getClashRule(@Param('path') path: string) {
+    const sub = await this.subProvider.getSubByPath(path);
+    if (!sub) {
+      return {
+        data: "not found",
+        status: "fail"
+      }
+    };
+    const allProxies = await this.nodeProvider.findAll();
+    const proxies = allProxies.filter((item: any) => sub.proxyIds.includes(item._id));
+    const allGroups = await this.groupProvider.findAll();
+    const groups = allGroups.filter((item: any) => sub.groupIds.includes(item._id));
+    const yamlString = generate(proxies, {
+      withCorp: sub.withCorp,
+      groups,
+    })
+    return yamlString;
+  }
+}

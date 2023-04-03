@@ -1,0 +1,14 @@
+- name: 优选-自动测速
+  type: url-test
+  proxies:
+  - Hys-vm-hk
+  - Hys-dmit-la
+  - Hys-ol-ff
+  - Hys-hy-osaka
+- name: 优选-fallback
+  type: fallback
+  proxies:
+  - Hys-vm-hk
+  - Hys-dmit-la
+  - Hys-ol-ff
+  - Hys-hy-osaka

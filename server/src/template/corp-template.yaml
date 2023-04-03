@@ -1,0 +1,21 @@
+
+
+corp:
+- name: 飞连-自建
+  type: socks5
+  server: 192.168.5.33
+  port: 1080
+
+
+rules:
+- "IP-CIDR,172.21.0.0/16,飞连-自建"
+- "IP-CIDR,172.20.0.0/16,飞连-自建"
+- "IP-CIDR,172.20.0.0/24,飞连-自建"
+- "IP-CIDR,172.20.0.25/32,飞连-自建"
+- "IP-CIDR,10.30.3.22/16,飞连-自建"
+- "IP-CIDR,172.16.0.0/16,飞连-自建"
+- "IP-CIDR,10.4.0.0/16,飞连-自建"
+- "IP-CIDR,10.19.0.0/16,飞连-自建"
+- "DOMAIN-SUFFIX,xaminim.com,飞连-自建"
+- "DOMAIN,chat-test.mereith.com,飞连-自建"
+- "DOMAIN-SUFFIX,inspo.vip,飞连-自建"

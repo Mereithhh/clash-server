@@ -16,7 +16,7 @@ export class Node {
   link: string;
 
   @Prop()
-  clushRule: string;
+  clashRule: string;
 
   @Prop()
   socksRule: string;

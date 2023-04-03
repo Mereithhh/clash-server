@@ -39,3 +39,15 @@ export const login = async (dto: any) => {
   })
   return data;
 }
+export const getSub = async (option: {
+  proxyId?: string;
+  withCorp: boolean;
+  withGroup: boolean;
+}) => {
+  const { data } = await axios.post("/api/sub", option, {
+    headers: {
+      token: localStorage.getItem("token")
+    }
+  })
+  return data;
+}

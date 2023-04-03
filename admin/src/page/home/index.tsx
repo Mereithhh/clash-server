@@ -1,13 +1,21 @@
 import ProTable from "@ant-design/pro-table";
-import { addNode, deleteNode, getNodes, updateNode } from "../../utils/api";
+import { addNode, deleteNode, getNodes, getSub, updateNode } from "../../utils/api";
 import { Button, Modal, Space, Tag, Typography, message } from "antd";
 import { useRef, useState } from "react";
 import { ModalForm, ProFormText } from "@ant-design/pro-form";
 import { parseLink } from "../../utils/parse";
+import { copyToClipboard } from "../../utils/copy";
 
 export default function Home() {
   const actionRef = useRef<any>();
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const fetchSub = async (config: any) => {
+    const { data, status } = await getSub(config)
+    if (status == "success") {
+      const { pathname } = data;
+      copyToClipboard(`${window.location.origin}/api/sub/${pathname}`)
+    }
+  };
   const columns = [
     {
       dataIndex: '_id',
@@ -17,8 +25,19 @@ export default function Home() {
     {
       title: "类型",
       dataIndex: 'type',
-      render: (type: string) => {
-        return <Tag color={type == "socks" ? "blue" : "green"}>{type}</Tag>
+      render: (type: string, records: any) => {
+        const hasHysteria = !!records.link;
+        const hasSocks = !!records.socksRule;
+        if (hasHysteria && hasSocks) {
+          return <Space><Tag color="green">Hysteria </Tag><Tag color="blue">socks </Tag></Space>
+        }
+        if (hasHysteria) {
+          return <Tag color="green">Hysteria</Tag>
+        }
+        if (hasSocks) {
+          return <Tag color="blue">Socks</Tag>
+        }
+
       }
     },
     {
@@ -36,7 +55,18 @@ export default function Home() {
         }
       }
     },
-
+    {
+      title: "clash 订阅",
+      render: (record: any, records: any) => {
+        return <a onClick={() => {
+          fetchSub({
+            id: records._id,
+            withCorp: false,
+            withGroup: false,
+          })
+        }}>复制</a>
+      }
+    },
     {
       title: "操作",
       dataIndex: 'action',
@@ -74,9 +104,6 @@ export default function Home() {
 
             })
           }}>查看</a>
-          <a onClick={() => {
-
-          }}>clash 单独订阅</a>
           <a onClick={async () => {
             Modal.confirm({
               title: "确认删除",
@@ -161,11 +188,17 @@ export default function Home() {
           <Space><Button type="primary" onClick={() => {
             setShowCreateModal(true);
           }}>新增</Button>
-            <Button type="primary" onClick={() => {
-
+            <Button type="primary" onClick={async () => {
+              await fetchSub({
+                withCorp: true,
+                withGroup: true,
+              })
             }}>家用订阅</Button>
             <Button type="primary" onClick={() => {
-
+              fetchSub({
+                withCorp: false,
+                withGroup: true,
+              })
             }}>自用订阅</Button>
             <Button onClick={() => {
               localStorage.removeItem("token");

@@ -10,15 +10,23 @@ import { NodeProvider } from './provider/node.provider';
 import { AuthController } from './controller/auth.controller';
 import { NodeController } from './controller/node.controller';
 import { AuthGuard } from './guard/auth.guard';
+import { Group, GroupSchema } from './schema/group.schema';
+import { GroupProvider } from './provider/group.provider';
+import { Sub, SubSchema } from './schema/sub.schema';
+import { SubProvider } from './provider/sub.provider';
+import { SubController } from './controller/sub.controller';
+import { GroupController } from './controller/group.controller';
 @Module({
   imports: [
     MongooseModule.forRoot(loadMongoURL()),
     MongooseModule.forFeature([{ name: Node.name, schema: NodeSchema }]),
+    MongooseModule.forFeature([{ name: Group.name, schema: GroupSchema }]),
+    MongooseModule.forFeature([{ name: Sub.name, schema: SubSchema }]),
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'admin'),
     })
   ],
-  controllers: [AppController, AuthController, NodeController],
-  providers: [AppService, NodeProvider, AuthGuard],
+  controllers: [AppController, AuthController, NodeController, SubController, GroupController],
+  providers: [AppService, NodeProvider, AuthGuard, GroupProvider, SubProvider],
 })
 export class AppModule { }

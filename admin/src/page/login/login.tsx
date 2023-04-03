@@ -12,7 +12,7 @@ export default function Login() {
 
         if (status == "success") {
           localStorage.setItem('token', data);
-          // window.location.href = '/';
+          window.location.href = '/';
         } else {
           message.error("登录失败");
         }

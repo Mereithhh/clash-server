@@ -1,0 +1,43 @@
+import {
+  LoginFormPage,
+  ProFormText,
+} from '@ant-design/pro-components';
+import { login } from '../../utils/api';
+export default function Login() {
+  return <div>
+    <LoginFormPage title="订阅规则管理"
+      onFinish={async (vals) => {
+
+        const { data } = await login(vals);
+        if (data) {
+          localStorage.setItem('token', data);
+          window.location.href = '/';
+        }
+        return true;
+      }}>
+      <ProFormText
+        name="username"
+        label="用户名"
+        placeholder="请输入用户名"
+        rules={[
+          {
+            required: true,
+            message: '请输入用户名!',
+          },
+        ]}
+      />
+      <ProFormText.Password
+
+        name="password"
+        label="密码"
+        placeholder="请输入密码"
+        rules={[
+          {
+            required: true,
+            message: '请输入密码！',
+          },
+        ]}
+      />
+    </LoginFormPage>
+  </div>
+}

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 export default function GroupTab() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [groups, setGroups] = useState<any>([]);
   const [nodes, setNodes] = useState<any>([]);
   const [curObj, setCurObj] = useState<any>({});
   const fetchNodes = async () => {
@@ -40,8 +41,12 @@ export default function GroupTab() {
       title: "代理",
       dataIndex: "proxies",
       render: (proxies: any) => {
-        return <Space>{proxies.map((item: any) => {
-          return <Tag key={item}>{nodes.find((node: any) => node._id == item)?.name || item}</Tag>
+        return <Space>{proxies.map((item: string) => {
+          const proxyItem = nodes.find((node: any) => node._id == item)?.name;
+          const groupItem = groups.find((group: any) => group._id == item)?.name;
+          if (proxyItem) return <Tag color="blue">{proxyItem}</Tag>
+          if (groupItem) return <Tag color="purple">{groupItem}</Tag>
+          return <Tag color="gray">{item}</Tag>
         })}</Space>
       }
     }, {
@@ -87,6 +92,7 @@ export default function GroupTab() {
       }}
       request={async () => {
         const { data, status } = await getGroup();
+        setGroups(data);
         return {
           data,
           success: status == "success"
@@ -95,6 +101,9 @@ export default function GroupTab() {
 
       }} ></ProTable>
     <ModalForm
+      modalProps={{
+        destroyOnClose: true
+      }}
       initialValues={showEditModal ? curObj : undefined}
       open={showAddModal || showEditModal} onOpenChange={(o) => {
         if (showAddModal) setShowAddModal(o);
@@ -141,15 +150,22 @@ export default function GroupTab() {
       }} />
       <ProFormSelect label="包含代理" required mode="multiple" rules={[{ required: true, message: "请选择包含的代理" }]} name="proxies" request={async () => {
         const { data, status } = await getNodes();
+        let proxies = [];
         if (status == "success") {
-          return data.map((item: any) => {
+          proxies = data.map((item: any) => {
             return {
               label: item.name,
-              value: item._id
+              value: item._id,
             }
           })
         }
-        return [];
+        const groups = (await getGroup()).data.map((item: any) => {
+          return {
+            label: item.name,
+            value: item._id,
+          }
+        });
+        return [...proxies, ...groups]
       }} />
     </ModalForm>
   </>

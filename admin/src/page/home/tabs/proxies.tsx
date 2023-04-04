@@ -3,7 +3,7 @@ import { addNode, deleteNode, getNodes, getSub, updateNode } from "../../../util
 import { Button, Modal, Space, Switch, Tag, Typography, message } from "antd";
 import { useRef, useState } from "react";
 import { ModalForm, ProFormText, ProFormTextArea } from "@ant-design/pro-form";
-import { changeLinkRate, parseLink } from "../../../utils/parse";
+import { changeClashRuleName, changeLinkRate, parseLink } from "../../../utils/parse";
 import { copyToClipboard } from "../../../utils/copy";
 import { ProFormDigit } from "@ant-design/pro-components";
 
@@ -24,6 +24,7 @@ export default function ProxyTab() {
       if (vals.clashRule) {
         return {
           ...vals,
+          clashRule: changeClashRuleName(vals.clashRule, vals.name),
           type: "hysteria"
         }
       } else {
@@ -57,6 +58,13 @@ export default function ProxyTab() {
       width: 250
     },
     {
+      title: "名称",
+      dataIndex: 'name',
+      render: (name: string) => {
+        return <a onClick={() => { copyToClipboard(name) }}>{name}</a>
+      }
+    },
+    {
       title: "类型",
       dataIndex: 'type',
 
@@ -75,13 +83,7 @@ export default function ProxyTab() {
 
       }
     },
-    {
-      title: "名称",
-      dataIndex: 'name',
-      render: (name: string) => {
-        return <a onClick={() => { copyToClipboard(name) }}>{name}</a>
-      }
-    },
+
     {
       title: 'Hysteria 链接',
       dataIndex: 'link',

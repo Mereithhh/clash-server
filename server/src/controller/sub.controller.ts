@@ -52,17 +52,24 @@ export class SubController {
     const groupsRaw = allGroups.filter((item: any) => sub.groupIds.includes(item._id));
     const groups: any = [];
     for (const each of groupsRaw) {
-      const gproxies = allProxies.filter((item: any) => each.proxies.includes(item._id)).map((p: any) => {
+      const gproxiesFromProxy = allProxies.filter((item: any) => each.proxies.includes(item._id)).map((p: any) => {
         if (p._doc) {
           return p._doc.name;
         } else {
           return p.name;
         }
       })
+      const gproxiesFromGroup = groupsRaw.filter((item: any) => each.proxies.includes(item._id)).map((p: any) => {
+        if (p._doc) {
+          return p._doc.name;
+        } else {
+          return p.name;
+        }
+      });
       const group = {
         name: each.name,
         type: each.type,
-        proxies: gproxies,
+        proxies: [...gproxiesFromGroup, ...gproxiesFromProxy],
       }
       groups.push(group);
     }

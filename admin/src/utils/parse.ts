@@ -73,3 +73,9 @@ export const changeLinkRate = (link: string) => {
   }
   return url.toString();
 }
+
+export const changeClashRuleName = (clashRule: string, name: string) => {
+  const obj: any = yaml.load(clashRule);
+  obj.name = name;
+  return yaml.dump(obj);
+}

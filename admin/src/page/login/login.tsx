@@ -7,6 +7,9 @@ import { message } from 'antd';
 export default function Login() {
   return <div className='login-page'>
     <LoginFormPage
+      style={{
+        maxWidth: "1024px"
+      }}
       title="订阅规则管理"
       // backgroundImageUrl="https://gw.alipayobjects.com/zos/rmsportal/FfdJeJRQWjEeGTpqgBKj.png"
       onFinish={async (vals) => {

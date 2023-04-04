@@ -218,6 +218,7 @@ export default function ProxyTab() {
       }}
       syncToInitialValues={false}
       onOpenChange={(open) => {
+        if (!open) setCurObj({});
         if (showCreateModal) {
           setShowCreateModal(open)
         }
@@ -245,9 +246,11 @@ export default function ProxyTab() {
           if (status == "success") {
             message.success("编辑成功");
             actionRef.current?.reload();
+            setCurObj({})
             return true;
           } else {
             message.error("编辑失败");
+            setCurObj({})
             return false;
           }
         }

@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, Res, UseGuards } from '@nestjs/common';
+import { Response } from 'express';
 import { AuthGuard } from 'src/guard/auth.guard';
 import { GroupProvider } from 'src/provider/group.provider';
 import { NodeProvider } from 'src/provider/node.provider';
@@ -37,7 +38,7 @@ export class SubController {
   }
 
   @Get(":path")
-  async getClashRule(@Param('path') path: string, @Query('upload') upload?: string, @Query("download") download?: string, @Query('delay') delay?: string) {
+  async getClashRule(@Res() res: Response, @Param('path') path: string, @Query('upload') upload?: string, @Query("download") download?: string, @Query('delay') delay?: string) {
     const sub = await this.subProvider.getSubByPath(path);
     if (!sub) {
       return {
@@ -69,6 +70,9 @@ export class SubController {
       withCorp: sub.withCorp,
       groups,
     })
-    return yamlString;
+    // send yaml
+    res.setHeader('Content-Type', 'text/yaml');
+    res.setHeader('Content-Disposition', 'attachment; filename=clash.yaml');
+    res.send(yamlString);
   }
 }

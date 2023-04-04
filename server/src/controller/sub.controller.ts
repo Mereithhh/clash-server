@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { AuthGuard } from 'src/guard/auth.guard';
 import { GroupProvider } from 'src/provider/group.provider';
 import { NodeProvider } from 'src/provider/node.provider';
 import { SubProvider } from 'src/provider/sub.provider';
 import { GetSubDto, SubQuery, generate } from 'src/util/generate';
+import { changeProxyRate } from 'src/util/proxy';
 
 
 @Controller('/api/sub')
@@ -36,7 +37,7 @@ export class SubController {
   }
 
   @Get(":path")
-  async getClashRule(@Param('path') path: string) {
+  async getClashRule(@Param('path') path: string, @Query('upload') upload?: string, @Query("download") download?: string, @Query('delay') delay?: string) {
     const sub = await this.subProvider.getSubByPath(path);
     if (!sub) {
       return {
@@ -44,7 +45,7 @@ export class SubController {
         status: "fail"
       }
     };
-    const allProxies = await this.nodeProvider.findAll();
+    const allProxies = (await this.nodeProvider.findAll()).map((i: any) => changeProxyRate(i, upload, download, delay))
     const proxies = allProxies.filter((item: any) => sub.proxyIds.includes(item._id));
     const allGroups = await this.groupProvider.findAll();
     const groupsRaw = allGroups.filter((item: any) => sub.groupIds.includes(item._id));

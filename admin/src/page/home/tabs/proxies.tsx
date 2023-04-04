@@ -1,15 +1,18 @@
 import ProTable from "@ant-design/pro-table";
 import { addNode, deleteNode, getNodes, getSub, updateNode } from "../../../utils/api";
-import { Button, Modal, Space, Tag, Typography, message } from "antd";
+import { Button, Modal, Space, Switch, Tag, Typography, message } from "antd";
 import { useRef, useState } from "react";
 import { ModalForm, ProFormText, ProFormTextArea } from "@ant-design/pro-form";
-import { parseLink } from "../../../utils/parse";
+import { changeLinkRate, parseLink } from "../../../utils/parse";
 import { copyToClipboard } from "../../../utils/copy";
+import { ProFormDigit } from "@ant-design/pro-components";
 
 export default function ProxyTab() {
   const actionRef = useRef<any>();
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showRateModal, setShowRateModal] = useState(false);
+  const [changeRate, setChangeRate] = useState(false);
   const [curObj, setCurObj] = useState<any>({})
   const calDto = (vals: any) => {
     if (!vals.link) {
@@ -38,7 +41,13 @@ export default function ProxyTab() {
     const { data, status } = await getSub(config)
     if (status == "success") {
       const { pathname } = data;
-      copyToClipboard(`${window.location.origin}/api/sub/${pathname}`)
+      if (changeRate) {
+        const rate = localStorage.getItem('rate') ? JSON.parse(localStorage.getItem('rate')!) : 1;
+        const { upload, download, delay } = rate;
+        copyToClipboard(`${window.location.origin}/api/sub/${pathname}?upload=${upload}&download=${download}&delay=${delay}`)
+      } else {
+        copyToClipboard(`${window.location.origin}/api/sub/${pathname}`)
+      }
     }
   };
   const columns = [
@@ -78,7 +87,13 @@ export default function ProxyTab() {
       dataIndex: 'link',
       render: (record: any, records: any) => {
         if (records.link) {
-          return <a onClick={() => { copyToClipboard(records.link) }}>复制</a>
+          return <a onClick={() => {
+            if (changeRate) {
+              copyToClipboard(changeLinkRate(records.link))
+            } else {
+              copyToClipboard(records.link)
+            }
+          }}>复制</a>
         } else {
           return "-"
         }
@@ -100,7 +115,7 @@ export default function ProxyTab() {
       render: (record: any, records: any) => {
         return <a onClick={() => {
           fetchSub({
-            id: records._id,
+            proxyId: records._id,
             withCorp: false,
             withGroup: false,
           })
@@ -177,6 +192,25 @@ export default function ProxyTab() {
     }
   ]
   return <div>
+    <ModalForm
+      initialValues={localStorage.getItem("rate") ? JSON.parse(localStorage.getItem("rate") || "{}") : undefined}
+      modalProps={{
+        destroyOnClose: true,
+      }}
+      open={showRateModal}
+      onOpenChange={(open) => {
+        setShowRateModal(open)
+      }}
+      onFinish={async (vals) => {
+        localStorage.setItem("rate", JSON.stringify(vals))
+        return true;
+      }}
+    >
+      <ProFormDigit label="上传 mbps" name="download" required rules={[{ required: true, message: "这是必填项" }]} />
+      <ProFormDigit label="下载 mbps" name="upload" required rules={[{ required: true, message: "这是必填项" }]} />
+      <ProFormDigit label="延迟 ms" name="delay" required rules={[{ required: true, message: "这是必填项" }]} />
+    </ModalForm>
+
     <ModalForm initialValues={showEditModal ? curObj : undefined} title="新增"
       open={showCreateModal || showEditModal}
       modalProps={{
@@ -258,9 +292,11 @@ export default function ProxyTab() {
     }} search={false} actionRef={actionRef} columns={columns as any}
       toolBarRender={(action) => {
         return [
-          <Space><Button type="primary" onClick={() => {
-            setShowCreateModal(true);
-          }}>新增</Button>
+          <Space>
+
+            <Button type="primary" onClick={() => {
+              setShowCreateModal(true);
+            }}>新增</Button>
             <Button type="primary" onClick={async () => {
               await fetchSub({
                 withCorp: true,
@@ -273,6 +309,12 @@ export default function ProxyTab() {
                 withGroup: true,
               })
             }}>自用订阅</Button>
+            <Button onClick={() => {
+              setShowRateModal(true)
+            }}>客户端速率覆写</Button>
+            <Switch checkedChildren="开" unCheckedChildren="关" checked={changeRate} onChange={(checked) => {
+              setChangeRate(checked);
+            }} />
           </Space>
         ]
       }}

@@ -59,3 +59,17 @@ const getClashRule = (obj: any) => {
 const getV2RayNRule = (obj: any) => {
 
 }
+
+export const changeLinkRate = (link: string) => {
+  const rate = JSON.parse(localStorage.getItem("rate") || "{}");
+  const { upload, download } = rate;
+  const url = new URL(link);
+  const searchParams = url.searchParams;
+  if (upload) {
+    searchParams.set("upmbps", upload);
+  }
+  if (download) {
+    searchParams.set("downmbps", download);
+  }
+  return url.toString();
+}

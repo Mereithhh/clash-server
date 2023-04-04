@@ -33,7 +33,7 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
     if (item._doc) {
       return { ...item._doc, _id: undefined };
     } else {
-      return { ...item._doc, _id: undefined }
+      return { ...item, _id: undefined }
     }
   }).filter((item: any) => !!item.clashRule).map(item => yaml.load(item.clashRule));
   const { withCorp = false, groups = [] } = config || {};

@@ -18,7 +18,11 @@ export default function NoteTab() {
       "MacOS intel": `${window.location.origin}/clash-meta/clash.meta-darwin-amd64-v1.14.3.gz`,
       "MacOS m1": `${window.location.origin}/clash-meta/clash.meta-darwin-arm64-v1.14.3.gz`,
     },
-    "公共代理服务": "https://public-proxy.mereith.com"
+    "一些网址": {
+      "公共代理服务": "https://public-proxy.mereith.com",
+      "NetMaker": "https://dashboard.netmaker.mereith.com",
+      "DNS 服务": "https://dns.mereith.com",
+    }
   }
   const onClick = (s: string) => {
     const isUrl = s.startsWith('http')

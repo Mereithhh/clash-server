@@ -4,9 +4,11 @@ import ProxyTab from "./tabs/proxies";
 import GroupTab from "./tabs/groups";
 import NoteTab from "./tabs/note";
 import { Space, Button } from "antd";
+import { QRCodeModal } from "./qrcodeModal";
 
 
 export default function Home() {
+  const [showQRCodeModal, setShowQrcodeModal] = useState(false);
   const [tab, setTab] = useState(() => {
     const tab = localStorage.getItem('tab')
     if (tab) {
@@ -20,25 +22,28 @@ export default function Home() {
     group: <GroupTab />,
     note: <NoteTab />
   }
-  return <PageContainer title="代理管理面板 By Mereith" extra={<Space><Button onClick={() => {
-    localStorage.removeItem('token')
-    window.location.reload()
+  return <PageContainer title="代理管理面板 By Mereith" extra={<Space>
+    <Button type="primary" onClick={() => setShowQrcodeModal(true)}>二维码生成器</Button>
+    <Button onClick={() => {
+      localStorage.removeItem('token')
+      window.location.reload()
 
-  }}>登出</Button></Space>} tabActiveKey={tab} onTabChange={(key) => {
-    setTab(key);
-    localStorage.setItem('tab', key)
-  }} tabList={[
-    {
-      tab: "代理管理",
-      key: "proxy"
-    }, {
-      tab: "分组管理",
-      key: "group"
-    }, {
-      tab: "备忘",
-      key: "note"
-    }
-  ]}>
+    }}>登出</Button></Space>} tabActiveKey={tab} onTabChange={(key) => {
+      setTab(key);
+      localStorage.setItem('tab', key)
+    }} tabList={[
+      {
+        tab: "代理管理",
+        key: "proxy"
+      }, {
+        tab: "分组管理",
+        key: "group"
+      }, {
+        tab: "备忘",
+        key: "note"
+      }
+    ]}>
     {tabMap[tab]}
+    <QRCodeModal show={showQRCodeModal} setShow={setShowQrcodeModal} />
   </PageContainer>
 }

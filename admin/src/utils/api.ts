@@ -1,42 +1,39 @@
+import { message } from "antd";
 import axios from "axios";
+axios.interceptors.response.use(res => {
+  return res;
+}, err => {
+  if (err.response.status === 401 || err.response.status === 403) {
+    message.error("登录过期，请重新登录")
+    setTimeout(() => {
+      localStorage.removeItem("token");
+      window.location.href = "/";
+    }, 500)
+  }
+  return Promise.reject(err);
+})
+axios.interceptors.request.use(req => {
+  req.headers.token = localStorage.getItem("token");
+  return req;
+})
 export const getNodes = async () => {
-  const { data } = await axios.get("/api/node", {
-    headers: {
-      token: localStorage.getItem("token")
-    }
-  })
+  const { data } = await axios.get("/api/node")
   return data;
 }
 export const addNode = async (node: any) => {
-  const { data } = await axios.post("/api/node", node, {
-    headers: {
-      token: localStorage.getItem("token")
-    }
-  })
+  const { data } = await axios.post("/api/node", node)
   return data;
 }
 export const deleteNode = async (id: string) => {
-  const { data } = await axios.delete("/api/node/" + id, {
-    headers: {
-      token: localStorage.getItem("token")
-    }
-  })
+  const { data } = await axios.delete("/api/node/" + id)
   return data;
 }
 export const updateNode = async (id: string, node: any) => {
-  const { data } = await axios.put("/api/node/" + id, node, {
-    headers: {
-      token: localStorage.getItem("token")
-    }
-  })
+  const { data } = await axios.put("/api/node/" + id, node)
   return data;
 }
 export const login = async (dto: any) => {
-  const { data } = await axios.post("/api/login/", dto, {
-    headers: {
-      token: localStorage.getItem("token")
-    }
-  })
+  const { data } = await axios.post("/api/login/", dto)
   return data;
 }
 export const getSub = async (option: {
@@ -44,11 +41,7 @@ export const getSub = async (option: {
   withCorp: boolean;
   withGroup: boolean;
 }) => {
-  const { data } = await axios.post("/api/sub", option, {
-    headers: {
-      token: localStorage.getItem("token")
-    }
-  })
+  const { data } = await axios.post("/api/sub", option)
   return data;
 }
 export const getGroup = async () => {
@@ -68,18 +61,10 @@ export const addGroup = async (group: any) => {
   return data;
 }
 export const deleteGroup = async (id: string) => {
-  const { data } = await axios.delete("/api/group/" + id, {
-    headers: {
-      token: localStorage.getItem("token")
-    }
-  })
+  const { data } = await axios.delete("/api/group/" + id,)
   return data;
 }
 export const updateGroup = async (id: string, group: any) => {
-  const { data } = await axios.put("/api/group/" + id, group, {
-    headers: {
-      token: localStorage.getItem("token")
-    }
-  })
+  const { data } = await axios.put("/api/group/" + id, group)
   return data;
 }

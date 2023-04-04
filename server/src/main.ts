@@ -1,7 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { makeRandomString } from './util/random';
 
 async function bootstrap() {
+  const tokenStr = makeRandomString(256);
+  global.token = tokenStr;
   const app = await NestFactory.create(AppModule);
   await app.listen(3020);
   console.log(`Application is running on: ${await app.getUrl()}`);

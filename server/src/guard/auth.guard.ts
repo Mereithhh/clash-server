@@ -11,7 +11,7 @@ export class AuthGuard implements CanActivate {
   }
   validateRequest(req) {
     const token = req.headers.token;
-    if (token == "52CJPHpiC9BkRWLyCuzuJkS&nQyUC*e5e#Wsw9gBHo3SE5NTo!NpHFa68TRr3RPwQ*Tc#F7yDH2C@g8xf9criQ8ykBtMKGfX#v5$bgc4H7txeJSfUReha8M3QfwJZHgv") {
+    if (token == global.token) {
       return true;
     } else {
       return false;

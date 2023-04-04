@@ -5,9 +5,10 @@ import {
 import { login } from '../../utils/api';
 import { message } from 'antd';
 export default function Login() {
-  return <div >
+  return <div className='login-page'>
     <LoginFormPage
       title="订阅规则管理"
+      // backgroundImageUrl="https://gw.alipayobjects.com/zos/rmsportal/FfdJeJRQWjEeGTpqgBKj.png"
       onFinish={async (vals) => {
         const { data, status } = await login(vals);
         if (status == "success") {

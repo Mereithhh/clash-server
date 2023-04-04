@@ -75,7 +75,8 @@ export default function GroupTab() {
   return <>
     <ProTable
       columnsState={{
-        persistenceKey: "localStorage"
+        persistenceType: "localStorage",
+        persistenceKey: "groupColumns"
       }}
       search={false} pagination={{
         hideOnSinglePage: true

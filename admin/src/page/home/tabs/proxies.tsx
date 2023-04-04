@@ -290,7 +290,8 @@ export default function ProxyTab() {
     <ProTable
 
       columnsState={{
-        persistenceKey: "localStorage"
+        persistenceType: "localStorage",
+        persistenceKey: "proxiesColumns"
       }}
       pagination={{
         hideOnSinglePage: true

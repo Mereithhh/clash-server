@@ -25,7 +25,6 @@ export default function NoteTab() {
       "MacOS m1": `${window.location.origin}/clash-verge/Clash.Verge_1.3.0_aarch64.dmg`,
     },
     "一些网址": {
-      "公共代理服务": "https://public-proxy.mereith.com",
       "NetMaker": "https://dashboard.netmaker.mereith.com",
       "DNS 服务": "https://dns.mereith.com",
     }

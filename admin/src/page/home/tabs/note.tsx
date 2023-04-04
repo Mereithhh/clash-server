@@ -4,8 +4,11 @@ import { copyToClipboard } from "../../../utils/copy";
 export default function NoteTab() {
   const notes: any = {
     "Hysteria 项目地址": "https://hysteria.network/zh/docs/optimizations/",
-    "一键脚本项目地址": "https://github.com/emptysuns/Hi_Hysteria",
-    "脚本命令": "bash <(curl -fsSL https://git.io/hysteria.sh)",
+    "HI_Hysteria 项目地址": "https://github.com/emptysuns/Hi_Hysteria",
+    "脚本命令": [
+      "bash <(curl -fsSL https://git.io/hysteria.sh)"
+    ],
+    "socks5 容器": ["docker run --name socks -d --restart unless-stopped -p 1080:1080 -e PROXY_USER=mereith -e PROXY_PASSWORD=boynextdoor  xkuma/socks5"],
     "clash meta 客户端下载地址": {
       "仓库 Release": "https://github.com/MetaCubeX/Clash.Meta/releases",
       "Windows x64": `${window.location.origin}/clash-meta/clash.meta-windows-amd64-v1.14.3.zip`,
@@ -14,7 +17,8 @@ export default function NoteTab() {
       "Linux arm64": `${window.location.origin}/clash-meta/clash.meta-linux-arm64-v1.14.3.gz`,
       "MacOS intel": `${window.location.origin}/clash-meta/clash.meta-darwin-amd64-v1.14.3.gz`,
       "MacOS m1": `${window.location.origin}/clash-meta/clash.meta-darwin-arm64-v1.14.3.gz`,
-    }
+    },
+    "公共代理服务": "https://public-proxy.mereith.com"
   }
   const onClick = (s: string) => {
     const isUrl = s.startsWith('http')
@@ -33,7 +37,15 @@ export default function NoteTab() {
           <p>{(() => {
             if (typeof notes[key] === 'string') {
               return <span className="copy-text" onClick={() => onClick(notes[key])}>{notes[key]}</span>
-            } else {
+            } else if (notes[key] instanceof Array) {
+              return <ul>
+                {
+                  notes[key].map((s: any, i: any) => {
+                    return <li className="copy-text" onClick={() => onClick(s)} key={i}>{s}</li>
+                  })
+                }</ul>
+            }
+            else {
               return <ul>
                 {
                   Object.keys(notes[key]).map((k) => {

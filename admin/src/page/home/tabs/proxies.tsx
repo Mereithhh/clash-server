@@ -287,9 +287,14 @@ export default function ProxyTab() {
       />
 
     </ModalForm>
-    <ProTable pagination={{
-      hideOnSinglePage: true
-    }} search={false} actionRef={actionRef} columns={columns as any}
+    <ProTable
+
+      columnsState={{
+        persistenceKey: "localStorage"
+      }}
+      pagination={{
+        hideOnSinglePage: true
+      }} search={false} actionRef={actionRef} columns={columns as any}
       toolBarRender={(action) => {
         return [
           <Space>

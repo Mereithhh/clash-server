@@ -73,9 +73,13 @@ export default function GroupTab() {
     }
   ]
   return <>
-    <ProTable search={false} pagination={{
-      hideOnSinglePage: true
-    }} actionRef={actionRef} columns={columns as any}
+    <ProTable
+      columnsState={{
+        persistenceKey: "localStorage"
+      }}
+      search={false} pagination={{
+        hideOnSinglePage: true
+      }} actionRef={actionRef} columns={columns as any}
       toolBarRender={() => {
         return [<Button key="add" type="primary" onClick={() => setShowAddModal
           (true)}>新增</Button>]

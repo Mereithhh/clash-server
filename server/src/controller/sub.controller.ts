@@ -14,21 +14,15 @@ export class SubController {
   @UseGuards(AuthGuard)
   @Post()
   async getSubLink(@Body() body: GetSubDto) {
-    const { proxyId, withCorp, withGroup } = body;
+    const { proxyId, withCorp } = body;
     const GetSubLinkQuery: SubQuery = {
+      subType: proxyId ? "single" : "all",
       proxyIds: [],
       withCorp,
       groupIds: [],
     };
     if (proxyId) {
       GetSubLinkQuery.proxyIds.push(proxyId);
-    } else {
-      const allProxy = await this.nodeProvider.findAll();
-      GetSubLinkQuery.proxyIds = allProxy.map((item: any) => item._id);
-    }
-    if (withGroup) {
-      const allGroup = await this.groupProvider.findAll();
-      GetSubLinkQuery.groupIds = allGroup.map((item: any) => item._id);
     }
     const sub = await this.subProvider.getSub(GetSubLinkQuery);
     return {
@@ -46,20 +40,31 @@ export class SubController {
         status: "fail"
       }
     };
+    const subType = sub.subType;
     const allProxies = (await this.nodeProvider.findAll()).map((i: any) => changeProxyRate(i, upload, download, delay))
-    const proxies = allProxies.filter((item: any) => sub.proxyIds.includes(item._id));
+    let proxies = [];
+    if (subType == "custom") {
+      proxies = allProxies.filter((item: any) => sub.proxyIds.includes(item._id));
+    } else if (subType == "all") {
+      proxies = allProxies;
+    }
     const allGroups = await this.groupProvider.findAll();
-    const groupsRaw = allGroups.filter((item: any) => sub.groupIds.includes(item._id));
+    let groupsRaw = [];
+    if (subType == "custom") {
+      groupsRaw = allGroups.filter((item: any) => sub.groupIds.includes(item._id));
+    } else if (subType == "all") {
+      groupsRaw = allGroups;
+    }
     const groups: any = [];
     for (const each of groupsRaw) {
-      const gproxiesFromProxy = allProxies.filter((item: any) => each.proxies.includes(item._id)).map((p: any) => {
+      const proxyNameFromProxy = allProxies.filter((item: any) => each.proxies.includes(item._id)).map((p: any) => {
         if (p._doc) {
           return p._doc.name;
         } else {
           return p.name;
         }
       })
-      const gproxiesFromGroup = groupsRaw.filter((item: any) => each.proxies.includes(item._id)).map((p: any) => {
+      const proxyNamesFromGroup = groupsRaw.filter((item: any) => each.proxies.includes(item._id)).map((p: any) => {
         if (p._doc) {
           return p._doc.name;
         } else {
@@ -69,7 +74,7 @@ export class SubController {
       const group = {
         name: each.name,
         type: each.type,
-        proxies: [...gproxiesFromGroup, ...gproxiesFromProxy],
+        proxies: [...proxyNamesFromGroup, ...proxyNameFromProxy],
       }
       groups.push(group);
     }

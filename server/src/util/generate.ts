@@ -1,9 +1,9 @@
 import * as yaml from "js-yaml"
-import { readFileSync } from "fs";
-import { join } from "path";
 
 
+export type SubType = "all" | "custom" | "single"
 export interface SubQuery {
+  subType: SubType;
   proxyIds: string[];
   withCorp: boolean;
   groupIds: string[];

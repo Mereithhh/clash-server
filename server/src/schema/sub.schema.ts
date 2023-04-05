@@ -1,11 +1,15 @@
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
+import { SubType } from 'src/util/generate';
 
 export type SubDocument = HydratedDocument<Sub>;
 
 @Schema()
 export class Sub {
+
+  @Prop()
+  subType: SubType;
 
   @Prop()
   proxyIds: string[];
@@ -14,7 +18,7 @@ export class Sub {
   withCorp: boolean;
 
   @Prop()
-  groupIds: string[];
+  groupIds?: string[];
 
   @Prop()
   pathname: string;

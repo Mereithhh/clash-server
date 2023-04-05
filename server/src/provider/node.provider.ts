@@ -2,9 +2,11 @@ import { Model } from 'mongoose';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Node } from 'src/schema/node.schema';
+import { GroupProvider } from './group.provider';
 @Injectable()
 export class NodeProvider {
-  constructor(@InjectModel(Node.name) private nodeModel: Model<Node>) { }
+  constructor(@InjectModel(Node.name) private nodeModel: Model<Node>, private readonly groupProvider: GroupProvider) {
+  }
 
   async create(createDto: Node): Promise<Node> {
     const createdCat = new this.nodeModel(createDto);
@@ -16,6 +18,7 @@ export class NodeProvider {
   }
 
   async deleteById(id: string) {
+    await this.groupProvider.cleanProxiesByIds([id]);
     return this.nodeModel.deleteOne({ _id: id }).exec();
   }
 

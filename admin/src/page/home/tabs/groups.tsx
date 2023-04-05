@@ -38,7 +38,7 @@ export default function GroupTab() {
         return <Tag color={map[type] || "gray"}>{type}</Tag>
       }
     }, {
-      title: "代理",
+      title: "子项",
       dataIndex: "proxies",
       render: (proxies: any) => {
         return <Space>{proxies.map((item: string) => {

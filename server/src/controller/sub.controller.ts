@@ -43,14 +43,14 @@ export class SubController {
     const subType = sub.subType;
     const allProxies = (await this.nodeProvider.findAll()).map((i: any) => changeProxyRate(i, upload, download, delay))
     let proxies = [];
-    if (subType == "custom") {
+    if (subType == "single") {
       proxies = allProxies.filter((item: any) => sub.proxyIds.includes(item._id));
     } else if (subType == "all") {
       proxies = allProxies;
     }
     const allGroups = await this.groupProvider.findAll();
     let groupsRaw = [];
-    if (subType == "custom") {
+    if (subType == "single") {
       groupsRaw = allGroups.filter((item: any) => sub.groupIds.includes(item._id));
     } else if (subType == "all") {
       groupsRaw = allGroups;

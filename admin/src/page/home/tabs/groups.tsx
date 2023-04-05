@@ -88,7 +88,7 @@ export default function GroupTab() {
         hideOnSinglePage: true
       }} actionRef={actionRef} columns={columns as any}
       toolBarRender={() => {
-        return [<Button key="add" type="primary" onClick={() => setShowAddModal
+        return [<Button key="addGroup" type="primary" onClick={() => setShowAddModal
           (true)}>新增</Button>]
       }}
       request={async () => {

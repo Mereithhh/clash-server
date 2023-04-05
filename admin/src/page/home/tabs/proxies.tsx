@@ -23,22 +23,13 @@ export default function ProxyTab() {
         type: "socks"
       }
     } else {
-      if (vals.clashRule) {
-        return {
-          ...vals,
-          clashRule: changeClashRuleName(vals.clashRule, vals.name),
-          type: "hysteria"
-        }
-      } else {
-        const { clashRule, link } = parseLink(vals.link, vals.name, vals.upload, vals.download, vals.delay);
-        return {
-          ...vals,
-          link,
-          type: "hysteria",
-          clashRule
-        }
+      const { clashRule, link } = parseLink(vals.link, vals.name, vals.upload, vals.download, vals.delay);
+      return {
+        ...vals,
+        link,
+        type: "hysteria",
+        clashRule
       }
-
     }
   }
   const fetchSub = async (config: any) => {

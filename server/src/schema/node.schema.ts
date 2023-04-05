@@ -32,6 +32,9 @@ export class Node {
 
   @Prop()
   v2rayRule: string;
+
+  @Prop()
+  rest: number;
 }
 
 export const NodeSchema = SchemaFactory.createForClass(Node);

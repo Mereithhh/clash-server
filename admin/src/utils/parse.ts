@@ -34,15 +34,21 @@ export const parseLink = (link: string, name: string, upload: number, download: 
     downmbps,
     alpn,
     name,
-    upload,
-    download,
+    upload: Math.ceil(upload * (1.1)),
+    download: Math.ceil(download * (1.1)),
     delay,
   }
+  searchParams.set("upmbps", String(Math.ceil(upload * (1.1))));
+  searchParams.set("downmbps", String(Math.ceil(download * (1.1))));
+  // 设置hash为名字
+  url.hash = name;
   return {
-    link,
+    link: url.toString(),
     clashRule: getClashRule(obj),
   }
 }
+
+const formatLink = (link: string) => { }
 
 const getClashRule = (obj: any) => {
   const result: any = {};
@@ -61,15 +67,15 @@ const getClashRule = (obj: any) => {
   result["disable_mtu_discovery"] = true;
   result["fast-open"] = true;
   const { recv_window, recv_window_conn } = calculateConnInfo(upload, download, delay);
-  result['recv_window'] = recv_window;
   result['recv_window_conn'] = recv_window_conn;
+  result['recv_window'] = recv_window;
   const yamlStr = yaml.dump(result);
   return yamlStr;
 
 }
 
 const calculateConnInfo = (upload: number, download: number, delay: number) => {
-  const down = Number(download) + Number(download) * 0.1;
+  const down = Number(download)
   const ms = Number(delay);
   const r_client = Math.ceil(ms * 2 * down / 1000 * 1024 * 1024);
   const r_conn = Math.ceil(r_client / 4)

@@ -30,9 +30,10 @@ export default function ProxyTab() {
           type: "hysteria"
         }
       } else {
-        const { clashRule } = parseLink(vals.link, vals.name, vals.upload, vals.download, vals.delay);
+        const { clashRule, link } = parseLink(vals.link, vals.name, vals.upload, vals.download, vals.delay);
         return {
           ...vals,
+          link,
           type: "hysteria",
           clashRule
         }
@@ -153,10 +154,10 @@ export default function ProxyTab() {
     {
       title: "实时延迟",
       width: 90,
-      tooltip: "浏览器到服务器的延迟，仅供参考，单位 ms，可能计算不准确，如果 999 就是超时了。",
+      tooltip: "浏览器到服务器的延迟，原理是请求server http 后算时间除以4，仅供参考，单位 ms，可能计算不准确，如果 999 就是超时了。",
       dataIndex: 'realDelay',
       render: (_: any, record: any) => {
-        const curDelay = delayList[record._id];
+        const curDelay = Math.ceil(delayList[record._id] / 4);
         if (!curDelay) {
           return <Tag >测速中</Tag>
         } else {
@@ -251,7 +252,7 @@ export default function ProxyTab() {
   const pingNode = async (node: any) => {
     const host = getServerHost(node.link)
     if (host) {
-      setEachDelay(node._id, 0);
+      // setEachDelay(node._id, 0);
       try {
         const delay = await ping(host);
         setEachDelay(node._id, delay as number);

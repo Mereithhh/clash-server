@@ -3,13 +3,13 @@ import { useState } from "react";
 import ProxyTab from "./tabs/proxies";
 import GroupTab from "./tabs/groups";
 import NoteTab from "./tabs/note";
-import { Space, Button } from "antd";
+import { Space, Button, message, Modal } from "antd";
 import { QRCodeModal } from "./qrcodeModal";
 import { RevertModal } from "./revertModal";
 import RuleTab from "./tabs/rule";
 import TemplateTab from "./tabs/template";
 import HomeTemplateTab from "./tabs/home";
-
+import qrcode from "qrcode";
 
 export default function Home() {
   const [showQRCodeModal, setShowQrcodeModal] = useState(false);
@@ -31,6 +31,39 @@ export default function Home() {
     "templateHome": <HomeTemplateTab />
   }
   return <PageContainer title="代理管理面板 By Mereith" extra={<Space>
+    <Button type="primary" onClick={async () => {
+      try {
+        const clipboardText = await navigator.clipboard.readText();
+        if (!clipboardText) {
+          message.error("剪切板为空")
+          return;
+        }
+        qrcode.toDataURL(clipboardText, (err, url) => {
+          if (err) {
+            message.error(err.message)
+          } else {
+            console.log(url);
+            // 全屏幕展示图片
+            Modal.info({
+              title: "二维码",
+              width: '320px',
+              content: <img src={url} width={200} height={200} />,
+              centered: true,
+              maskClosable: true,
+              footer: null,
+            })
+
+          }
+        })
+      } catch (er) {
+        console.log(er)
+        message.error("生成失败")
+        return;
+      }
+
+
+
+    }}>剪切板生成二维码</Button>
     <Button type="primary" onClick={() => setShowQrcodeModal(true)}>二维码生成器</Button>
     <Button type="primary" onClick={() => setShowRevertModal(true)}>clash 规则反向计算速度延迟</Button>
     <Button onClick={() => {

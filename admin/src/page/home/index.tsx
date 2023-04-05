@@ -7,6 +7,7 @@ import { Space, Button } from "antd";
 import { QRCodeModal } from "./qrcodeModal";
 import { RevertModal } from "./revertModal";
 import RuleTab from "./tabs/rule";
+import TemplateTab from "./tabs/template";
 
 
 export default function Home() {
@@ -24,7 +25,8 @@ export default function Home() {
     proxy: <ProxyTab />,
     group: <GroupTab />,
     note: <NoteTab />,
-    rule: <RuleTab />
+    rule: <RuleTab />,
+    template: <TemplateTab />
   }
   return <PageContainer title="代理管理面板 By Mereith" extra={<Space>
     <Button type="primary" onClick={() => setShowQrcodeModal(true)}>二维码生成器</Button>
@@ -48,7 +50,10 @@ export default function Home() {
         tab: "规则管理",
         key: "rule"
       },
-
+      {
+        tab: "模板修改",
+        key: "template"
+      },
       {
         tab: "备忘",
         key: "note"

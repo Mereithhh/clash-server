@@ -6,6 +6,7 @@ import NoteTab from "./tabs/note";
 import { Space, Button } from "antd";
 import { QRCodeModal } from "./qrcodeModal";
 import { RevertModal } from "./revertModal";
+import RuleTab from "./tabs/rule";
 
 
 export default function Home() {
@@ -22,7 +23,8 @@ export default function Home() {
   const tabMap: any = {
     proxy: <ProxyTab />,
     group: <GroupTab />,
-    note: <NoteTab />
+    note: <NoteTab />,
+    rule: <RuleTab />
   }
   return <PageContainer title="代理管理面板 By Mereith" extra={<Space>
     <Button type="primary" onClick={() => setShowQrcodeModal(true)}>二维码生成器</Button>
@@ -41,7 +43,13 @@ export default function Home() {
       }, {
         tab: "分组管理",
         key: "group"
-      }, {
+      },
+      {
+        tab: "规则管理",
+        key: "rule"
+      },
+
+      {
         tab: "备忘",
         key: "note"
       }

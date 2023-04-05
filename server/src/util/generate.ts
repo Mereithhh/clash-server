@@ -26,7 +26,8 @@ export interface GetSubDto {
 }
 export interface GenerateConfig {
   withCorp?: boolean;
-  groups?: GroupItem[]
+  groups?: GroupItem[],
+  rules: string[],
 }
 export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   proxies = proxies.map((item: any) => {
@@ -36,7 +37,7 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
       return { ...item, _id: undefined }
     }
   }).filter((item: any) => !!item.clashRule).map(item => yaml.load(item.clashRule));
-  const { withCorp = false, groups = [] } = config || {};
+  const { withCorp = false, groups = [], rules } = config || {};
   const template = loadTemplate();
   template.proxies = [...template.proxies, ...proxies];
   const baseGroup = getBaseGroup(proxies);
@@ -47,7 +48,13 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   if (withCorp) {
     addCorp(template);
   }
+  if (rules.length > 0) {
+    addExtraRule(template, rules)
+  }
   return yaml.dump(template);
+}
+const addExtraRule = (template: any, rules: string[]) => {
+  template.rules = [...rules, ...template.rules];
 }
 const addCorp = (template: any) => {
   template.proxies.push({

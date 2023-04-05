@@ -251,6 +251,8 @@ export default function ProxyTab() {
       } catch (err) {
         setEachDelay(node._id, 999);
       }
+    } else {
+      setEachDelay(node._id, 999)
     }
   }
   const pingNodes = async (nodes: any) => {

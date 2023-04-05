@@ -68,3 +68,28 @@ export const updateGroup = async (id: string, group: any) => {
   const { data } = await axios.put("/api/group/" + id, group)
   return data;
 }
+
+export const getRule = async () => {
+  const { data } = await axios.get("/api/rule", {
+    headers: {
+      token: localStorage.getItem("token")
+    }
+  })
+  return data;
+}
+export const addRule = async (group: any) => {
+  const { data } = await axios.post("/api/rule", group, {
+    headers: {
+      token: localStorage.getItem("token")
+    }
+  })
+  return data;
+}
+export const deleteRule = async (id: string) => {
+  const { data } = await axios.delete("/api/rule/" + id,)
+  return data;
+}
+export const updateRule = async (id: string, group: any) => {
+  const { data } = await axios.put("/api/rule/" + id, group)
+  return data;
+}

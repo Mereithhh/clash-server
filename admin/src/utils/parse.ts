@@ -1,9 +1,14 @@
 import yaml from "js-yaml"
 export const getServerHost = (link: string) => {
-  const url = new URL(link);
-  const searchParams = url.searchParams;
-  const peer = searchParams.get("peer");
-  return peer;
+  try {
+    const url = new URL(link);
+    const searchParams = url.searchParams;
+    const peer = searchParams.get("peer");
+    return peer;
+  } catch (err) {
+    return null;
+  }
+
 }
 export const parseLink = (link: string, name: string, upload: number, download: number, delay: number) => {
   const url = new URL(link);

@@ -5,13 +5,14 @@ import { GroupProvider } from 'src/provider/group.provider';
 import { NodeProvider } from 'src/provider/node.provider';
 import { RuleProvider } from 'src/provider/rule.provider';
 import { SubProvider } from 'src/provider/sub.provider';
+import { TemplateProvider } from 'src/provider/template.provider';
 import { GetSubDto, SubQuery, generate } from 'src/util/generate';
 import { changeProxyRate } from 'src/util/proxy';
 
 
 @Controller('/api/sub')
 export class SubController {
-  constructor(private readonly nodeProvider: NodeProvider, private readonly groupProvider: GroupProvider, private readonly subProvider: SubProvider, private readonly ruleProvider: RuleProvider) { }
+  constructor(private readonly nodeProvider: NodeProvider, private readonly groupProvider: GroupProvider, private readonly subProvider: SubProvider, private readonly ruleProvider: RuleProvider, private readonly templateProvider: TemplateProvider) { }
   @UseGuards(AuthGuard)
   @Post()
   async getSubLink(@Body() body: GetSubDto) {
@@ -80,10 +81,12 @@ export class SubController {
       groups.push(group);
     }
     const rules = (await this.ruleProvider.findAll() || []).map((i) => i.content)
+    const { content: template } = await this.templateProvider.getDefaultTemplate();
     const yamlString = generate(proxies, {
       withCorp: sub.withCorp,
       groups,
       rules,
+      templateString: template,
     })
     // send yaml
     res.setHeader('Content-Type', 'text/yaml');

@@ -28,6 +28,7 @@ export interface GenerateConfig {
   withCorp?: boolean;
   groups?: GroupItem[],
   rules: string[],
+  templateString: string;
 }
 export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   proxies = proxies.map((item: any) => {
@@ -37,8 +38,8 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
       return { ...item, _id: undefined }
     }
   }).filter((item: any) => !!item.clashRule).map(item => yaml.load(item.clashRule));
-  const { withCorp = false, groups = [], rules } = config || {};
-  const template = loadTemplate();
+  const { withCorp = false, groups = [], rules, templateString } = config || {};
+  const template = yaml.load(templateString)
   template.proxies = [...template.proxies, ...proxies];
   const baseGroup = getBaseGroup(proxies);
   template['proxy-groups'] = baseGroup;

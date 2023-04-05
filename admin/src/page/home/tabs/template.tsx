@@ -1,10 +1,52 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import YamlEditor from "../../../components/YamlEditor";
+import { Button, Space, message } from "antd";
+import { getTemplate, updateTemplate } from "../../../utils/api";
 
 export default function TemplateTab() {
   const [code, setCode] = useState("")
-  const [curObj, setCurObj] = useState<any>({});
+  const [id, setId] = useState("")
+  useEffect(() => {
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown)
+    }
+  }, [])
+  const onKeyDown = (ev: KeyboardEvent) => {
+
+    if (ev.key.toLowerCase() == "s") {
+      if (ev.ctrlKey || ev.metaKey) {
+        ev.preventDefault();
+        save();
+      }
+    }
+  }
+  const reload = async () => {
+    const { data } = await getTemplate();
+    setId(data._id);
+    setCode(data.content)
+  }
+  useEffect(() => {
+    reload()
+  }, [])
+  const save = async () => {
+    await updateTemplate(id, { content: code })
+    message.success("更新成功！")
+    reload()
+  }
   return <>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      justifyContent: "end",
+      marginBottom: "24px"
+    }}>
+      <Space>
+        <Button type="primary" onClick={async () => {
+          save()
+        }}>保存</Button>
+      </Space>
+    </div>
     <YamlEditor code={code} onChange={setCode} />
   </>
 }

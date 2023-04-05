@@ -93,3 +93,11 @@ export const updateRule = async (id: string, group: any) => {
   const { data } = await axios.put("/api/rule/" + id, group)
   return data;
 }
+export const getTemplate = async () => {
+  const { data } = await axios.get("/api/template")
+  return data;
+}
+export const updateTemplate = async (id: string, group: any) => {
+  const { data } = await axios.put("/api/template/" + id, group)
+  return data;
+}

@@ -1,15 +1,7 @@
-import Editor from "react-simple-code-editor";
+import { Input } from "antd";
+
 export default function YamlEditor({ code, onChange }: { code: string, onChange: (v: string) => void }) {
   return (
-    <Editor
-      value={code}
-      onValueChange={onChange}
-      highlight={code => code}
-      padding={10}
-      style={{
-        fontFamily: '"Fira code", "Fira Mono", monospace',
-        fontSize: 12,
-      }}
-    />
+    <Input.TextArea value={code} onChange={(e) => onChange(e.target.value)} autoSize={{ minRows: 15, maxRows: 15, }} />
   );
 }

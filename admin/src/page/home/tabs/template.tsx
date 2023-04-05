@@ -42,6 +42,7 @@ export default function TemplateTab() {
       marginBottom: "24px"
     }}>
       <Space>
+        <Button onClick={() => reload()}>刷新</Button>
         <Button type="primary" onClick={async () => {
           save()
         }}>保存</Button>

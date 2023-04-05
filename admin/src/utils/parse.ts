@@ -56,7 +56,15 @@ const getClashRule = (obj: any) => {
   result["name"] = name;
   result["type"] = type;
   result["server"] = peer;
-  result["ports"] = mport;
+  if (mport) {
+    result["ports"] = mport;
+  }
+  if (port) {
+    result['port'] = port
+  }
+  if (obfsParam) {
+    result['obfs'] = obfsParam;
+  }
   result["auth_str"] = auth;
   result["alpn"] = [alpn];
   result["protocal"] = protocol;

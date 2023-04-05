@@ -20,7 +20,15 @@ export default function RuleTab() {
       title: "内容",
       dataIndex: "content",
       render: (type: string) => {
-        return <Tag color={"gray"}>{type}</Tag>
+        const arr = type.split(",");
+        const colors: any = {
+          0: "blue",
+          1: "green",
+          2: "purple"
+        }
+        return arr.map((a, i) => {
+          return <Tag color={colors[i]} key={`content-${i}`}>{a}</Tag>
+        })
       }
     }, {
       title: "操作",

@@ -22,7 +22,7 @@ export function ping(address: string) {
     };
     setTimeout(() => {
       reject('timeout')
-    }, 2000)
+    }, 5000)
   });
 }
 

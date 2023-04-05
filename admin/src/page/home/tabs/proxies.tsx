@@ -137,7 +137,7 @@ export default function ProxyTab() {
     },
     {
       title: "延迟",
-      width: 70,
+      width: 80,
       tooltip: "客户端到服务器的平均延迟，单位 ms",
       dataIndex: 'delay',
       render: (text: number) => !!text ? text + " ms" : "-"

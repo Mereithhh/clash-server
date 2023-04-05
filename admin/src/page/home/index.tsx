@@ -5,10 +5,12 @@ import GroupTab from "./tabs/groups";
 import NoteTab from "./tabs/note";
 import { Space, Button } from "antd";
 import { QRCodeModal } from "./qrcodeModal";
+import { RevertModal } from "./revertModal";
 
 
 export default function Home() {
   const [showQRCodeModal, setShowQrcodeModal] = useState(false);
+  const [showRevertModal, setShowRevertModal] = useState(false);
   const [tab, setTab] = useState(() => {
     const tab = localStorage.getItem('tab')
     if (tab) {
@@ -24,6 +26,7 @@ export default function Home() {
   }
   return <PageContainer title="代理管理面板 By Mereith" extra={<Space>
     <Button type="primary" onClick={() => setShowQrcodeModal(true)}>二维码生成器</Button>
+    <Button type="primary" onClick={() => setShowRevertModal(true)}>clash 规则反向计算速度延迟</Button>
     <Button onClick={() => {
       localStorage.removeItem('token')
       window.location.reload()
@@ -45,5 +48,6 @@ export default function Home() {
     ]}>
     {tabMap[tab]}
     <QRCodeModal show={showQRCodeModal} setShow={setShowQrcodeModal} />
+    <RevertModal show={showRevertModal} setShow={setShowRevertModal} />
   </PageContainer>
 }

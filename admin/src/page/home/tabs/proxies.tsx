@@ -3,9 +3,10 @@ import { addNode, deleteNode, getNodes, getSub, updateNode } from "../../../util
 import { Button, Modal, Space, Switch, Tag, Typography, message } from "antd";
 import { useRef, useState } from "react";
 import { ModalForm, ProFormText, ProFormTextArea } from "@ant-design/pro-form";
-import { changeClashRuleName, changeLinkRate, parseLink } from "../../../utils/parse";
+import { changeClashRuleName, changeLinkRate, getServerHost, parseLink } from "../../../utils/parse";
 import { copyToClipboard } from "../../../utils/copy";
 import { ProFormDigit } from "@ant-design/pro-components";
+import { ping, ping3 } from "../../../utils/ping";
 
 export default function ProxyTab() {
   const actionRef = useRef<any>();
@@ -14,6 +15,7 @@ export default function ProxyTab() {
   const [showRateModal, setShowRateModal] = useState(false);
   const [changeRate, setChangeRate] = useState(false);
   const [curObj, setCurObj] = useState<any>({})
+  const [delayList, setDelayList] = useState<Record<string, number>>({})
   const calDto = (vals: any) => {
     if (!vals.link) {
       return {
@@ -28,7 +30,7 @@ export default function ProxyTab() {
           type: "hysteria"
         }
       } else {
-        const { clashRule } = parseLink(vals.link, vals.name);
+        const { clashRule } = parseLink(vals.link, vals.name, vals.upload, vals.download, vals.delay);
         return {
           ...vals,
           type: "hysteria",
@@ -55,7 +57,7 @@ export default function ProxyTab() {
     {
       dataIndex: '_id',
       title: 'ID',
-      width: 250
+      width: 200
     },
     {
       title: "名称",
@@ -67,7 +69,7 @@ export default function ProxyTab() {
     {
       title: "类型",
       dataIndex: 'type',
-
+      width: 130,
       render: (type: string, records: any) => {
         const hasHysteria = !!records.link;
         const hasSocks = !!records.socksRule;
@@ -86,6 +88,7 @@ export default function ProxyTab() {
 
     {
       title: 'Hysteria 链接',
+      width: 100,
       dataIndex: 'link',
       render: (record: any, records: any) => {
         if (records.link) {
@@ -104,6 +107,7 @@ export default function ProxyTab() {
     {
       title: 'socks 链接',
       dataIndex: 'socksRule',
+      width: 85,
       render: (record: any, records: any) => {
         if (records.socksRule) {
           return <a onClick={() => { copyToClipboard(records.socksRule) }}>复制</a>
@@ -114,6 +118,7 @@ export default function ProxyTab() {
     },
     {
       title: "clash 订阅",
+      width: 80,
       render: (record: any, records: any) => {
         return <a onClick={() => {
           fetchSub({
@@ -125,11 +130,53 @@ export default function ProxyTab() {
       }
     },
     {
+      title: "上传速率",
+      width: 95,
+      tooltip: "客户端的期望上传速率，单位 Mbps",
+      dataIndex: 'upload',
+      render: (text: number) => !!text ? text + " Mbps" : "-"
+    },
+    {
+      title: "下载速率",
+      width: 95,
+      tooltip: "客户端的期望下载速率，单位 Mbps",
+      dataIndex: 'download',
+      render: (text: number) => !!text ? text + " Mbps" : "-"
+    },
+    {
+      title: "延迟",
+      width: 70,
+      tooltip: "客户端到服务器的平均延迟，单位 ms",
+      dataIndex: 'delay',
+      render: (text: number) => !!text ? text + " ms" : "-"
+    },
+    {
+      title: "实时延迟",
+      width: 90,
+      tooltip: "浏览器到服务器的延迟，仅供参考，单位 ms，可能计算不准确，如果 999 就是超时了。",
+      dataIndex: 'realDelay',
+      render: (_: any, record: any) => {
+        const curDelay = delayList[record._id];
+        if (!curDelay) {
+          return <Tag >测速中</Tag>
+        } else {
+          let color = "green"
+          if (curDelay > 100) {
+            color = "yellow"
+          }
+          if (curDelay > 200) {
+            color = "red"
+          }
+          return <Tag color={color}>{curDelay} ms</Tag>
+        }
+      }
+    },
+    {
       title: "操作",
       dataIndex: 'action',
-      width: 150,
+      width: 120,
       render: (record: any, records: any) => {
-        return <Space size={"large"}>
+        return <Space >
           <a onClick={async () => {
             Modal.info({
               title: records.name,
@@ -151,7 +198,7 @@ export default function ProxyTab() {
                   <pre>{records.type}</pre>
                   <p><Typography.Text copyable={{ text: records.name }}>名称：</Typography.Text></p>
                   <pre>{records.name}</pre>
-                  <p><Typography.Text copyable={{ text: records.link }}>链接：</Typography.Text></p>
+                  <p><Typography.Text copyable={{ text: records.link }}>Hysteria 链接：</Typography.Text></p>
                   <pre>{records.link}</pre>
                   <p><Typography.Text copyable={{ text: records.clashRule }}>clash 订阅：</Typography.Text></p>
                   <pre>{records.clashRule}</pre>
@@ -193,6 +240,31 @@ export default function ProxyTab() {
       }
     }
   ]
+  const setEachDelay = (id: string, delay: number) => {
+    setDelayList((prev) => {
+      return {
+        ...prev,
+        [id]: delay
+      }
+    });
+  }
+  const pingNode = async (node: any) => {
+    const host = getServerHost(node.link)
+    if (host) {
+      setEachDelay(node._id, 0);
+      try {
+        const delay = await ping(host);
+        setEachDelay(node._id, delay as number);
+      } catch (err) {
+        setEachDelay(node._id, 999);
+      }
+    }
+  }
+  const pingNodes = async (nodes: any) => {
+    for (const each of nodes) {
+      pingNode(each);
+    }
+  }
   return <div>
     <ModalForm
       initialValues={localStorage.getItem("rate") ? JSON.parse(localStorage.getItem("rate") || "{}") : undefined}
@@ -213,7 +285,7 @@ export default function ProxyTab() {
       <ProFormDigit label="延迟 ms" name="delay" required rules={[{ required: true, message: "这是必填项" }]} />
     </ModalForm>
 
-    <ModalForm initialValues={showEditModal ? curObj : undefined} title="新增"
+    <ModalForm initialValues={showEditModal ? curObj : undefined} title={showEditModal ? "编辑" : "新增"}
       open={showCreateModal || showEditModal}
       modalProps={{
         destroyOnClose: true,
@@ -274,6 +346,10 @@ export default function ProxyTab() {
         label="Hysteria 链接"
         placeholder="请输入 Hysteria 链接"
       />
+      <ProFormDigit label="上传 mbps" name="download" required rules={[{ required: true, message: "这是必填项" }]} />
+      <ProFormDigit label="下载 mbps" name="upload" required rules={[{ required: true, message: "这是必填项" }]} />
+      <ProFormDigit label="延迟 ms" name="delay" required rules={[{ required: true, message: "这是必填项" }]} />
+      {/* 
       <ProFormTextArea
         name="clashRule"
         label="clash 规则"
@@ -284,7 +360,7 @@ export default function ProxyTab() {
             maxRows: 20,
           }
         }}
-      />
+      /> */}
       <ProFormText
         name="socksRule"
         label="socks 链接"
@@ -293,7 +369,7 @@ export default function ProxyTab() {
 
     </ModalForm>
     <ProTable
-
+      rowKey={"_id"}
       columnsState={{
         persistenceType: "localStorage",
         persistenceKey: "proxiesColumns"
@@ -331,6 +407,7 @@ export default function ProxyTab() {
       }}
       request={async () => {
         const { data } = await getNodes();
+        pingNodes(data);
         return {
           data: data,
           success: true,

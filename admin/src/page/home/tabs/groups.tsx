@@ -83,6 +83,7 @@ export default function GroupTab() {
         persistenceType: "localStorage",
         persistenceKey: "groupColumns"
       }}
+      rowKey={"_id"}
       search={false} pagination={{
         hideOnSinglePage: true
       }} actionRef={actionRef} columns={columns as any}

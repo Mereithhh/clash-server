@@ -16,6 +16,15 @@ export class Node {
   link: string;
 
   @Prop()
+  upload: number;
+
+  @Prop()
+  download: number;
+
+  @Prop()
+  delay: number;
+
+  @Prop()
   clashRule: string;
 
   @Prop()

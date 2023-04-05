@@ -20,7 +20,8 @@ export default function ProxyTab() {
     if (!vals.link) {
       return {
         ...vals,
-        type: "socks"
+        type: "socks",
+        clashRule: "",
       }
     } else {
       const { clashRule, link } = parseLink(vals.link, vals.name, vals.upload, vals.download, vals.delay);

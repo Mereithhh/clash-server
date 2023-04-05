@@ -275,8 +275,8 @@ export default function ProxyTab() {
         return true;
       }}
     >
-      <ProFormDigit label="上传 mbps" name="download" required rules={[{ required: true, message: "这是必填项" }]} />
-      <ProFormDigit label="下载 mbps" name="upload" required rules={[{ required: true, message: "这是必填项" }]} />
+      <ProFormDigit label="上传 mbps" name="upload" required rules={[{ required: true, message: "这是必填项" }]} />
+      <ProFormDigit label="下载 mbps" name="download" required rules={[{ required: true, message: "这是必填项" }]} />
       <ProFormDigit label="延迟 ms" name="delay" required rules={[{ required: true, message: "这是必填项" }]} />
     </ModalForm>
 

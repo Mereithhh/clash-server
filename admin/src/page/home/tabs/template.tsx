@@ -11,7 +11,7 @@ export default function TemplateTab() {
     return () => {
       window.removeEventListener("keydown", onKeyDown)
     }
-  }, [])
+  }, [id])
   const onKeyDown = (ev: KeyboardEvent) => {
 
     if (ev.key.toLowerCase() == "s") {
@@ -22,7 +22,7 @@ export default function TemplateTab() {
     }
   }
   const reload = async () => {
-    const { data } = await getTemplate();
+    const { data } = await getTemplate('default');
     setId(data._id);
     setCode(data.content)
   }

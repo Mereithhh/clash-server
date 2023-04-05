@@ -81,9 +81,8 @@ export class SubController {
       groups.push(group);
     }
     const rules = (await this.ruleProvider.findAll() || []).map((i) => i.content)
-    const { content: template } = await this.templateProvider.getDefaultTemplate();
+    const { content: template } = await this.templateProvider.getTemplateByName(sub.withCorp ? "home" : "default");
     const yamlString = generate(proxies, {
-      withCorp: sub.withCorp,
       groups,
       rules,
       templateString: template,

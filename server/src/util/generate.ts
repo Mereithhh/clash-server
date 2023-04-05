@@ -25,7 +25,6 @@ export interface GetSubDto {
   withCorp: boolean;
 }
 export interface GenerateConfig {
-  withCorp?: boolean;
   groups?: GroupItem[],
   rules: string[],
   templateString: string;
@@ -38,16 +37,13 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
       return { ...item, _id: undefined }
     }
   }).filter((item: any) => !!item.clashRule).map(item => yaml.load(item.clashRule));
-  const { withCorp = false, groups = [], rules, templateString } = config || {};
+  const { groups = [], rules, templateString } = config || {};
   const template = yaml.load(templateString)
   template.proxies = [...template.proxies, ...proxies];
   const baseGroup = getBaseGroup(proxies);
-  template['proxy-groups'] = baseGroup;
+  template['proxy-groups'] = [...template["proxy-groups"], ...baseGroup];
   if (groups.length > 0) {
     addExtraGroup(template, groups);
-  }
-  if (withCorp) {
-    addCorp(template);
   }
   if (rules.length > 0) {
     addExtraRule(template, rules)
@@ -108,7 +104,172 @@ const getBaseGroup = (proxies: ProxyItem[]) => {
   ]
 }
 
-
+export const loadHomeTemplate = () => {
+  return {
+    "mixed-port": 7890,
+    "allow-lan": true,
+    "mode": "rule",
+    "log-level": "info",
+    "ipv6": true,
+    "dns": {
+      "enable": true,
+      "listen": "0.0.0.0:53",
+      "ipv6": true,
+      "default-nameserver": [
+        "114.114.114.114",
+        "223.5.5.5"
+      ],
+      "enhanced-mode": "redir-host",
+      "nameserver": [
+        "https://dns.alidns.com/dns-query",
+        "https://223.5.5.5/dns-query"
+      ],
+      "fallback": [
+        "114.114.114.114",
+        "223.5.5.5"
+      ]
+    },
+    "proxies": [
+      {
+        name: "飞连-自建",
+        type: "socks5",
+        server: "192.168.5.33",
+        port: 1080,
+      }
+    ],
+    "proxy-groups": [],
+    "rule-providers": {
+      "reject": {
+        "type": "http",
+        "behavior": "domain",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt",
+        "path": "./ruleset/reject.yaml",
+        "interval": 86400
+      },
+      "icloud": {
+        "type": "http",
+        "behavior": "domain",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/icloud.txt",
+        "path": "./ruleset/icloud.yaml",
+        "interval": 86400
+      },
+      "apple": {
+        "type": "http",
+        "behavior": "domain",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/apple.txt",
+        "path": "./ruleset/apple.yaml",
+        "interval": 86400
+      },
+      "google": {
+        "type": "http",
+        "behavior": "domain",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/google.txt",
+        "path": "./ruleset/google.yaml",
+        "interval": 86400
+      },
+      "proxy": {
+        "type": "http",
+        "behavior": "domain",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt",
+        "path": "./ruleset/proxy.yaml",
+        "interval": 86400
+      },
+      "direct": {
+        "type": "http",
+        "behavior": "domain",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt",
+        "path": "./ruleset/direct.yaml",
+        "interval": 86400
+      },
+      "private": {
+        "type": "http",
+        "behavior": "domain",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt",
+        "path": "./ruleset/private.yaml",
+        "interval": 86400
+      },
+      "gfw": {
+        "type": "http",
+        "behavior": "domain",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/gfw.txt",
+        "path": "./ruleset/gfw.yaml",
+        "interval": 86400
+      },
+      "greatfire": {
+        "type": "http",
+        "behavior": "domain",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/greatfire.txt",
+        "path": "./ruleset/greatfire.yaml",
+        "interval": 86400
+      },
+      "tld-not-cn": {
+        "type": "http",
+        "behavior": "domain",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/tld-not-cn.txt",
+        "path": "./ruleset/tld-not-cn.yaml",
+        "interval": 86400
+      },
+      "telegramcidr": {
+        "type": "http",
+        "behavior": "ipcidr",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/telegramcidr.txt",
+        "path": "./ruleset/telegramcidr.yaml",
+        "interval": 86400
+      },
+      "cncidr": {
+        "type": "http",
+        "behavior": "ipcidr",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/cncidr.txt",
+        "path": "./ruleset/cncidr.yaml",
+        "interval": 86400
+      },
+      "lancidr": {
+        "type": "http",
+        "behavior": "ipcidr",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/lancidr.txt",
+        "path": "./ruleset/lancidr.yaml",
+        "interval": 86400
+      },
+      "applications": {
+        "type": "http",
+        "behavior": "classical",
+        "url": "https://ghproxy.com/https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/applications.txt",
+        "path": "./ruleset/applications.yaml",
+        "interval": 86400
+      }
+    },
+    "rules": [
+      "IP-CIDR,172.21.0.0/16,飞连-自建",
+      "IP-CIDR,172.20.0.0/16,飞连-自建",
+      "IP-CIDR,172.20.0.0/24,飞连-自建",
+      "IP-CIDR,172.20.0.25/32,飞连-自建",
+      "IP-CIDR,10.30.3.22/16,飞连-自建",
+      "IP-CIDR,172.16.0.0/16,飞连-自建",
+      "IP-CIDR,10.4.0.0/16,飞连-自建",
+      "IP-CIDR,10.19.0.0/16,飞连-自建",
+      "DOMAIN-SUFFIX,xaminim.com,飞连-自建",
+      "DOMAIN,chat-test.mereith.com,飞连-自建",
+      "DOMAIN-SUFFIX,inspo.vip,飞连-自建",
+      "RULE-SET,applications,DIRECT",
+      "DOMAIN,clash.razord.top,DIRECT",
+      "DOMAIN,yacd.haishan.me,DIRECT",
+      "DOMAIN,services.googleapis.cn,PROXY",
+      "RULE-SET,private,DIRECT",
+      "RULE-SET,reject,REJECT",
+      "RULE-SET,icloud,DIRECT",
+      "RULE-SET,apple,DIRECT",
+      "RULE-SET,google,DIRECT",
+      "RULE-SET,proxy,PROXY",
+      "RULE-SET,direct,DIRECT",
+      "RULE-SET,lancidr,DIRECT",
+      "RULE-SET,cncidr,DIRECT",
+      "RULE-SET,telegramcidr,PROXY",
+      "GEOIP,LAN,DIRECT",
+      "GEOIP,CN,DIRECT",
+      "MATCH,PROXY"
+    ]
+  }
+}
 export const loadTemplate = () => {
   return {
     "mixed-port": 7890,

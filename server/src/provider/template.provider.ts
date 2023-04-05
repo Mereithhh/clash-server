@@ -2,7 +2,7 @@ import { Model } from 'mongoose';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Template } from 'src/schema/template.schema';
-import { loadTemplate } from 'src/util/generate';
+import { loadHomeTemplate, loadTemplate } from 'src/util/generate';
 import { dump } from "js-yaml"
 
 @Injectable()
@@ -14,6 +14,12 @@ export class TemplateProvider {
       const objTemplate = loadTemplate();
       const yamlString = dump(objTemplate);
       await this.createDefaultTemplate({ content: yamlString })
+    }
+    const homeTemplate = await this.getTemplateByName("home")
+    if (!homeTemplate) {
+      const objTemplate = loadHomeTemplate();
+      const yamlString = dump(objTemplate);
+      await this.createTemplateByName("home", { content: yamlString })
     }
   }
   async create(createDto: Template): Promise<Template> {
@@ -38,6 +44,12 @@ export class TemplateProvider {
   }
   async createDefaultTemplate(dto: Partial<Template>) {
     return (await this.nodeModel.create({ ...dto, name: "default" })).save()
+  }
+  async getTemplateByName(name: string) {
+    return this.nodeModel.findOne({ name })
+  }
+  async createTemplateByName(name: string, dto: Partial<Template>) {
+    return (await this.nodeModel.create({ ...dto, name })).save()
   }
 
 }

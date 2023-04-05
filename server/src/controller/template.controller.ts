@@ -14,6 +14,13 @@ export class TemplateController {
       status: "success"
     }
   }
+  @Get(":name")
+  async getByName(@Param('name') name: string) {
+    return {
+      data: await this.templateProvider.getTemplateByName(name),
+      status: "success"
+    }
+  }
 
   @Post()
   async create(@Body() body: any) {

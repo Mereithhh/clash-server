@@ -8,8 +8,9 @@ export const getServerHost = (link: string) => {
 export const parseLink = (link: string, name: string, upload: number, download: number, delay: number) => {
   const url = new URL(link);
   const type = url.protocol.replace(":", "");
-  const host = url.hostname;
-  const port = url.port;
+  const host = url.pathname.replace("//", "")
+  const hostname = host.split(":").shift();
+  const port = Number(host.split(":").pop());
   const searchParams = url.searchParams;
   const mport = searchParams.get("mport");
   const protocol = searchParams.get("protocol");
@@ -28,6 +29,7 @@ export const parseLink = (link: string, name: string, upload: number, download: 
     protocol,
     auth,
     obfsParam,
+    hostname,
     peer,
     insecure,
     upmbps,
@@ -52,7 +54,7 @@ const formatLink = (link: string) => { }
 
 const getClashRule = (obj: any) => {
   const result: any = {};
-  const { type, host, port, mport, protocol, auth, obfsParam, peer, insecure, upmbps, downmbps, alpn, name, upload, download, delay } = obj;
+  const { type, host, port, mport, protocol, hostname, auth, obfsParam, peer, insecure, upmbps, downmbps, alpn, name, upload, download, delay } = obj;
   result["name"] = name;
   result["type"] = type;
   result["server"] = peer;

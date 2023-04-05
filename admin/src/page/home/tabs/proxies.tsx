@@ -145,18 +145,18 @@ export default function ProxyTab() {
     {
       title: "实时延迟",
       width: 90,
-      tooltip: "浏览器到服务器的延迟，原理是请求server http 后算时间除以4，仅供参考，单位 ms，可能计算不准确，如果 999 就是超时了。",
+      tooltip: "浏览器到服务器的延迟，原理是请求server http 后算时间，仅供参考，单位 ms，可能计算不准确，如果 999 就是超时了。",
       dataIndex: 'realDelay',
       render: (_: any, record: any) => {
-        const curDelay = Math.ceil(delayList[record._id] / 4);
+        const curDelay = Math.ceil(delayList[record._id]);
         if (!curDelay) {
           return <Tag >测速中</Tag>
         } else {
           let color = "green"
-          if (curDelay > 100) {
+          if (curDelay > 200) {
             color = "yellow"
           }
-          if (curDelay > 200) {
+          if (curDelay > 400) {
             color = "red"
           }
           return <Tag color={color}>{curDelay} ms</Tag>

@@ -43,7 +43,7 @@ export class SubController {
       }
     };
     const subType = sub.subType;
-    const allProxies = (await this.nodeProvider.findAll()).map((i: any) => changeProxyRate(i, upload, download, delay)).filter((i: any) => Boolean(i.clashRule))
+    const allProxies = (await this.nodeProvider.findAll()).filter((j: any) => !!j.link).map((i: any) => changeProxyRate(i, upload, download, delay)).filter((i: any) => Boolean(i.clashRule))
     let proxies = [];
     if (subType == "single") {
       proxies = allProxies.filter((item: any) => sub.proxyIds.includes(item._id));

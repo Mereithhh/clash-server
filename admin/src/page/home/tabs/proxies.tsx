@@ -13,7 +13,9 @@ export default function ProxyTab() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showRateModal, setShowRateModal] = useState(false);
-  const [changeRate, setChangeRate] = useState(false);
+  const [changeRate, setChangeRate] = useState(() => {
+    return localStorage.getItem('rate') == "1" ? true : false
+  });
   const [curObj, setCurObj] = useState<any>({})
   const [delayList, setDelayList] = useState<Record<string, number>>({})
   const calDto = (vals: any) => {
@@ -396,6 +398,7 @@ export default function ProxyTab() {
             }}>客户端速率覆写</Button>
             <Switch checkedChildren="开" unCheckedChildren="关" checked={changeRate} onChange={(checked) => {
               setChangeRate(checked);
+              localStorage.setItem("changeRate", checked ? "1" : "0");
             }} />
           </Space>
         ]

@@ -8,6 +8,9 @@ export type SubDocument = HydratedDocument<Sub>;
 @Schema()
 export class Sub {
 
+@Prop()
+name?: string;
+
   @Prop()
   subType: SubType;
 

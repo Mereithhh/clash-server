@@ -19,10 +19,17 @@ interface GroupItem {
   type: GroupType;
   proxies: string[]
 }
+
+export interface CreateCustomSubDto {
+  name: string;
+  proxyIds: string[];
+  groupIds: string[];
+}
 export interface GetSubDto {
   proxyId?: string;
   withGroup: boolean;
   withCorp: boolean;
+  subType: SubType;
 }
 export interface GenerateConfig {
   groups?: GroupItem[],

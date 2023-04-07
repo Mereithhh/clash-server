@@ -1,9 +1,11 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Post,
+  Put,
   Query,
   Res,
   UseGuards,
@@ -15,7 +17,8 @@ import { NodeProvider } from 'src/provider/node.provider';
 import { RuleProvider } from 'src/provider/rule.provider';
 import { SubProvider } from 'src/provider/sub.provider';
 import { TemplateProvider } from 'src/provider/template.provider';
-import { GetSubDto, SubQuery, generate } from 'src/util/generate';
+import { Group } from 'src/schema/group.schema';
+import { CreateCustomSubDto, GetSubDto, SubQuery, generate } from 'src/util/generate';
 import { changeProxyRate } from 'src/util/proxy';
 
 @Controller('/api/sub')
@@ -30,9 +33,9 @@ export class SubController {
   @UseGuards(AuthGuard)
   @Post()
   async getSubLink(@Body() body: GetSubDto) {
-    const { proxyId, withCorp } = body;
+    const { proxyId, withCorp, subType  } = body;
     const GetSubLinkQuery: SubQuery = {
-      subType: proxyId ? 'single' : 'all',
+      subType,
       proxyIds: [],
       withCorp,
       groupIds: [],
@@ -46,6 +49,48 @@ export class SubController {
       status: 'success',
     };
   }
+
+  @UseGuards(AuthGuard)
+  @Post('/custom')
+  async createCustomSub(@Body() body: CreateCustomSubDto) {
+    const { proxyIds, groupIds, name } = body;
+    const result =await this.subProvider.createCustomSub({proxyIds, groupIds, name});
+    return {
+      data: result,
+      status: 'success',
+    };
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('/custom')
+  async getCustomSubList() {
+    const result =await this.subProvider.getAllCustomSub();
+    return {
+      data: result,
+      status: 'success',
+    };
+  }
+
+  @UseGuards(AuthGuard)
+  @Put('/custom/:id')
+  async updateCustomSub(@Param('id')id: string, @Body() body: CreateCustomSubDto) {
+    const result =await this.subProvider.updateOneById(id,body)
+    return {
+      data: result,
+      status: 'success',
+    };
+  }
+
+  @UseGuards(AuthGuard)
+  @Delete('/custom/:id')
+  async deleteCustomSub(@Param('id')id: string) {
+    const result =await this.subProvider.deleteById(id)
+    return {
+      data: result,
+      status: 'success',
+    };
+  }
+
 
   @Get(':path')
   async getClashRule(
@@ -63,27 +108,39 @@ export class SubController {
       };
     }
     const subType = sub.subType;
+    // 获取过滤代理
     const allProxies = (await this.nodeProvider.findAll())
       .filter((j: any) => !!j.link)
       .map((i: any) => changeProxyRate(i, upload, download, delay))
       .filter((i: any) => Boolean(i.clashRule));
     let proxies = [];
-    if (subType == 'single') {
+    if (subType == 'single' || subType == 'custom') {
       proxies = allProxies.filter((item: any) =>
         sub.proxyIds.includes(item._id),
       );
     } else if (subType == 'all') {
       proxies = allProxies;
     }
+    // 获取过滤分组
     const allGroups = await this.groupProvider.findAll();
-    let groupsRaw = [];
-    if (subType == 'single') {
+    let groupsRaw: Group[] = [];
+    if (subType == 'single' || subType == 'custom') {
       groupsRaw = allGroups.filter((item: any) =>
         sub.groupIds.includes(item._id),
       );
     } else if (subType == 'all') {
       groupsRaw = allGroups;
     }
+    if(subType == "custom") {
+      groupsRaw = groupsRaw.map((group:any) => {
+        const newGroup = {
+          ...(group._doc || group),
+          proxies: group.proxies.filter((proxyId: string) => proxies.map(p => p._id).includes(proxyId))
+        }
+        return newGroup
+      })
+    }
+
     const groups: any = [];
     for (const each of groupsRaw) {
       const proxyNameFromProxy = allProxies

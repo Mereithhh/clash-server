@@ -36,11 +36,15 @@ export const login = async (dto: any) => {
   const { data } = await axios.post("/api/login/", dto)
   return data;
 }
-export const getSub = async (option: {
+export interface GetSubConfig {
+  
   proxyId?: string;
   withCorp: boolean;
   withGroup: boolean;
-}) => {
+  subType: "single" | "all" | "custom"
+
+}
+export const getSub = async (option: GetSubConfig) => {
   const { data } = await axios.post("/api/sub", option)
   return data;
 }
@@ -99,5 +103,29 @@ export const getTemplate = async (name: string) => {
 }
 export const updateTemplate = async (id: string, group: any) => {
   const { data } = await axios.put("/api/template/" + id, group)
+  return data;
+}
+export const getCustomSubList = async () => {
+  const { data } = await axios.get("/api/sub/custom" )
+  return data;
+}
+export const createCustomSub = async (group: {
+  name: string,
+  groupIds: string[],
+  proxyIds: string[],
+}) => {
+  const { data } = await axios.post("/api/sub/custom" , group)
+  return data;
+}
+export const updateCustomSub = async (id: string,group: {
+  name: string,
+  groupIds: string[],
+  proxyIds: string[],
+}) => {
+  const { data } = await axios.put("/api/sub/custom/"+id , group)
+  return data;
+}
+export const deleteCustomSub = async (id: string) => {
+    const { data } = await axios.delete("/api/sub/custom/"+id )
   return data;
 }

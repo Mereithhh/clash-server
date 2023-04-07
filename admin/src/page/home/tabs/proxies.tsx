@@ -1,5 +1,5 @@
 import ProTable from "@ant-design/pro-table";
-import { addNode, deleteNode, getNodes, getSub, updateNode } from "../../../utils/api";
+import { GetSubConfig, addNode, deleteNode, getNodes, getSub, updateNode } from "../../../utils/api";
 import { Button, Modal, Space, Switch, Tag, Typography, message } from "antd";
 import { useRef, useState } from "react";
 import { ModalForm, ProFormText, ProFormTextArea } from "@ant-design/pro-form";
@@ -35,7 +35,7 @@ export default function ProxyTab() {
       }
     }
   }
-  const fetchSub = async (config: any) => {
+  const fetchSub = async (config: GetSubConfig) => {
     const { data, status } = await getSub(config)
     if (status == "success") {
       const { pathname } = data;
@@ -120,6 +120,7 @@ export default function ProxyTab() {
             proxyId: records._id,
             withCorp: false,
             withGroup: false,
+            subType: "single"
           })
         }}>复制</a>
       }
@@ -385,12 +386,14 @@ export default function ProxyTab() {
               await fetchSub({
                 withCorp: true,
                 withGroup: true,
+                subType: "all"
               })
             }}>家用订阅</Button>
             <Button type="primary" onClick={() => {
               fetchSub({
                 withCorp: false,
                 withGroup: true,
+                subType: "all"
               })
             }}>自用订阅</Button>
             <Button onClick={() => {

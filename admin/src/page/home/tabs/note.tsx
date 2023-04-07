@@ -7,7 +7,8 @@ export default function NoteTab() {
     "HI_Hysteria 项目地址": "https://github.com/emptysuns/Hi_Hysteria",
     "脚本命令": [
       "bash <(curl -fsSL https://git.io/hysteria.sh)",
-      "docker run --name socks -d --restart unless-stopped -p 1080:1080 -e PROXY_USER=mereith -e PROXY_PASSWORD=boynextdoor  xkuma/socks5"
+      "docker run --name socks -d --restart unless-stopped -p 1080:1080 -e PROXY_USER=mereith -e PROXY_PASSWORD=boynextdoor  xkuma/socks5",
+      "docker run  --name=speedtest -d --restart unless-stopped -e MODE='standalone'   -p 880:80  adolfintel/speedtest"
     ],
     "clash meta 内核地址": {
       "仓库 Release": "https://github.com/MetaCubeX/Clash.Meta/releases",

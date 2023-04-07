@@ -138,6 +138,8 @@ export class SubController {
           proxies: group.proxies.filter((proxyId: string) => proxies.map(p => p._id).includes(proxyId))
         }
         return newGroup
+      }).filter((group) => {
+        return !!group.proxies;
       })
     }
 

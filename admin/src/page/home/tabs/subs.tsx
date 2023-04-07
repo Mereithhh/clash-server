@@ -183,7 +183,7 @@ export default function SubTab() {
         }
         return [...proxies]
       }} />
-      <ProFormSelect label="包含分组" required mode="multiple" rules={[{ required: true, message: "请选择包含的代理" }]} name="groupIds" request={async () => {
+      <ProFormSelect label="包含分组" mode="multiple" name="groupIds" request={async () => {
 
         const groups = (await getGroup()).data.map((item: any) => {
           return {

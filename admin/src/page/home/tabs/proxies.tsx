@@ -2,11 +2,12 @@ import ProTable from "@ant-design/pro-table";
 import { GetSubConfig, addNode, deleteNode, getNodes, getSub, updateNode } from "../../../utils/api";
 import { Button, Modal, Space, Switch, Tag, Typography, message } from "antd";
 import { useRef, useState } from "react";
-import { ModalForm, ProFormText, ProFormTextArea } from "@ant-design/pro-form";
-import { changeClashRuleName, changeLinkRate, getServerHost, parseLink } from "../../../utils/parse";
+import { ModalForm, ProFormText } from "@ant-design/pro-form";
+import { changeLinkRate, getServerHost, parseLink } from "../../../utils/parse";
 import { copyToClipboard } from "../../../utils/copy";
 import { ProFormDigit } from "@ant-design/pro-components";
-import { ping, ping3 } from "../../../utils/ping";
+import { ping } from "../../../utils/ping";
+import { DelayTag, DownloadSpeedTag, UploadSpeedTag } from "../../../components/ColorTag";
 
 export default function ProxyTab() {
   const actionRef = useRef<any>();
@@ -130,43 +131,43 @@ export default function ProxyTab() {
       width: 95,
       tooltip: "客户端的期望上传速率，单位 Mbps",
       dataIndex: 'upload',
-      render: (text: number) => !!text ? text + " Mbps" : "-"
+      render: (text: number) => !!text ? <UploadSpeedTag speed={Number(text)} /> : "-"
     },
     {
       title: "下载速率",
       width: 95,
       tooltip: "客户端的期望下载速率，单位 Mbps",
       dataIndex: 'download',
-      render: (text: number) => !!text ? text + " Mbps" : "-"
+      render: (text: number) => !!text ? <DownloadSpeedTag speed={Number(text)} /> : "-"
     },
     {
       title: "延迟",
       width: 80,
       tooltip: "客户端到服务器的平均延迟，单位 ms",
       dataIndex: 'delay',
-      render: (text: number) => !!text ? text + " ms" : "-"
+      render: (text: number) => !!text ? <DelayTag delay={Number(text)} /> : "-"
     },
-    {
-      title: "实时延迟",
-      width: 90,
-      tooltip: "浏览器到服务器的延迟，原理是请求server http 后算时间，仅供参考，单位 ms，可能计算不准确，如果 999 就是超时了。",
-      dataIndex: 'realDelay',
-      render: (_: any, record: any) => {
-        const curDelay = Math.ceil(delayList[record._id]);
-        if (!curDelay) {
-          return <Tag >测速中</Tag>
-        } else {
-          let color = "green"
-          if (curDelay > 200) {
-            color = "yellow"
-          }
-          if (curDelay > 400) {
-            color = "red"
-          }
-          return <Tag color={color}>{curDelay} ms</Tag>
-        }
-      }
-    },
+    // {
+    //   title: "实时延迟",
+    //   width: 90,
+    //   tooltip: "浏览器到服务器的延迟，原理是请求server http 后算时间，仅供参考，单位 ms，可能计算不准确，如果 999 就是超时了。",
+    //   dataIndex: 'realDelay',
+    //   render: (_: any, record: any) => {
+    //     const curDelay = Math.ceil(delayList[record._id]);
+    //     if (!curDelay) {
+    //       return <Tag >测速中</Tag>
+    //     } else {
+    //       let color = "green"
+    //       if (curDelay > 200) {
+    //         color = "yellow"
+    //       }
+    //       if (curDelay > 400) {
+    //         color = "red"
+    //       }
+    //       return <Tag color={color}>{curDelay} ms</Tag>
+    //     }
+    //   }
+    // },
     {
       title: "操作",
       dataIndex: 'action',

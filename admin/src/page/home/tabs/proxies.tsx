@@ -1,11 +1,11 @@
 import ProTable from "@ant-design/pro-table";
-import { GetSubConfig, addNode, deleteNode, getNodes, getSub, updateNode } from "../../../utils/api";
+import { GetSubConfig, addNode, deleteNode, getAllTags, getNodes, getSub, updateNode } from "../../../utils/api";
 import { Button, Modal, Space, Switch, Tag, Typography, message } from "antd";
 import { useRef, useState } from "react";
 import { ModalForm, ProFormText } from "@ant-design/pro-form";
 import { changeLinkRate, getServerHost, parseLink } from "../../../utils/parse";
 import { copyToClipboard } from "../../../utils/copy";
-import { ProFormDigit } from "@ant-design/pro-components";
+import { ProFormDigit, ProFormSelect } from "@ant-design/pro-components";
 import { ping } from "../../../utils/ping";
 import { DelayTag, DownloadSpeedTag, UploadSpeedTag } from "../../../components/ColorTag";
 
@@ -60,6 +60,15 @@ export default function ProxyTab() {
       dataIndex: 'name',
       render: (name: string) => {
         return <a onClick={() => { copyToClipboard(name) }}>{name}</a>
+      }
+    },
+    {
+      title: "标签",
+      dataIndex: "tags",
+      render: (tags: string[]) => {
+        return tags.map((tag, i) => {
+          return <Tag key={`tag-${i}`}>{tag}</Tag>
+        })
       }
     },
     {
@@ -340,6 +349,15 @@ export default function ProxyTab() {
           },
         ]}
       />
+      <ProFormSelect label="标签" name={"tags"} mode="tags" request={async () => {
+        const { data } = await getAllTags();
+        return data.map((each: string) => {
+          return {
+            label: each,
+            value: each
+          }
+        })
+      }} />
       <ProFormText
         name="link"
         label="Hysteria 链接"

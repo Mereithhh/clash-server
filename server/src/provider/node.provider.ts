@@ -17,6 +17,12 @@ export class NodeProvider {
     return this.nodeModel.find().exec();
   }
 
+  async findAllTags(): Promise<string[]> {
+    const nodes = await this.nodeModel.find().exec();
+    const tags = nodes.map(node => node.tags).flat();
+    return [...new Set(tags)];
+  }
+
   async deleteById(id: string) {
     await this.groupProvider.cleanProxiesByIds([id]);
     return this.nodeModel.deleteOne({ _id: id }).exec();

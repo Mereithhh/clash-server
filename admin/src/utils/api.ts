@@ -129,3 +129,7 @@ export const deleteCustomSub = async (id: string) => {
     const { data } = await axios.delete("/api/sub/custom/"+id )
   return data;
 }
+export const getAllTags = async () => {
+    const { data } = await axios.get("/api/node/tag" )
+  return data;
+}

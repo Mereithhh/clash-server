@@ -15,6 +15,14 @@ export class NodeController {
     }
   }
 
+  @Get('tag')
+  async getAllTags() {
+    return {
+      data: await this.nodeProvider.findAllTags(),
+      status: "success"
+    }
+  }
+
   @Post()
   async create(@Body() body: any) {
     return {

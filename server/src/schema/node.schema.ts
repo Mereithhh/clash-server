@@ -35,6 +35,9 @@ export class Node {
 
   @Prop()
   rest: number;
+
+  @Prop({default: []})
+  tags: string[];
 }
 
 export const NodeSchema = SchemaFactory.createForClass(Node);

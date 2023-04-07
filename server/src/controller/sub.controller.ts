@@ -179,7 +179,7 @@ export class SubController {
         groups.push(group);
       }
     }
-    const rules = ((await this.ruleProvider.findAll()) || [])
+    let rules = ((await this.ruleProvider.findAll()) || [])
       .map((i) => i.content)
       .filter((j: string) => {
         const arr = j.split(',');
@@ -193,6 +193,7 @@ export class SubController {
         const inGroup = groups.map((i: any) => i.proxies).includes(target);
         return inProxy || inGroup;
       });
+    if (subType == "custom") rules = [];
     const { content: template } = await this.templateProvider.getTemplateByName(
       sub.withCorp ? 'home' : 'default',
     );

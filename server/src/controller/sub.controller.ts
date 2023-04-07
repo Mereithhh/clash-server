@@ -168,7 +168,9 @@ export class SubController {
         type: each.type,
         proxies: [...proxyNamesFromGroup, ...proxyNameFromProxy],
       };
-      groups.push(group);
+      if (group.proxies.length > 0) {
+        groups.push(group);
+      }
     }
     const rules = ((await this.ruleProvider.findAll()) || [])
       .map((i) => i.content)

@@ -84,7 +84,7 @@ export default function ProxyTab() {
 
     {
       title: 'Hysteria 链接',
-      width: 100,
+      width: 120,
       dataIndex: 'link',
       render: (record: any, records: any) => {
         if (records.link) {
@@ -103,7 +103,7 @@ export default function ProxyTab() {
     {
       title: 'socks 链接',
       dataIndex: 'socksRule',
-      width: 85,
+      width: 100,
       render: (record: any, records: any) => {
         if (records.socksRule) {
           return <a onClick={() => { copyToClipboard(records.socksRule) }}>复制</a>
@@ -114,7 +114,7 @@ export default function ProxyTab() {
     },
     {
       title: "clash 订阅",
-      width: 80,
+      width: 100,
       render: (record: any, records: any) => {
         return <a onClick={() => {
           fetchSub({

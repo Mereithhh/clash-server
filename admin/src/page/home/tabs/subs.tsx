@@ -174,7 +174,7 @@ export default function SubTab() {
         const { data, status } = await getNodes();
         let proxies = [];
         if (status == "success") {
-          proxies = data.map((item: any) => {
+          proxies = data.filter((item: any) => Boolean(item.clashRule)).map((item: any) => {
             return {
               label: item.name,
               value: item._id,

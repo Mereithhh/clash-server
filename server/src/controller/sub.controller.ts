@@ -121,8 +121,8 @@ export class SubController {
         if (insideTarget.includes(target)) {
           return true;
         }
-        const inProxy = allProxies.map((i: any) => i.name).includes(target);
-        const inGroup = groupsRaw.map((i: any) => i.name).includes(target);
+        const inProxy = proxies.map((i: any) => i.name).includes(target);
+        const inGroup = groups.map((i: any) => i.proxies).includes(target);
         return inProxy || inGroup;
       });
     const { content: template } = await this.templateProvider.getTemplateByName(

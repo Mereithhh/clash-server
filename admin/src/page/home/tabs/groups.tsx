@@ -41,12 +41,13 @@ export default function GroupTab() {
       title: "子项",
       dataIndex: "proxies",
       render: (proxies: any) => {
-        return <Space>{proxies.map((item: string) => {
+        return <Space>{proxies.map((item: string, index: number) => {
+          const key = `subid-${index}`
           const proxyItem = nodes.find((node: any) => node._id == item)?.name;
           const groupItem = groups.find((group: any) => group._id == item)?.name;
-          if (proxyItem) return <Tag color="blue">{proxyItem}</Tag>
-          if (groupItem) return <Tag color="purple">{groupItem}</Tag>
-          return <Tag color="gray">{item}</Tag>
+          if (proxyItem) return <Tag key={key} color="blue">{proxyItem}</Tag>
+          if (groupItem) return <Tag key={key} color="purple">{groupItem}</Tag>
+          return <Tag key={key} color="gray">{item}</Tag>
         })}</Space>
       }
     }, {

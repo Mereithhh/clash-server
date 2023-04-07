@@ -24,6 +24,10 @@ export interface CreateCustomSubDto {
   name: string;
   proxyIds: string[];
   groupIds: string[];
+  overWriteSpeed: boolean;
+  upload?:  number;
+  download?: number;
+  delay?: number;
 }
 export interface GetSubDto {
   proxyId?: string;

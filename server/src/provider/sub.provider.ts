@@ -45,7 +45,7 @@ export class SubProvider {
       return item;
     } else {
       const pathname = makeRandomString(64)
-      return await this.create({ ...subConfig, pathname });
+      return await this.create({ ...subConfig, pathname, overWriteSpeed: false });
     }
   }
 }

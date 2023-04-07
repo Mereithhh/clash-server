@@ -53,8 +53,7 @@ export class SubController {
   @UseGuards(AuthGuard)
   @Post('/custom')
   async createCustomSub(@Body() body: CreateCustomSubDto) {
-    const { proxyIds, groupIds, name } = body;
-    const result =await this.subProvider.createCustomSub({proxyIds, groupIds, name});
+    const result =await this.subProvider.createCustomSub(body);
     return {
       data: result,
       status: 'success',
@@ -108,6 +107,14 @@ export class SubController {
       };
     }
     const subType = sub.subType;
+    if (!upload || !download || !delay) {
+          if (sub.overWriteSpeed ) {
+          upload = sub.upload.toString()
+          download = sub.download.toString()
+          delay = sub.delay.toString()
+        }
+    }
+
     // 获取过滤代理
     const allProxies = (await this.nodeProvider.findAll())
       .filter((j: any) => !!j.link)

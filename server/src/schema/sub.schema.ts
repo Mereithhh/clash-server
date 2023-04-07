@@ -25,6 +25,14 @@ name?: string;
 
   @Prop()
   pathname: string;
+@Prop({default: false})
+overWriteSpeed: boolean;
+  @Prop({default: 0})
+  upload?: number;
+  @Prop({default: 0})
+  download?: number;
+  @Prop({default: 0})
+  delay?: number;
 }
 
 export const SubSchema = SchemaFactory.createForClass(Sub);

@@ -409,7 +409,7 @@ export default function ProxyTab() {
       }}
       request={async () => {
         const { data } = await getNodes();
-        pingNodes(data);
+        // pingNodes(data);
         return {
           data: data,
           success: true,

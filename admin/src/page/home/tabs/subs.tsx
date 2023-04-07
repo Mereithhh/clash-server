@@ -1,8 +1,9 @@
-import { ModalForm, ProFormSelect, ProFormText, ProTable } from "@ant-design/pro-components";
+import { ModalForm, ProFormDigit, ProFormSelect, ProFormSwitch, ProFormText, ProTable } from "@ant-design/pro-components";
 import { createCustomSub, deleteCustomSub, getCustomSubList, getGroup, getNodes, updateCustomSub } from "../../../utils/api";
-import { Button, Modal, Space, Tag, message } from "antd";
+import { Button, Modal, Space, Switch, Tag, message } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { copyToClipboard } from "../../../utils/copy";
+import { DelayTag, DownloadSpeedTag, UploadSpeedTag } from "../../../components/ColorTag";
 
 export default function SubTab() {
   const [showAddModal, setShowAddModal] = useState(false);
@@ -47,13 +48,47 @@ export default function SubTab() {
       }
     },
     {
+      title: "开启覆写",
+      width: 80,
+      dataIndex: "overWriteSpeed",
+      render: (text: boolean, record: any) => {
+        return <Switch defaultChecked={text} onChange={(c) => {
+          updateCustomSub(record._id, { overWriteSpeed: c } as any).then(() => {
+            message.success("修改成功");
+            actionRef.current.reload();
+          })
+        }} />
+      }
+    },
+    {
+      title: "上传速率",
+      width: 95,
+      tooltip: "客户端的期望上传速率，单位 Mbps",
+      dataIndex: 'upload',
+      render: (text: number) => !!text ? <UploadSpeedTag speed={Number(text)} /> : "-"
+    },
+    {
+      title: "下载速率",
+      width: 95,
+      tooltip: "客户端的期望下载速率，单位 Mbps",
+      dataIndex: 'download',
+      render: (text: number) => !!text ? <DownloadSpeedTag speed={Number(text)} /> : "-"
+    },
+    {
+      title: "延迟",
+      width: 80,
+      tooltip: "客户端到服务器的平均延迟，单位 ms",
+      dataIndex: 'delay',
+      render: (text: number) => !!text ? <DelayTag delay={Number(text)} /> : "-"
+    },
+    {
       title: "包含代理",
       dataIndex: "proxyIds",
       render: (proxies: any) => {
-        return <Space>{proxies.map((item: string) => {
+        return <Space>{proxies.map((item: string, index: number) => {
           const proxyItem = nodes.find((node: any) => node._id == item)?.name;
-          if (proxyItem) return <Tag color="blue">{proxyItem}</Tag>
-          return <Tag color="gray">{item}</Tag>
+          if (proxyItem) return <Tag color="blue" key={`groudp13-${index}`}>{proxyItem}</Tag>
+          return <Tag key={`groudp13-${index}`} color="gray">{item}</Tag>
         })}</Space>
       }
     },
@@ -61,15 +96,16 @@ export default function SubTab() {
       title: "包含分组",
       dataIndex: "groupIds",
       render: (proxies: any) => {
-        return <Space>{proxies.map((item: string) => {
+        return <Space>{proxies.map((item: string, index: number) => {
           const groupItem = groups.find((group: any) => group._id == item)?.name;
-          if (groupItem) return <Tag color="purple">{groupItem}</Tag>
-          return <Tag color="gray">{item}</Tag>
+          if (groupItem) return <Tag key={`groudp123-${index}`} color="purple">{groupItem}</Tag>
+          return <Tag key={`groudp123-${index}`} color="gray">{item}</Tag>
         })}</Space>
       }
     },
     {
       title: "Clash 订阅",
+      width: 90,
       dataIndex: "pathname",
       render: (url: string) => {
         const fullUrl = `${window.location.origin}/api/sub/${url}`;
@@ -78,7 +114,7 @@ export default function SubTab() {
     },
     {
       title: "操作",
-      width: 120,
+      width: 100,
       render: (_: any, record: any) => {
         return <Space>
           <a type="link" onClick={() => {
@@ -139,11 +175,7 @@ export default function SubTab() {
       }} onFinish={async (vals) => {
         const mode = showAddModal ? "add" : "edit";
         if (mode == "add") {
-          const { status } = await createCustomSub({
-            name: vals.name,
-            proxyIds: vals.proxyIds,
-            groupIds: vals.groupIds
-          });
+          const { status } = await createCustomSub(vals as any);
           if (status == "success") {
             message.success("添加成功");
             actionRef.current.reload();
@@ -153,11 +185,7 @@ export default function SubTab() {
             return false;
           }
         } else {
-          const { status } = await updateCustomSub(curObj._id, {
-            name: vals.name,
-            proxyIds: vals.proxyIds,
-            groupIds: vals.groupIds
-          });
+          const { status } = await updateCustomSub(curObj._id, vals as any);
           if (status == "success") {
             message.success("修改成功");
             actionRef.current.reload();
@@ -184,7 +212,6 @@ export default function SubTab() {
         return [...proxies]
       }} />
       <ProFormSelect label="包含分组" mode="multiple" name="groupIds" request={async () => {
-
         const groups = (await getGroup()).data.map((item: any) => {
           return {
             label: item.name,
@@ -193,6 +220,10 @@ export default function SubTab() {
         });
         return [...groups]
       }} />
+      <ProFormSwitch label="是否覆写速率" name="overWriteSpeed" required rules={[{ required: true, message: "这是必填项" }]} />
+      <ProFormDigit label="上传 mbps" name="upload" required rules={[{ required: true, message: "这是必填项" }]} />
+      <ProFormDigit label="下载 mbps" name="download" required rules={[{ required: true, message: "这是必填项" }]} />
+      <ProFormDigit label="延迟 ms" name="delay" required rules={[{ required: true, message: "这是必填项" }]} />
     </ModalForm>
   </>
 }

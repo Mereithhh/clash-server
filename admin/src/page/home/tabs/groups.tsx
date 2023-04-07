@@ -33,7 +33,7 @@ export default function GroupTab() {
         const map: any = {
           "url-test": "green",
           "fallback": "blue",
-          "selector": "purple",
+          "select": "purple",
         }
         return <Tag color={map[type] || "gray"}>{type}</Tag>
       }
@@ -146,8 +146,8 @@ export default function GroupTab() {
             label: "fallback",
             value: "fallback"
           }, {
-            label: "selector",
-            value: "selector"
+            label: "select",
+            value: "select"
           }
         ]
       }} />

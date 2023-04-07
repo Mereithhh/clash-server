@@ -84,6 +84,7 @@ export default function GroupTab() {
         persistenceType: "localStorage",
         persistenceKey: "groupColumns"
       }}
+      headerTitle="分组管理"
       rowKey={"_id"}
       search={false} pagination={{
         hideOnSinglePage: true

@@ -28,6 +28,7 @@ export default function NoteTab() {
     "一些网址": {
       "NetMaker": "https://dashboard.netmaker.mereith.com",
       "DNS 服务": "https://dns.mereith.com",
+      "规则大全": "https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Clash"
     }
   }
   const onClick = (s: string) => {

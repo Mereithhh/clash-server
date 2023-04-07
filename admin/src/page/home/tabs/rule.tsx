@@ -60,6 +60,7 @@ export default function RuleTab() {
   ]
   return <>
     <ProTable
+      headerTitle="规则列表（自定义订阅不生效）"
       columnsState={{
         persistenceType: "localStorage",
         persistenceKey: "ruleColumns"

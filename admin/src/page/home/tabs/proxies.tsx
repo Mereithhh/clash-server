@@ -391,6 +391,7 @@ export default function ProxyTab() {
         persistenceType: "localStorage",
         persistenceKey: "proxiesColumns"
       }}
+      headerTitle="节点管理"
       pagination={{
         hideOnSinglePage: true
       }} search={false} actionRef={actionRef} columns={columns as any}

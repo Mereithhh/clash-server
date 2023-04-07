@@ -77,7 +77,7 @@ export default function Home() {
       localStorage.setItem('tab', key)
     }} tabList={[
       {
-        tab: "代理管理",
+        tab: "节点管理",
         key: "proxy"
       }, {
         tab: "分组管理",
@@ -96,7 +96,7 @@ export default function Home() {
         key: "templateHome"
       },
       {
-        tab: "订阅管理",
+        tab: "自定义订阅",
         key: "sub"
       },
       {

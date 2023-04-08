@@ -57,7 +57,7 @@ export default function GroupTab() {
           const groupItem = groups.find((group: any) => group._id == item)?.name;
           if (proxyItem) return <Tag key={key} color="blue">{proxyItem}</Tag>
           if (groupItem) return <Tag key={key} color="purple">{groupItem}</Tag>
-          return <Tag key={key} color="gray">{item}</Tag>
+          return null
         })}
           {
             record.use.map((item: string, index: number) => {

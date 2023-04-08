@@ -74,6 +74,7 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
     addExtraPlanes(template, planes, urlTestConfig.interval);
   }
   formatGroupWithInterval(template, urlTestConfig.interval, urlTestConfig.tolerance);
+  clearLoopProxyGroup(template)
   return yaml.dump(template);
 }
 
@@ -129,6 +130,22 @@ const addExtraPlanes = (template: any, planes: Plane[],interval: number) => {
 
 const addExtraRule = (template: any, rules: string[]) => {
   template.rules = [...rules, ...template.rules];
+}
+
+const clearLoopProxyGroup = (template: any) => {
+  const allProxyGroups = template['proxy-groups'];
+  const hasPROXYGroupNames = allProxyGroups.filter((g: any) => g?.proxies?.includes("PROXY")).map((g: any) => g.name);
+ const PROXYIndex = allProxyGroups.findIndex((g: any) => g.name == "PROXY");
+ if (PROXYIndex > -1) {
+ const newProxies =  template['proxy-groups'][PROXYIndex].proxies.filter(p => !hasPROXYGroupNames.includes(p))
+ template['proxy-groups'][PROXYIndex] = {
+  ...template['proxy-groups'][PROXYIndex],
+  proxies: newProxies
+ }
+ }
+
+    
+  
 }
 const addCorp = (template: any) => {
   template.proxies.push({

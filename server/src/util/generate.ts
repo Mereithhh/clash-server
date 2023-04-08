@@ -13,8 +13,8 @@ interface ProxyItem {
   name: string;
   type: string;
 };
-export type GroupType = "url-test" | "fallback" | "select" | "load-balance";
-interface GroupItem {
+export type GroupType = "url-test" | "fallback" | "select" | "load-balance" | "relay";
+export interface GroupItem {
   name: string;
   type: GroupType;
   proxies: string[],
@@ -127,6 +127,7 @@ const addExtraGroup = (template: any, groups: GroupItem[]) => {
   const extraGroups = groups.map(g => {
     const dto: any =  {};
     for (const [k,v] of Object.entries(g)) {
+      // console.log(g, k, v)
       if (v) {
         dto[k] = v;
       }

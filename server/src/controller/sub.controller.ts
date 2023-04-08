@@ -19,7 +19,7 @@ import { RuleProvider } from 'src/provider/rule.provider';
 import { SubProvider } from 'src/provider/sub.provider';
 import { TemplateProvider } from 'src/provider/template.provider';
 import { Group } from 'src/schema/group.schema';
-import { CreateCustomSubDto, GetSubDto, SubQuery, generate } from 'src/util/generate';
+import { CreateCustomSubDto, GetSubDto, GroupItem, SubQuery, generate } from 'src/util/generate';
 import { changeProxyRate } from 'src/util/proxy';
 
 @Controller('/api/sub')
@@ -172,11 +172,14 @@ export class SubController {
             return p.name;
           }
         });
-      const group = {
+      const group: GroupItem = {
         name: each.name,
         type: each.type,
         proxies: [...proxyNamesFromGroup, ...proxyNameFromProxy],
       };
+      if (each.strategy) {
+        group.strategy = each.strategy;
+      }
       if (group.proxies.length > 0) {
         groups.push(group);
       }

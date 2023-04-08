@@ -35,7 +35,8 @@ export default function GroupTab() {
           "url-test": "green",
           "fallback": "blue",
           "select": "purple",
-          "load-balance": "orange"
+          "load-balance": "orange",
+          "relay": "cyan"
         }
         return <Tag color={map[type] || "gray"}>{type}</Tag>
       }
@@ -58,6 +59,11 @@ export default function GroupTab() {
       render: (_: any, record: any) => {
         return <Space>
           <a type="link" onClick={() => {
+            if (record.type == "load-balance") {
+              setShowStrategy(true)
+            } else {
+              setShowStrategy(false)
+            }
             setCurObj(record);
             setShowEditModal(true)
           }}>编辑</a>
@@ -164,6 +170,9 @@ export default function GroupTab() {
             }, {
               label: "load-balance",
               value: "load-balance"
+            }, {
+              label: "relay",
+              value: "relay"
             }
           ]
         }} />

@@ -25,6 +25,9 @@ export class Node {
   delay: number;
 
   @Prop()
+  wireguardRule: string;
+
+  @Prop()
   clashRule: string;
 
   @Prop()

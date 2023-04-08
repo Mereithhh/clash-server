@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { ModalForm, ProFormText } from "@ant-design/pro-form";
 import { changeLinkRate, getServerHost, parseLink } from "../../../utils/parse";
 import { copyToClipboard } from "../../../utils/copy";
-import { ProFormDigit, ProFormSelect } from "@ant-design/pro-components";
+import { ProFormDigit, ProFormSelect, ProFormTextArea } from "@ant-design/pro-components";
 import { ping } from "../../../utils/ping";
 import { DelayTag, DownloadSpeedTag, UploadSpeedTag } from "../../../components/ColorTag";
 
@@ -78,16 +78,18 @@ export default function ProxyTab() {
       render: (type: string, records: any) => {
         const hasHysteria = !!records.link;
         const hasSocks = !!records.socksRule;
-        if (hasHysteria && hasSocks) {
-          return <Space><Tag color="green">Hysteria </Tag><Tag color="blue">socks </Tag></Space>
-        }
+        const hasWireguard = !!records.wireguardRule;
+        const result = [];
         if (hasHysteria) {
-          return <Tag color="green">Hysteria</Tag>
+          result.push(<Tag color="green">Hysteria</Tag>)
         }
         if (hasSocks) {
-          return <Tag color="blue">Socks</Tag>
+          result.push(<Tag color="blue">Socks</Tag>)
         }
-
+        if (hasWireguard) {
+          result.push(<Tag color="purple">WireGuard</Tag>)
+        }
+        return <Space>{result.map((tag, i) => <span key={`${records._id}=tag=${i}`}>{tag}</span>)}</Space>
       }
     },
 
@@ -208,6 +210,12 @@ export default function ProxyTab() {
                   <pre>{records.link}</pre>
                   <p><Typography.Text copyable={{ text: records.clashRule }}>clash 订阅：</Typography.Text></p>
                   <pre>{records.clashRule}</pre>
+                  {
+                    records.wireguardRule && <>
+                      <p><Typography.Text copyable={{ text: records.wireguardRule }}>wireguard 规则：</Typography.Text></p>
+                      <pre>{records.wireguardRule}</pre>
+                    </>
+                  }
                   {
                     records.socksRule && <>
                       <p><Typography.Text copyable={{ text: records.socksRule }}>socks 规则：</Typography.Text></p>
@@ -378,6 +386,17 @@ export default function ProxyTab() {
           }
         }}
       /> */}
+      <ProFormTextArea
+        name="wireguardRule"
+        label="wireguard 配置"
+        placeholder="请输入wireguard 配置"
+        fieldProps={{
+          autoSize: {
+            minRows: 10,
+            maxRows: 20,
+          }
+        }}
+      />
       <ProFormText
         name="socksRule"
         label="socks 链接"

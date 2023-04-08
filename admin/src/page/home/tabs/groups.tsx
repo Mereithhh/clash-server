@@ -63,6 +63,9 @@ export default function GroupTab() {
               return <Tag key={`use-${index}`} color="cyan">{planes.find((plane: any) => plane._id == item)?.name}</Tag>
             })
           }
+          {
+            proxies.includes("PROXY") ? <Tag key="default-tag" color="gold">PROXY</Tag> : null
+          }
         </Space>
       }
     }, {
@@ -225,8 +228,13 @@ export default function GroupTab() {
             value: item._id,
           }
         });
-
-        return [...proxies, ...groups]
+        const defaults = [
+          {
+            label: "PROXY",
+            value: "PROXY"
+          }
+        ]
+        return [...defaults, ...proxies, ...groups]
       }} />
     </ModalForm>
   </>

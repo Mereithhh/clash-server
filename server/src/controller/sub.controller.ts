@@ -180,11 +180,11 @@ export class SubController {
             return p.name;
           }
         });
-
+      const defaultProxies = each.proxies.includes("PROXY") ? ["PROXY"] : [];
       const group: GroupItem = {
         name: each.name,
         type: each.type,
-        proxies: [...proxyNamesFromGroup, ...proxyNameFromProxy],
+        proxies: [...defaultProxies,...proxyNamesFromGroup, ...proxyNameFromProxy],
       };
       if (each.use && each.use.length >0) {
         group.use = each.use.map((id: string) => {

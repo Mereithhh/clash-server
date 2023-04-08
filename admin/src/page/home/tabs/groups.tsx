@@ -31,7 +31,8 @@ export default function GroupTab() {
       width: 250
     }, {
       title: "名称",
-      dataIndex: "name"
+      dataIndex: "name",
+      width: 250,
     }, {
       title: "类型",
       width: 100,
@@ -50,7 +51,7 @@ export default function GroupTab() {
       title: "子项",
       dataIndex: "proxies",
       render: (proxies: any, record: any) => {
-        return <Space>{proxies.map((item: string, index: number) => {
+        return <Space wrap>{proxies.map((item: string, index: number) => {
           const key = `subid-${index}`
           const proxyItem = nodes.find((node: any) => node._id == item)?.name;
           const groupItem = groups.find((group: any) => group._id == item)?.name;

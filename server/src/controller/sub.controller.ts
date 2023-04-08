@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { AuthGuard } from 'src/guard/auth.guard';
+import { ConfigProvider } from 'src/provider/config.provider';
 import { GroupProvider } from 'src/provider/group.provider';
 import { NodeProvider } from 'src/provider/node.provider';
 import { RuleProvider } from 'src/provider/rule.provider';
@@ -29,6 +30,7 @@ export class SubController {
     private readonly subProvider: SubProvider,
     private readonly ruleProvider: RuleProvider,
     private readonly templateProvider: TemplateProvider,
+    private readonly configProvider: ConfigProvider,
   ) {}
   @UseGuards(AuthGuard)
   @Post()
@@ -197,10 +199,13 @@ export class SubController {
     const { content: template } = await this.templateProvider.getTemplateByName(
       sub.withCorp ? 'home' : 'default',
     );
+    // 找urlTest 配置
+    const urlTestConfig = await this.configProvider.getByType("urlTestConfig")
     const yamlString = generate(proxies, {
       groups,
       rules,
       templateString: template,
+      urlTestConfig,
     });
     // send yaml
     res.setHeader('Content-Type', 'text/yaml');

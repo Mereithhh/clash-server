@@ -39,6 +39,10 @@ export interface GenerateConfig {
   groups?: GroupItem[],
   rules: string[],
   templateString: string;
+  urlTestConfig?: {
+    interval: number;
+    tolerance: number;
+  }
 }
 export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   proxies = proxies.map((item: any) => {
@@ -48,7 +52,10 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
       return { ...item, _id: undefined }
     }
   }).filter((item: any) => !!item.clashRule).map(item => yaml.load(item.clashRule));
-  const { groups = [], rules, templateString } = config || {};
+  const { groups = [], rules, templateString, urlTestConfig= {
+    interval: 180,
+    tolerance: 20,
+  } } = config || {};
   const template = yaml.load(templateString)
   template.proxies = [...template.proxies, ...proxies];
   const baseGroup = getBaseGroup(proxies);
@@ -59,8 +66,30 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   if (rules.length > 0) {
     addExtraRule(template, rules)
   }
+  formatGroupWithInterval(template, urlTestConfig.interval, urlTestConfig.tolerance);
   return yaml.dump(template);
 }
+
+
+const formatGroupWithInterval = (template: any, interval: number, tolerance: number) => {
+  template['proxy-groups'] = template['proxy-groups'].map((group: any) => {
+    if (group.type == "url-test") {
+      return {
+        ...group,
+        interval,
+        tolerance,
+      }
+    } else if (group.type =="fallback") {
+      return {
+        ...group,
+        interval
+      };
+    } else {
+      return group;
+    }
+  });
+}
+
 const addExtraRule = (template: any, rules: string[]) => {
   template.rules = [...rules, ...template.rules];
 }

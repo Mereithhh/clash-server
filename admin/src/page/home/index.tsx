@@ -11,6 +11,7 @@ import TemplateTab from "./tabs/template";
 import HomeTemplateTab from "./tabs/home";
 import qrcode from "qrcode";
 import SubTab from "./tabs/subs";
+import { ConfigTab } from "./tabs/config";
 
 export default function Home() {
   const [showQRCodeModal, setShowQrcodeModal] = useState(false);
@@ -30,7 +31,8 @@ export default function Home() {
     rule: <RuleTab />,
     template: <TemplateTab />,
     "templateHome": <HomeTemplateTab />,
-    sub: <SubTab />
+    sub: <SubTab />,
+    config: <ConfigTab />
   }
   return <PageContainer title="代理管理面板 By Mereith" extra={<Space>
     <Button type="primary" onClick={async () => {
@@ -62,9 +64,6 @@ export default function Home() {
         message.error("生成失败")
         return;
       }
-
-
-
     }}>剪切板生成二维码</Button>
     <Button type="primary" onClick={() => setShowQrcodeModal(true)}>二维码生成器</Button>
     <Button type="primary" onClick={() => setShowRevertModal(true)}>clash 规则反向计算速度延迟</Button>
@@ -98,6 +97,10 @@ export default function Home() {
       {
         tab: "自定义订阅",
         key: "sub"
+      },
+      {
+        tab: "配置管理",
+        key: "config"
       },
       {
         tab: "备忘",

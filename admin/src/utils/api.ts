@@ -133,3 +133,11 @@ export const getAllTags = async () => {
     const { data } = await axios.get("/api/node/tag" )
   return data;
 }
+export const getConfigByType = async (type: string) => {
+    const { data } = await axios.get("/api/config/"+type )
+  return data;
+}
+export const updateConfigByType = async (type: string,dto: any) => {
+    const { data } = await axios.put("/api/config/"+type ,dto)
+  return data;
+}

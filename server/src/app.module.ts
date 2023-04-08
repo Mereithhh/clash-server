@@ -22,6 +22,9 @@ import { RuleController } from './controller/rule.controller';
 import { Template, TemplateSchema } from './schema/template.schema';
 import { TemplateController } from './controller/template.controller';
 import { TemplateProvider } from './provider/template.provider';
+import { Config, ConfigSchema } from './schema/config.schema';
+import { ConfigController } from './controller/config.controller';
+import { ConfigProvider } from './provider/config.provider';
 @Module({
   imports: [
     MongooseModule.forRoot(loadMongoURL()),
@@ -30,11 +33,12 @@ import { TemplateProvider } from './provider/template.provider';
     MongooseModule.forFeature([{ name: Sub.name, schema: SubSchema }]),
     MongooseModule.forFeature([{ name: Rule.name, schema: RuleSchema }]),
     MongooseModule.forFeature([{ name: Template.name, schema: TemplateSchema }]),
+    MongooseModule.forFeature([{ name: Config.name, schema: ConfigSchema }]),
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'admin'),
     })
   ],
-  controllers: [AppController, AuthController, NodeController, SubController, GroupController, RuleController, TemplateController],
-  providers: [AppService, NodeProvider, AuthGuard, GroupProvider, SubProvider, RuleProvider, TemplateProvider],
+  controllers: [AppController, AuthController, NodeController, SubController, GroupController, RuleController, TemplateController,ConfigController],
+  providers: [AppService, NodeProvider, AuthGuard, GroupProvider, SubProvider, RuleProvider, TemplateProvider,ConfigProvider],
 })
 export class AppModule { }

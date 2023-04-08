@@ -13,11 +13,12 @@ interface ProxyItem {
   name: string;
   type: string;
 };
-export type GroupType = "url-test" | "fallback" | "selector";
+export type GroupType = "url-test" | "fallback" | "select" | "load-balance";
 interface GroupItem {
   name: string;
   type: GroupType;
-  proxies: string[]
+  proxies: string[],
+  strategy?: "consistent-hashing" | "round-robin";
 }
 
 export interface CreateCustomSubDto {
@@ -84,7 +85,13 @@ const formatGroupWithInterval = (template: any, interval: number, tolerance: num
         ...group,
         interval
       };
-    } else {
+    } else if (group.type == "load-balance"){
+      return {
+        ...group,
+        interval
+      };
+    } 
+    else {
       return group;
     }
   });
@@ -118,11 +125,13 @@ const addCorp = (template: any) => {
 
 const addExtraGroup = (template: any, groups: GroupItem[]) => {
   const extraGroups = groups.map(g => {
-    return {
-      name: g.name,
-      type: g.type,
-      proxies: g.proxies
+    const dto: any =  {};
+    for (const [k,v] of Object.entries(g)) {
+      if (v) {
+        dto[k] = v;
+      }
     }
+    return dto;
   })
   const oldGroup = template['proxy-groups'];
   oldGroup[0].proxies = [oldGroup[0].proxies[0], ...extraGroups.map(g => g.name), ...oldGroup[0].proxies.slice(1)];

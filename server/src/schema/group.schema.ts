@@ -14,6 +14,9 @@ export class Group {
   type: GroupType;
 
   @Prop()
+  strategy: "consistent-hashing" | "round-robin";
+
+  @Prop()
   proxies: string[];
 }
 

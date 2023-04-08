@@ -23,7 +23,6 @@ export const ConfigTab = () => {
     >
       <ProFormDigit label="测试间隔（s）" name="interval" tooltip="控制 url-test 和 fallback 类型的分组，每隔多少秒进行一次延迟/连通性检测。" />
       <ProFormDigit label="容忍延迟（ms）" name="tolerance" tooltip="控制 url-test 类型的分组，延迟差值至少达到多少毫秒后才自动切换到新节点。" />
-
     </ProForm>
   </Card>
 }

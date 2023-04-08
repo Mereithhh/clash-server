@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 export default function GroupTab() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showStrategy, setShowStrategy] = useState(false)
   const [groups, setGroups] = useState<any>([]);
   const [nodes, setNodes] = useState<any>([]);
   const [curObj, setCurObj] = useState<any>({});
@@ -34,6 +35,7 @@ export default function GroupTab() {
           "url-test": "green",
           "fallback": "blue",
           "select": "purple",
+          "load-balance": "orange"
         }
         return <Tag color={map[type] || "gray"}>{type}</Tag>
       }
@@ -137,20 +139,45 @@ export default function GroupTab() {
         }
       }}>
       <ProFormText name="name" required label="名称" rules={[{ required: true, message: "请填写名称" }]} />
-      <ProFormSelect name="type" required label="类型" rules={[{ required: true, message: "请选择类型" }]} request={async () => {
+      <ProFormSelect name="type" required label="类型" rules={[{ required: true, message: "请选择类型" }]}
+        fieldProps={{
+          onChange: (val) => {
+            if (val == "load-balance") {
+              setShowStrategy(true);
+            } else {
+              setShowStrategy(false);
+            }
+          }
+        }}
+
+        request={async () => {
+          return [
+            {
+              label: "url-test",
+              value: "url-test"
+            }, {
+              label: "fallback",
+              value: "fallback"
+            }, {
+              label: "select",
+              value: "select"
+            }, {
+              label: "load-balance",
+              value: "load-balance"
+            }
+          ]
+        }} />
+      {showStrategy && <ProFormSelect name="strategy" required label="负载均衡策略" rules={[{ required: true, message: "请选择负载均衡策略" }]} request={async () => {
         return [
           {
-            label: "url-test",
-            value: "url-test"
+            label: "consistent-hashing",
+            value: "consistent-hashing"
           }, {
-            label: "fallback",
-            value: "fallback"
-          }, {
-            label: "select",
-            value: "select"
+            label: "round-robin",
+            value: "round-robin"
           }
         ]
-      }} />
+      }} />}
       <ProFormSelect label="包含代理" required mode="multiple" rules={[{ required: true, message: "请选择包含的代理" }]} name="proxies" request={async () => {
         const { data, status } = await getNodes();
         let proxies = [];

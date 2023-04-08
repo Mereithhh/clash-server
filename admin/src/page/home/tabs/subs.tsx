@@ -142,7 +142,7 @@ export default function SubTab() {
   ]
   return <>
     <ProTable
-      headerTitle="自定义订阅管理（自定义规则不生效）"
+      headerTitle="自定义订阅管理（自定义规则、机场不生效）"
       columnsState={{
         persistenceType: "localStorage",
         persistenceKey: "groupColumns"

@@ -1,5 +1,5 @@
 import { ModalForm, ProFormSelect, ProFormText, ProTable } from "@ant-design/pro-components";
-import { addGroup, deleteGroup, getGroup, getNodes, updateGroup } from "../../../utils/api";
+import { addGroup, deleteGroup, getGroup, getNodes, getPlanes, updateGroup } from "../../../utils/api";
 import { Button, Modal, Space, Tag, message } from "antd";
 import { useEffect, useRef, useState } from "react";
 
@@ -9,13 +9,19 @@ export default function GroupTab() {
   const [showStrategy, setShowStrategy] = useState(false)
   const [groups, setGroups] = useState<any>([]);
   const [nodes, setNodes] = useState<any>([]);
+  const [planes, setPlanes] = useState<any>([]);
   const [curObj, setCurObj] = useState<any>({});
   const fetchNodes = async () => {
     const { data } = await getNodes();
     setNodes(data);
   }
+  const fetchPlanes = async () => {
+    const { data } = await getPlanes();
+    setPlanes(data)
+  }
   useEffect(() => {
     fetchNodes()
+    fetchPlanes();
   }, [])
   const actionRef: any = useRef();
   const columns = [
@@ -43,7 +49,7 @@ export default function GroupTab() {
     }, {
       title: "子项",
       dataIndex: "proxies",
-      render: (proxies: any) => {
+      render: (proxies: any, record: any) => {
         return <Space>{proxies.map((item: string, index: number) => {
           const key = `subid-${index}`
           const proxyItem = nodes.find((node: any) => node._id == item)?.name;
@@ -51,7 +57,13 @@ export default function GroupTab() {
           if (proxyItem) return <Tag key={key} color="blue">{proxyItem}</Tag>
           if (groupItem) return <Tag key={key} color="purple">{groupItem}</Tag>
           return <Tag key={key} color="gray">{item}</Tag>
-        })}</Space>
+        })}
+          {
+            record.use.map((item: string, index: number) => {
+              return <Tag key={`use-${index}`} color="cyan">{planes.find((plane: any) => plane._id == item)?.name}</Tag>
+            })
+          }
+        </Space>
       }
     }, {
       title: "操作",
@@ -187,7 +199,16 @@ export default function GroupTab() {
           }
         ]
       }} />}
-      <ProFormSelect label="包含代理" required mode="multiple" rules={[{ required: true, message: "请选择包含的代理" }]} name="proxies" request={async () => {
+      <ProFormSelect name="use" mode="multiple" label="包含机场" request={async () => {
+        const { data } = await getPlanes();
+        return data.map((item: any) => {
+          return {
+            label: item.name,
+            value: item._id
+          }
+        });
+      }} />
+      <ProFormSelect label="包含代理" mode="multiple" name="proxies" request={async () => {
         const { data, status } = await getNodes();
         let proxies = [];
         if (status == "success") {
@@ -204,6 +225,7 @@ export default function GroupTab() {
             value: item._id,
           }
         });
+
         return [...proxies, ...groups]
       }} />
     </ModalForm>

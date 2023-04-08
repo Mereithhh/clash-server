@@ -25,6 +25,9 @@ import { TemplateProvider } from './provider/template.provider';
 import { Config, ConfigSchema } from './schema/config.schema';
 import { ConfigController } from './controller/config.controller';
 import { ConfigProvider } from './provider/config.provider';
+import { Plane, PlaneSchema } from './schema/plane.schema';
+import { PlaneController } from './controller/plane.controller';
+import { PlaneProvider } from './provider/plane.provider';
 @Module({
   imports: [
     MongooseModule.forRoot(loadMongoURL()),
@@ -34,11 +37,12 @@ import { ConfigProvider } from './provider/config.provider';
     MongooseModule.forFeature([{ name: Rule.name, schema: RuleSchema }]),
     MongooseModule.forFeature([{ name: Template.name, schema: TemplateSchema }]),
     MongooseModule.forFeature([{ name: Config.name, schema: ConfigSchema }]),
+    MongooseModule.forFeature([{ name: Plane.name, schema: PlaneSchema }]),
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'admin'),
     })
   ],
-  controllers: [AppController, AuthController, NodeController, SubController, GroupController, RuleController, TemplateController,ConfigController],
-  providers: [AppService, NodeProvider, AuthGuard, GroupProvider, SubProvider, RuleProvider, TemplateProvider,ConfigProvider],
+  controllers: [AppController, AuthController, NodeController, SubController, GroupController, RuleController, TemplateController,ConfigController,PlaneController],
+  providers: [AppService, NodeProvider, AuthGuard, GroupProvider, SubProvider, RuleProvider, TemplateProvider,ConfigProvider,PlaneProvider],
 })
 export class AppModule { }

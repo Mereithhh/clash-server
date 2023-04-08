@@ -141,3 +141,28 @@ export const updateConfigByType = async (type: string,dto: any) => {
     const { data } = await axios.put("/api/config/"+type ,dto)
   return data;
 }
+
+export const getPlanes = async () => {
+  const { data } = await axios.get("/api/plane", {
+    headers: {
+      token: localStorage.getItem("token")
+    }
+  })
+  return data;
+}
+export const addPlane = async (group: any) => {
+  const { data } = await axios.post("/api/plane", group, {
+    headers: {
+      token: localStorage.getItem("token")
+    }
+  })
+  return data;
+}
+export const deletePlane = async (id: string) => {
+  const { data } = await axios.delete("/api/plane/" + id,)
+  return data;
+}
+export const updatePlane = async (id: string, group: any) => {
+  const { data } = await axios.put("/api/plane/" + id, group)
+  return data;
+}

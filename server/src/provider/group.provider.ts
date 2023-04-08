@@ -6,9 +6,13 @@ import { Group } from 'src/schema/group.schema';
 export class GroupProvider {
   constructor(@InjectModel(Group.name) private nodeModel: Model<Group>) { }
 
-  async create(createDto: Group): Promise<Group> {
+  async create(createDto: Partial<Group>): Promise<Group> {
     const createdCat = new this.nodeModel(createDto);
     return createdCat.save();
+  }
+
+  async deleteByName(name: string) {
+    return this.nodeModel.deleteOne({name})
   }
 
   async findAll(): Promise<Group[]> {
@@ -21,6 +25,15 @@ export class GroupProvider {
       const newProxies = each.proxies.filter((item: string) => !ids.includes(item));
       if (newProxies.length !== each.proxies.length) {
         await this.updateOneById((each as any)._id, { proxies: newProxies });
+      }
+    }
+  }
+  async cleanUseByIds(ids: string[]) {
+    const allGroup = await this.findAll();
+    for (const each of allGroup) {
+      const newUses = each.use.filter((item: string) => !ids.includes(item));
+      if (newUses.length !== each.use.length) {
+        await this.updateOneById((each as any)._id, { use: newUses });
       }
     }
   }

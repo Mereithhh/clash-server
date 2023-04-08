@@ -12,6 +12,7 @@ import HomeTemplateTab from "./tabs/home";
 import qrcode from "qrcode";
 import SubTab from "./tabs/subs";
 import { ConfigTab } from "./tabs/config";
+import PlaneTab from "./tabs/planes";
 
 export default function Home() {
   const [showQRCodeModal, setShowQrcodeModal] = useState(false);
@@ -32,7 +33,8 @@ export default function Home() {
     template: <TemplateTab />,
     "templateHome": <HomeTemplateTab />,
     sub: <SubTab />,
-    config: <ConfigTab />
+    config: <ConfigTab />,
+    plane: <PlaneTab />
   }
   return <PageContainer title="代理管理面板 By Mereith" extra={<Space>
     <Button type="primary" onClick={async () => {
@@ -85,6 +87,10 @@ export default function Home() {
       {
         tab: "规则管理",
         key: "rule"
+      },
+      {
+        tab: "机场管理",
+        key: "plane"
       },
       {
         tab: "默认模板",

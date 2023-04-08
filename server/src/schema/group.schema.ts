@@ -18,6 +18,9 @@ export class Group {
 
   @Prop()
   proxies: string[];
+
+  @Prop()
+  use: string[];
 }
 
 export const GroupSchema = SchemaFactory.createForClass(Group);

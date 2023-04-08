@@ -1,4 +1,5 @@
 import * as yaml from "js-yaml"
+import { Plane } from "src/schema/plane.schema";
 
 
 export type SubType = "all" | "custom" | "single"
@@ -19,6 +20,7 @@ export interface GroupItem {
   type: GroupType;
   proxies: string[],
   strategy?: "consistent-hashing" | "round-robin";
+  use?: string[];
 }
 
 export interface CreateCustomSubDto {
@@ -40,6 +42,7 @@ export interface GenerateConfig {
   groups?: GroupItem[],
   rules: string[],
   templateString: string;
+  planes: Plane[];
   urlTestConfig?: {
     interval: number;
     tolerance: number;
@@ -53,7 +56,7 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
       return { ...item, _id: undefined }
     }
   }).filter((item: any) => !!item.clashRule).map(item => yaml.load(item.clashRule));
-  const { groups = [], rules, templateString, urlTestConfig= {
+  const { groups = [], planes=[], rules, templateString, urlTestConfig= {
     interval: 180,
     tolerance: 20,
   } } = config || {};
@@ -66,6 +69,9 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   }
   if (rules.length > 0) {
     addExtraRule(template, rules)
+  }
+  if (planes.length > 0) {
+    addExtraPlanes(template, planes, urlTestConfig.interval);
   }
   formatGroupWithInterval(template, urlTestConfig.interval, urlTestConfig.tolerance);
   return yaml.dump(template);
@@ -95,6 +101,30 @@ const formatGroupWithInterval = (template: any, interval: number, tolerance: num
       return group;
     }
   });
+}
+
+const addExtraPlanes = (template: any, planes: Plane[],interval: number) => {
+  const newProviders = planes.map(p => {
+    return {
+      name: p.name,
+      type: "http",
+      url: p.link,
+      interval: 1800,
+      path: `./proxy-providers/${p.name}.yaml`,
+      "health-check": {
+        enable: true,
+        url: "http://www.gstatic.com/generate_204",
+        interval: interval || 120,
+      }
+    }
+  })
+  const obj: any = {};
+  newProviders.forEach(p => {
+
+    obj[p.name] = p;
+    delete obj[p.name].name
+  });
+  template["proxy-providers"] = obj
 }
 
 const addExtraRule = (template: any, rules: string[]) => {
@@ -128,8 +158,14 @@ const addExtraGroup = (template: any, groups: GroupItem[]) => {
     const dto: any =  {};
     for (const [k,v] of Object.entries(g)) {
       // console.log(g, k, v)
-      if (v) {
-        dto[k] = v;
+      if (v instanceof Array ) {
+        if (v.length >0) {
+          dto[k] = v;
+        }
+      } else {
+        if (v) {
+          dto[k] = v;
+        }
       }
     }
     return dto;

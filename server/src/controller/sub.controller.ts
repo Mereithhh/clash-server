@@ -15,12 +15,14 @@ import { AuthGuard } from 'src/guard/auth.guard';
 import { ConfigProvider } from 'src/provider/config.provider';
 import { GroupProvider } from 'src/provider/group.provider';
 import { NodeProvider } from 'src/provider/node.provider';
+import { PlaneProvider } from 'src/provider/plane.provider';
 import { RuleProvider } from 'src/provider/rule.provider';
 import { SubProvider } from 'src/provider/sub.provider';
 import { TemplateProvider } from 'src/provider/template.provider';
 import { Group } from 'src/schema/group.schema';
 import { CreateCustomSubDto, GetSubDto, GroupItem, SubQuery, generate } from 'src/util/generate';
 import { changeProxyRate } from 'src/util/proxy';
+import { removeDoc } from 'src/util/wash';
 
 @Controller('/api/sub')
 export class SubController {
@@ -31,6 +33,7 @@ export class SubController {
     private readonly ruleProvider: RuleProvider,
     private readonly templateProvider: TemplateProvider,
     private readonly configProvider: ConfigProvider,
+    private readonly planeProvider: PlaneProvider
   ) {}
   @UseGuards(AuthGuard)
   @Post()
@@ -151,6 +154,11 @@ export class SubController {
         return !!group.proxies;
       })
     }
+        let planes = removeDoc(await this.planeProvider.findAll());
+    
+    if (subType == "custom") {
+      planes = []
+    } 
 
     const groups: any = [];
     for (const each of groupsRaw) {
@@ -172,15 +180,26 @@ export class SubController {
             return p.name;
           }
         });
+
       const group: GroupItem = {
         name: each.name,
         type: each.type,
         proxies: [...proxyNamesFromGroup, ...proxyNameFromProxy],
       };
+      if (each.use && each.use.length >0) {
+        group.use = each.use.map((id: string) => {
+          const plane = planes.find((p: any) => p._id == id);
+          if (plane) {
+            return plane.name;
+          }
+          return '';
+        }).filter((i: string) => i);
+      }
       if (each.strategy) {
         group.strategy = each.strategy;
       }
-      if (group.proxies.length > 0) {
+      if (subType == "custom") group.use = [];
+      if (group.proxies.length > 0 || group.use?.length > 0) {
         groups.push(group);
       }
     }
@@ -204,11 +223,13 @@ export class SubController {
     );
     // 找urlTest 配置
     const urlTestConfig = await this.configProvider.getByType("urlTestConfig")
+
     const yamlString = generate(proxies, {
       groups,
       rules,
       templateString: template,
       urlTestConfig,
+      planes
     });
     // send yaml
     res.setHeader('Content-Type', 'text/yaml');

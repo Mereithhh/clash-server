@@ -111,6 +111,7 @@ const addExtraPlanes = (template: any, planes: Plane[],interval: number) => {
       type: "http",
       url: p.link,
       interval: 1800,
+      filter: `^(?:(?!官网|订阅).)*$`,
       path: `./proxy-providers/${p.name}.yaml`,
       "health-check": {
         enable: true,
@@ -121,7 +122,8 @@ const addExtraPlanes = (template: any, planes: Plane[],interval: number) => {
   })
   const obj: any = {};
   newProviders.forEach(p => {
-
+      // 给自动测速组增加机场的这个
+    template["proxy-groups"][1].use = [...(template["proxy-groups"][1].use || []), p.name];
     obj[p.name] = p;
     delete obj[p.name].name
   });

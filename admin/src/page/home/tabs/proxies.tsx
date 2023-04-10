@@ -17,6 +17,13 @@ export default function ProxyTab() {
   const [changeRate, setChangeRate] = useState(() => {
     return localStorage.getItem('rate') == "1" ? true : false
   });
+  const [isClashFormat, setIsClashFormat] = useState(() => {
+    if (!localStorage.getItem('isClashFormat')) {
+      localStorage.setItem('isClashFormat', "1")
+      return true;
+    }
+    return localStorage.getItem('isClashFormat') == "1" ? true : false
+  });
   const [curObj, setCurObj] = useState<any>({})
   const [delayList, setDelayList] = useState<Record<string, number>>({})
   const calDto = (vals: any) => {
@@ -43,9 +50,11 @@ export default function ProxyTab() {
       if (changeRate) {
         const rate = localStorage.getItem('rate') ? JSON.parse(localStorage.getItem('rate')!) : 1;
         const { upload, download, delay } = rate;
-        copyToClipboard(`${window.location.origin}/api/sub/${pathname}?upload=${upload}&download=${download}&delay=${delay}`)
+        const isClashFormat = localStorage.getItem('isClashFormat') == "1" ? true : false;
+        copyToClipboard(`${window.location.origin}/api/sub/${pathname}?upload=${upload}&download=${download}&delay=${delay}&stash=${!isClashFormat}`)
       } else {
-        copyToClipboard(`${window.location.origin}/api/sub/${pathname}`)
+        const isClashFormat = localStorage.getItem('isClashFormat') == "1" ? true : false;
+        copyToClipboard(`${window.location.origin}/api/sub/${pathname}?stash=${!isClashFormat}`)
       }
     }
   };
@@ -92,7 +101,6 @@ export default function ProxyTab() {
         return <Space>{result.map((tag, i) => <span key={`${records._id}=tag=${i}`}>{tag}</span>)}</Space>
       }
     },
-
     {
       title: 'Hysteria 链接',
       width: 120,
@@ -435,6 +443,10 @@ export default function ProxyTab() {
                 subType: "all"
               })
             }}>自用订阅</Button>
+            <Switch checkedChildren="Clash" unCheckedChildren="Stash" checked={isClashFormat} onChange={(c) => {
+              setIsClashFormat(c);
+              localStorage.setItem("isClashFormat", c ? "1" : "0");
+            }} />
             <Button onClick={() => {
               setShowRateModal(true)
             }}>客户端速率覆写</Button>
@@ -442,6 +454,7 @@ export default function ProxyTab() {
               setChangeRate(checked);
               localStorage.setItem("changeRate", checked ? "1" : "0");
             }} />
+
           </Space>
         ]
       }}

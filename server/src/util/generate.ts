@@ -46,7 +46,8 @@ export interface GenerateConfig {
   urlTestConfig?: {
     interval: number;
     tolerance: number;
-  }
+  },
+  isStash?: boolean;
 }
 export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   proxies = proxies.map((item: any) => {
@@ -59,7 +60,7 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   const { groups = [], planes=[], rules, templateString, urlTestConfig= {
     interval: 180,
     tolerance: 20,
-  } } = config || {};
+  } , isStash= false} = config || {};
   const template = yaml.load(templateString)
   template.proxies = [...template.proxies, ...proxies];
   const baseGroup = getBaseGroup(proxies);
@@ -75,6 +76,8 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   }
   formatGroupWithInterval(template, urlTestConfig.interval, urlTestConfig.tolerance);
   clearLoopProxyGroup(template)
+  formatProxiesWithStashFormat(template, isStash);
+  
   return yaml.dump(template);
 }
 
@@ -146,9 +149,36 @@ const clearLoopProxyGroup = (template: any) => {
  }
  }
 
-    
-  
+
 }
+
+ const formatProxiesWithStashFormat = (template: any,isStash:boolean) => {
+  template.proxies = template.proxies.map(p => {
+    if (isStash) {
+      const newP = {
+        ...p,
+        ports: undefined,
+        'auth_str': undefined,
+        'up': undefined,
+        'down': undefined,
+      }
+      // delete p.ports
+      // delete p['auth_str']
+      // delete p.up
+      // delete p.down
+      return newP;
+    } else {
+      const newP = {
+        ...p,
+        port: undefined,
+        'auth-str': undefined,
+        'up-speed': undefined,
+        'down-speed': undefined,
+      }
+      return newP;
+    }
+  })
+ }
 const addCorp = (template: any) => {
   template.proxies.push({
     name: "飞连-自建",

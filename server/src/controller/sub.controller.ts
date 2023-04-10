@@ -103,7 +103,11 @@ export class SubController {
     @Query('upload') upload?: string,
     @Query('download') download?: string,
     @Query('delay') delay?: string,
+    @Query("stash") stash?: string,
   ) {
+
+    const isStash = stash == 'true';
+
     const sub = await this.subProvider.getSubByPath(path);
     if (!sub) {
       return {
@@ -229,7 +233,8 @@ export class SubController {
       rules,
       templateString: template,
       urlTestConfig,
-      planes
+      planes,
+      isStash
     });
     // send yaml
     res.setHeader('Content-Type', 'text/yaml');

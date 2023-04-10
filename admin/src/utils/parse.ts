@@ -65,21 +65,25 @@ const getClashRule = (obj: any) => {
   result["server"] = peer;
   if (mport) {
     result["ports"] = mport;
-  } else {
-    if (port) {
+  } 
+
+  if (port) {
       result['port'] = port
-    }
   }
+ 
   if (obfsParam) {
     result['obfs'] = obfsParam;
   }
   if (auth) {
     result["auth_str"] = auth;
+    result["auth-str"] = auth;
   }
   result["alpn"] = [alpn];
   result["protocal"] = protocol;
   result["up"] = upload;
+  result["up-speed"] = upload;
   result["down"] = download;
+  result["down-speed"] = download;
   result["sni"] = peer;
   result["skip-cert-verify"] = false;
   result["disable_mtu_discovery"] = true;

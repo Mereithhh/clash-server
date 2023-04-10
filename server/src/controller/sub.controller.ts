@@ -238,7 +238,7 @@ export class SubController {
     });
     // send yaml
     res.setHeader('Content-Type', 'text/yaml');
-    res.setHeader('Content-Disposition', 'attachment; filename=clash.yaml');
+    res.setHeader('Content-Disposition', `attachment; filename=${isStash ? "stash" : "clash"}.yaml`);
     res.send(yamlString);
   }
 }

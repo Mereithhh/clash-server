@@ -170,7 +170,7 @@ const clearLoopProxyGroup = (template: any) => {
     } else {
       const newP = {
         ...p,
-        port: undefined,
+        port: p.ports? undefined : p.port,
         'auth-str': undefined,
         'up-speed': undefined,
         'down-speed': undefined,

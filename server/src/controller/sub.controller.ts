@@ -217,8 +217,9 @@ export class SubController {
         if (insideTarget.includes(target)) {
           return true;
         }
+        
         const inProxy = proxies.map((i: any) => i.name).includes(target);
-        const inGroup = groups.map((i: any) => i.proxies).includes(target);
+        const inGroup = groups.map((i: any) => i.name).includes(target);
         return inProxy || inGroup;
       });
     if (subType == "custom") rules = [];

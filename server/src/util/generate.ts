@@ -21,6 +21,7 @@ export interface GroupItem {
   proxies: string[],
   strategy?: "consistent-hashing" | "round-robin";
   use?: string[];
+  filter?: string;
 }
 
 export interface CreateCustomSubDto {
@@ -229,10 +230,10 @@ const getBaseGroup = (proxies: ProxyItem[]) => {
     {
       name: "PROXY",
       type: "select",
-      proxies: ['自动测速', ...proxies.map(p => p.name)]
+      proxies: ['♻️自动测速', ...proxies.map(p => p.name)]
     },
     {
-      name: "自动测速",
+      name: "♻️自动测速",
       type: "url-test",
       proxies: proxies.map(p => p.name),
     }

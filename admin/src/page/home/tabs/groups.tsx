@@ -1,4 +1,4 @@
-import { ModalForm, ProFormSelect, ProFormText, ProTable } from "@ant-design/pro-components";
+import { ModalForm, ProFormDigit, ProFormSelect, ProFormText, ProTable } from "@ant-design/pro-components";
 import { addGroup, deleteGroup, getGroup, getNodes, getPlanes, updateGroup } from "../../../utils/api";
 import { Button, Modal, Space, Tag, message } from "antd";
 import { useEffect, useRef, useState } from "react";
@@ -26,10 +26,11 @@ export default function GroupTab() {
   const actionRef: any = useRef();
   const columns = [
     {
-      title: "ID",
-      dataIndex: "_id",
-      width: 250
-    }, {
+      title: "排序",
+      dataIndex: "sort",
+      width: 80,
+    },
+    {
       title: "名称",
       dataIndex: "name",
       width: 250,
@@ -67,9 +68,22 @@ export default function GroupTab() {
           {
             proxies.includes("PROXY") ? <Tag key="default-tag" color="gold">PROXY</Tag> : null
           }
+          {
+            proxies.includes("DIRECT") ? <Tag key="default-tag" color="gold">DIRECT</Tag> : null
+          }
+          {
+            proxies.includes("♻️自动测速") ? <Tag key="default-tag" color="gold">♻️自动测速</Tag> : null
+          }
+
         </Space>
       }
-    }, {
+    },
+    {
+      title: "过滤",
+      dataIndex: "filter",
+      render: (filter: any) => filter || "-"
+    },
+    {
       title: "操作",
       width: 120,
       render: (_: any, record: any) => {
@@ -102,6 +116,48 @@ export default function GroupTab() {
       }
     }
   ]
+  const onFinish = async (vals: any) => {
+    const mode = showAddModal ? "add" : "edit";
+    if (mode == "add") {
+      const addFn = async (v: any) => {
+        const { status } = await addGroup(v);
+        if (status == "success") {
+          message.success("添加成功");
+          actionRef.current.reload();
+          return true;
+        } else {
+          message.error("添加失败");
+          return false;
+        }
+      }
+      const name = vals.name;
+      const nameArr = name.split(",");
+      if (nameArr.length > 1) {
+        for (const each of nameArr) {
+          const v = {
+            ...vals,
+            name: each,
+          };
+          await addFn(v);
+        }
+        return true;
+      } else {
+        return await addFn(vals);
+      }
+
+    } else {
+      const { status } = await updateGroup(curObj._id, vals);
+      if (status == "success") {
+        message.success("修改成功");
+        actionRef.current.reload();
+        return true;
+      }
+      else {
+        message.error("修改失败");
+        return false;
+      }
+    }
+  }
   return <>
     <ProTable
       columnsState={{
@@ -136,31 +192,10 @@ export default function GroupTab() {
         if (showAddModal) setShowAddModal(o);
         if (showEditModal) setShowEditModal(o);
       }} onFinish={async (vals) => {
-        const mode = showAddModal ? "add" : "edit";
-        if (mode == "add") {
-          const { status } = await addGroup(vals);
-          if (status == "success") {
-            message.success("添加成功");
-            actionRef.current.reload();
-            return true;
-          } else {
-            message.error("添加失败");
-            return false;
-          }
-        } else {
-          const { status } = await updateGroup(curObj._id, vals);
-          if (status == "success") {
-            message.success("修改成功");
-            actionRef.current.reload();
-            return true;
-          }
-          else {
-            message.error("修改失败");
-            return false;
-          }
-        }
+        return await onFinish(vals)
       }}>
       <ProFormText name="name" required label="名称" rules={[{ required: true, message: "请填写名称" }]} />
+      <ProFormDigit name="sort" required label="序号" rules={[{ required: true, message: "请填写名称" }]} />
       <ProFormSelect name="type" required label="类型" rules={[{ required: true, message: "请选择类型" }]}
         fieldProps={{
           onChange: (val) => {
@@ -233,10 +268,17 @@ export default function GroupTab() {
           {
             label: "PROXY",
             value: "PROXY"
+          }, {
+            label: "DIRECT",
+            value: "DIRECT"
+          }, {
+            label: "♻️自动测速",
+            value: "♻️自动测速"
           }
         ]
         return [...defaults, ...proxies, ...groups]
       }} />
+      <ProFormText label="filter" name="filter" />
     </ModalForm>
   </>
 }

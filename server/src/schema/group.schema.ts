@@ -21,6 +21,14 @@ export class Group {
 
   @Prop()
   use: string[];
+
+  @Prop()
+  filter: string;
+
+  @Prop({
+    default: 0
+  })
+  sort: number;
 }
 
 export const GroupSchema = SchemaFactory.createForClass(Group);

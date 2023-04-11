@@ -184,11 +184,13 @@ export class SubController {
             return p.name;
           }
         });
-      const defaultProxies = each.proxies.includes("PROXY") ? ["PROXY"] : [];
+      const defaultProxies1 = each.proxies.includes("PROXY") ? ["PROXY"] : [];
+      const defaultProxies2 = each.proxies.includes("DIRECT") ? ["DIRECT"] : [];
+      const defaultProxies3 = each.proxies.includes("♻️自动测速") ? ["♻️自动测速"] : [];
       const group: GroupItem = {
         name: each.name,
         type: each.type,
-        proxies: [...defaultProxies,...proxyNamesFromGroup, ...proxyNameFromProxy],
+        proxies: [...defaultProxies1,...defaultProxies2,...defaultProxies3,...proxyNamesFromGroup, ...proxyNameFromProxy],
       };
       if (each.use && each.use.length >0) {
         group.use = each.use.map((id: string) => {
@@ -201,6 +203,9 @@ export class SubController {
       }
       if (each.strategy) {
         group.strategy = each.strategy;
+      }
+      if (each.filter) {
+        group.filter = each.filter;
       }
       if (subType == "custom") group.use = [];
       if (group.proxies.length > 0 || group.use?.length > 0) {

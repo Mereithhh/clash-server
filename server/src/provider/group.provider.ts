@@ -16,7 +16,7 @@ export class GroupProvider {
   }
 
   async findAll(): Promise<Group[]> {
-    return this.nodeModel.find().exec();
+    return this.nodeModel.find().sort({ sort: -1 }).exec();
   }
 
   async cleanProxiesByIds(ids: string[]) {

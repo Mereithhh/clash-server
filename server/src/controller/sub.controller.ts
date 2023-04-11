@@ -20,10 +20,10 @@ import { RuleProvider } from 'src/provider/rule.provider';
 import { SubProvider } from 'src/provider/sub.provider';
 import { TemplateProvider } from 'src/provider/template.provider';
 import { Group } from 'src/schema/group.schema';
-import { CreateCustomSubDto, GetSubDto, GroupItem, SubQuery, generate } from 'src/util/generate';
+import { CreateCustomSubDto, GetSubDto, GroupItem, SubQuery, generate, loadTemplate } from 'src/util/generate';
 import { changeProxyRate } from 'src/util/proxy';
 import { removeDoc } from 'src/util/wash';
-
+import {dump} from "js-yaml"
 @Controller('/api/sub')
 export class SubController {
   constructor(
@@ -228,9 +228,12 @@ export class SubController {
         return inProxy || inGroup;
       });
     if (subType == "custom") rules = [];
-    const { content: template } = await this.templateProvider.getTemplateByName(
+    let { content: template } = await this.templateProvider.getTemplateByName(
       sub.withCorp ? 'home' : 'default',
     );
+    if (subType == "custom") {
+      template =dump(loadTemplate());
+    }
     // 找urlTest 配置
     const urlTestConfig = await this.configProvider.getByType("urlTestConfig")
 

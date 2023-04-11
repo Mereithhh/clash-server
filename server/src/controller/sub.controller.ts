@@ -228,12 +228,15 @@ export class SubController {
         return inProxy || inGroup;
       });
     if (subType == "custom") rules = [];
+    let templateName = isStash ? 'stash' : 'default';
+    if (sub.withCorp) templateName = 'home';
     let { content: template } = await this.templateProvider.getTemplateByName(
-      sub.withCorp ? 'home' : 'default',
+      templateName,
     );
     if (subType == "custom") {
       template =dump(loadTemplate());
     }
+
     // 找urlTest 配置
     const urlTestConfig = await this.configProvider.getByType("urlTestConfig")
 

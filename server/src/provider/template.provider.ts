@@ -21,6 +21,11 @@ export class TemplateProvider {
       const yamlString = dump(objTemplate);
       await this.createTemplateByName("home", { content: yamlString })
     }
+    const stashTemplate = await this.getTemplateByName("stash")
+    if (!stashTemplate) {
+      const yamlString = "";
+      await this.createTemplateByName("stash", { content: yamlString })
+    }
   }
   async create(createDto: Template): Promise<Template> {
     const createdCat = new this.nodeModel(createDto);
@@ -36,6 +41,7 @@ export class TemplateProvider {
   }
 
   async updateOneById(id: string, dto: Template) {
+    
     return this.nodeModel.updateOne({ _id: id }, dto).exec();
   }
 

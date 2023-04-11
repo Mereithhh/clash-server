@@ -49,6 +49,7 @@ export interface GenerateConfig {
     tolerance: number;
   },
   isStash?: boolean;
+  excludeGroups?: string[]
 }
 export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   proxies = proxies.map((item: any) => {
@@ -58,7 +59,7 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
       return { ...item, _id: undefined }
     }
   }).filter((item: any) => !!item.clashRule).map(item => yaml.load(item.clashRule));
-  const { groups = [], planes=[], rules, templateString, urlTestConfig= {
+  const { groups = [], planes=[], excludeGroups=[],rules, templateString, urlTestConfig= {
     interval: 180,
     tolerance: 20,
   } , isStash= false} = config || {};
@@ -78,10 +79,28 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   formatGroupWithInterval(template, urlTestConfig.interval, urlTestConfig.tolerance);
   clearLoopProxyGroup(template)
   formatProxiesWithStashFormat(template, isStash);
+  cleanExcludeGroups(template,excludeGroups)
   
   return yaml.dump(template);
 }
 
+const cleanExcludeGroups = (template: any,excludeGroups: string[]) => {
+  template['proxy-groups'] = template['proxy-groups'].filter((group: any) => {
+    return !excludeGroups.includes(group.name);
+  })
+  // 剩下的分组，如果里面的 proxies 里面有也不行
+  template['proxy-groups'] = template['proxy-groups'].map((group: any) => {
+    if (!group.proxies) return group;
+    return {
+      ...group,
+      proxies: group.proxies.filter((p: string) => !excludeGroups.includes(p))
+    }
+  })
+  // 如果一个分组，proxies 是空的，也没有 use 字段，就删了
+  template['proxy-groups'] = template['proxy-groups'].filter((group: any) => {
+    return group?.proxies?.length > 0 || group.use;
+  })
+}
 
 const formatGroupWithInterval = (template: any, interval: number, tolerance: number) => {
   template['proxy-groups'] = template['proxy-groups'].map((group: any) => {

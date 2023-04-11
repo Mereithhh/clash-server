@@ -23,7 +23,7 @@ import { Group } from 'src/schema/group.schema';
 import { CreateCustomSubDto, GetSubDto, GroupItem, SubQuery, generate, loadTemplate } from 'src/util/generate';
 import { changeProxyRate } from 'src/util/proxy';
 import { removeDoc } from 'src/util/wash';
-import {dump} from "js-yaml"
+import {dump,load} from "js-yaml"
 @Controller('/api/sub')
 export class SubController {
   constructor(
@@ -239,6 +239,14 @@ export class SubController {
 
     // 找urlTest 配置
     const urlTestConfig = await this.configProvider.getByType("urlTestConfig")
+    let excludeGroups = [];
+    if (isStash) {
+      // 找排除的分组
+      const templateObj = load(template);
+      if (templateObj["exclude-groups"]) {
+        excludeGroups = templateObj["exclude-groups"];
+      }
+    }
 
     const yamlString = generate(proxies, {
       groups,
@@ -246,7 +254,8 @@ export class SubController {
       templateString: template,
       urlTestConfig,
       planes,
-      isStash
+      isStash,
+      excludeGroups
     });
     // send yaml
     res.setHeader('Content-Type', 'text/yaml');

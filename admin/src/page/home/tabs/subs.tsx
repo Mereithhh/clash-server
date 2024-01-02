@@ -330,7 +330,7 @@ export default function SubTab() {
       </ModalForm>
 
       <ProTable
-        headerTitle="自定义订阅管理（自定义机场不生效）"
+        headerTitle="自定义订阅管理"
         columnsState={{
           persistenceType: "localStorage",
           persistenceKey: "groupColumns",

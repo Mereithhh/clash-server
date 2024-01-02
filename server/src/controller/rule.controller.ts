@@ -7,6 +7,8 @@ import { RuleProvider } from 'src/provider/rule.provider';
 export class RuleController {
   constructor(private readonly ruleProvider: RuleProvider) { }
 
+
+
   @Get()
   async getAll() {
     return {

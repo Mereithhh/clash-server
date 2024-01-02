@@ -35,14 +35,36 @@ import { PlaneProvider } from './provider/plane.provider';
     MongooseModule.forFeature([{ name: Group.name, schema: GroupSchema }]),
     MongooseModule.forFeature([{ name: Sub.name, schema: SubSchema }]),
     MongooseModule.forFeature([{ name: Rule.name, schema: RuleSchema }]),
-    MongooseModule.forFeature([{ name: Template.name, schema: TemplateSchema }]),
+    MongooseModule.forFeature([
+      { name: Template.name, schema: TemplateSchema },
+    ]),
     MongooseModule.forFeature([{ name: Config.name, schema: ConfigSchema }]),
     MongooseModule.forFeature([{ name: Plane.name, schema: PlaneSchema }]),
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'admin'),
-    })
+    }),
   ],
-  controllers: [AppController, AuthController, NodeController, SubController, GroupController, RuleController, TemplateController,ConfigController,PlaneController],
-  providers: [AppService, NodeProvider, AuthGuard, GroupProvider, SubProvider, RuleProvider, TemplateProvider,ConfigProvider,PlaneProvider],
+  controllers: [
+    AppController,
+    AuthController,
+    NodeController,
+    SubController,
+    GroupController,
+    RuleController,
+    TemplateController,
+    ConfigController,
+    PlaneController,
+  ],
+  providers: [
+    AppService,
+    NodeProvider,
+    AuthGuard,
+    GroupProvider,
+    SubProvider,
+    RuleProvider,
+    TemplateProvider,
+    ConfigProvider,
+    PlaneProvider,
+  ],
 })
-export class AppModule { }
+export class AppModule {}

@@ -1,4 +1,3 @@
-
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 import { GroupType } from 'src/util/generate';
@@ -14,7 +13,7 @@ export class Group {
   type: GroupType;
 
   @Prop()
-  strategy?: "consistent-hashing" | "round-robin";
+  strategy?: 'consistent-hashing' | 'round-robin';
 
   @Prop()
   proxies: string[];
@@ -26,7 +25,7 @@ export class Group {
   filter: string;
 
   @Prop({
-    default: 0
+    default: 0,
   })
   sort: number;
 }

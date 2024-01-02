@@ -6,7 +6,7 @@ import { CreateCustomSubDto, SubQuery } from 'src/util/generate';
 import { makeRandomString } from 'src/util/random';
 @Injectable()
 export class SubProvider {
-  constructor(@InjectModel(Sub.name) private nodeModel: Model<Sub>) { }
+  constructor(@InjectModel(Sub.name) private nodeModel: Model<Sub>) {}
 
   async create(createDto: Sub): Promise<Sub> {
     const createdCat = new this.nodeModel(createDto);
@@ -14,13 +14,17 @@ export class SubProvider {
   }
 
   async createCustomSub(createDto: CreateCustomSubDto): Promise<Sub> {
-    const pathname = makeRandomString(64)
-    const createdCat = new this.nodeModel({...createDto,subType: "custom",pathname});
+    const pathname = makeRandomString(64);
+    const createdCat = new this.nodeModel({
+      ...createDto,
+      subType: 'custom',
+      pathname,
+    });
     return createdCat.save();
   }
 
   async getAllCustomSub(): Promise<Sub[]> {
-    return this.nodeModel.find({subType: "custom"}).exec();
+    return this.nodeModel.find({ subType: 'custom' }).exec();
   }
 
   async findAll(): Promise<Sub[]> {
@@ -44,8 +48,13 @@ export class SubProvider {
     if (item) {
       return item;
     } else {
-      const pathname = makeRandomString(64)
-      return await this.create({ ...subConfig, pathname, overWriteSpeed: false });
+      const pathname = makeRandomString(64);
+      return await this.create({
+        ...subConfig,
+        pathname,
+        overWriteSpeed: false,
+        planeIds: [],
+      });
     }
   }
 }

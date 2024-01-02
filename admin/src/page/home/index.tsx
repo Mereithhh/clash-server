@@ -14,6 +14,8 @@ import SubTab from "./tabs/subs";
 import { ConfigTab } from "./tabs/config";
 import PlaneTab from "./tabs/planes";
 import StashTemplateTab from "./tabs/stash";
+import TemplateListTab from "./tabs/templateList";
+import NodesTab from "./tabs/nodes";
 
 export default function Home() {
   const [showQRCodeModal, setShowQrcodeModal] = useState(false);
@@ -23,7 +25,7 @@ export default function Home() {
     if (tab) {
       return tab
     } else {
-      return "proxy"
+      return "sub"
     }
   })
   const tabMap: any = {
@@ -31,8 +33,10 @@ export default function Home() {
     group: <GroupTab />,
     note: <NoteTab />,
     rule: <RuleTab />,
+    nodes: <NodesTab />,
     template: <TemplateTab />,
     "templateHome": <HomeTemplateTab />,
+    templateManage: <TemplateListTab />,
     sub: <SubTab />,
     config: <ConfigTab />,
     plane: <PlaneTab />,
@@ -80,39 +84,33 @@ export default function Home() {
       localStorage.setItem('tab', key)
     }} tabList={[
       {
-        tab: "节点管理",
-        key: "proxy"
-      }, {
-        tab: "分组管理",
-        key: "group"
+        tab: "订阅管理",
+        key: "sub"
       },
-      {
-        tab: "规则管理",
-        key: "rule"
-      },
+  
       {
         tab: "机场管理",
         key: "plane"
       },
       {
-        tab: "默认模板",
-        key: "template"
+        tab: "分组管理",
+        key: "group"
       },
       {
-        tab: "家用模板",
-        key: "templateHome"
+        tab: "节点管理",
+        key: "nodes"
       },
       {
-        tab: "stash 模板",
-        key: "templateStash"
-      },
-      {
-        tab: "自定义订阅",
-        key: "sub"
+        tab: "节点管理(老)",
+        key: "proxy"
       },
       {
         tab: "配置管理",
         key: "config"
+      },
+      {
+        tab: "模板管理",
+        key: "templateManage"
       },
       {
         tab: "备忘",

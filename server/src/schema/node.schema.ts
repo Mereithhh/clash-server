@@ -1,4 +1,3 @@
-
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 
@@ -39,7 +38,7 @@ export class Node {
   @Prop()
   rest: number;
 
-  @Prop({default: []})
+  @Prop({ default: [] })
   tags: string[];
 }
 

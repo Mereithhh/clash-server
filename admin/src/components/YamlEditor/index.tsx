@@ -11,7 +11,7 @@ export default function YamlEditor({ code, onChange }: { code: string, onChange:
       name="app_code_editor"
       fontSize={14}
       showPrintMargin
-      height="400px"
+      height="calc(85vh - 100px)"
       width="100%"
       showGutter
       onChange={value => {

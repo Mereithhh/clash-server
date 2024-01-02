@@ -57,7 +57,7 @@ export default function PlaneTab() {
         persistenceType: "localStorage",
         persistenceKey: "planeColumns"
       }}
-      headerTitle="机场管理（自定义订阅不生效）"
+      headerTitle="机场（订阅）管理"
       rowKey={"_id"}
       search={false} pagination={{
         hideOnSinglePage: true

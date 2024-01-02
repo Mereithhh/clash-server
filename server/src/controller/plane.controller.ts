@@ -1,50 +1,58 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthGuard } from 'src/guard/auth.guard';
 import { PlaneProvider } from 'src/provider/plane.provider';
 
 @UseGuards(AuthGuard)
 @Controller('/api/plane')
 export class PlaneController {
-  constructor(private readonly planeProvider: PlaneProvider) { }
+  constructor(private readonly planeProvider: PlaneProvider) {}
 
   @Get()
   async getAll() {
     return {
       data: await this.planeProvider.findAll(),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
 
   @Get(':name')
-  async getByName(@Param("name") name: string) {
+  async getByName(@Param('name') name: string) {
     return {
       data: await this.planeProvider.getByName(name),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
 
   @Post()
   async create(@Body() body: any) {
     return {
       data: await this.planeProvider.create(body),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
 
-  @Delete(":id")
+  @Delete(':id')
   async delete(@Param('id') id: any) {
     return {
       data: await this.planeProvider.deleteById(id),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
 
-  @Put(":id")
+  @Put(':id')
   async update(@Param('id') id: any, @Body() body: any) {
     return {
       data: await this.planeProvider.updateOneById(id, body),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
-
 }

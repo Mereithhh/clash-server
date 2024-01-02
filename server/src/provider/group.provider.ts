@@ -4,7 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Group } from 'src/schema/group.schema';
 @Injectable()
 export class GroupProvider {
-  constructor(@InjectModel(Group.name) private nodeModel: Model<Group>) { }
+  constructor(@InjectModel(Group.name) private nodeModel: Model<Group>) {}
 
   async create(createDto: Partial<Group>): Promise<Group> {
     const createdCat = new this.nodeModel(createDto);
@@ -12,7 +12,7 @@ export class GroupProvider {
   }
 
   async deleteByName(name: string) {
-    return this.nodeModel.deleteOne({name})
+    return this.nodeModel.deleteOne({ name });
   }
 
   async findAll(): Promise<Group[]> {
@@ -22,7 +22,9 @@ export class GroupProvider {
   async cleanProxiesByIds(ids: string[]) {
     const allGroup = await this.findAll();
     for (const each of allGroup) {
-      const newProxies = each.proxies.filter((item: string) => !ids.includes(item));
+      const newProxies = each.proxies.filter(
+        (item: string) => !ids.includes(item),
+      );
       if (newProxies.length !== each.proxies.length) {
         await this.updateOneById((each as any)._id, { proxies: newProxies });
       }

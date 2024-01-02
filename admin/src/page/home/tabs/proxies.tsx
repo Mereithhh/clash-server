@@ -1,13 +1,13 @@
-import ProTable from "@ant-design/pro-table";
-import { GetSubConfig, addNode, deleteNode, getAllTags, getNodes, getSub, updateNode } from "../../../utils/api";
-import { Button, Modal, Space, Switch, Tag, Typography, message } from "antd";
-import { useRef, useState } from "react";
-import { ModalForm, ProFormText } from "@ant-design/pro-form";
-import { changeLinkRate, getServerHost, parseLink } from "../../../utils/parse";
-import { copyToClipboard } from "../../../utils/copy";
 import { ProFormDigit, ProFormSelect, ProFormTextArea } from "@ant-design/pro-components";
-import { ping } from "../../../utils/ping";
+import { ModalForm, ProFormText } from "@ant-design/pro-form";
+import ProTable from "@ant-design/pro-table";
+import { Button, Modal, Space, Tag, Typography, message } from "antd";
+import { useRef, useState } from "react";
 import { DelayTag, DownloadSpeedTag, UploadSpeedTag } from "../../../components/ColorTag";
+import { GetSubConfig, addNode, deleteNode, getAllTags, getNodes, getSub, updateNode } from "../../../utils/api";
+import { copyToClipboard } from "../../../utils/copy";
+import { changeLinkRate, getServerHost, parseLink } from "../../../utils/parse";
+import { ping } from "../../../utils/ping";
 
 export default function ProxyTab() {
   const actionRef = useRef<any>();
@@ -290,25 +290,6 @@ export default function ProxyTab() {
     }
   }
   return <div>
-    <ModalForm
-      initialValues={localStorage.getItem("rate") ? JSON.parse(localStorage.getItem("rate") || "{}") : undefined}
-      modalProps={{
-        destroyOnClose: true,
-      }}
-      open={showRateModal}
-      onOpenChange={(open) => {
-        setShowRateModal(open)
-      }}
-      onFinish={async (vals) => {
-        localStorage.setItem("rate", JSON.stringify(vals))
-        return true;
-      }}
-    >
-      <ProFormDigit label="上传 mbps" name="upload" required rules={[{ required: true, message: "这是必填项" }]} />
-      <ProFormDigit label="下载 mbps" name="download" required rules={[{ required: true, message: "这是必填项" }]} />
-      <ProFormDigit label="延迟 ms" name="delay" required rules={[{ required: true, message: "这是必填项" }]} />
-    </ModalForm>
-
     <ModalForm initialValues={showEditModal ? curObj : undefined} title={showEditModal ? "编辑" : "新增"}
       open={showCreateModal || showEditModal}
       modalProps={{
@@ -429,31 +410,7 @@ export default function ProxyTab() {
             <Button type="primary" onClick={() => {
               setShowCreateModal(true);
             }}>新增</Button>
-            <Button type="primary" onClick={async () => {
-              await fetchSub({
-                withCorp: true,
-                withGroup: true,
-                subType: "all"
-              })
-            }}>家用订阅</Button>
-            <Button type="primary" onClick={() => {
-              fetchSub({
-                withCorp: false,
-                withGroup: true,
-                subType: "all"
-              })
-            }}>自用订阅</Button>
-            <Switch checkedChildren="Clash" unCheckedChildren="Stash" checked={isClashFormat} onChange={(c) => {
-              setIsClashFormat(c);
-              localStorage.setItem("isClashFormat", c ? "1" : "0");
-            }} />
-            <Button onClick={() => {
-              setShowRateModal(true)
-            }}>客户端速率覆写</Button>
-            <Switch checkedChildren="开" unCheckedChildren="关" checked={changeRate} onChange={(checked) => {
-              setChangeRate(checked);
-              localStorage.setItem("changeRate", checked ? "1" : "0");
-            }} />
+           
 
           </Space>
         ]

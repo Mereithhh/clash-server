@@ -3,10 +3,13 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Node } from 'src/schema/node.schema';
 import { GroupProvider } from './group.provider';
+import * as yaml from 'js-yaml';
 @Injectable()
 export class NodeProvider {
-  constructor(@InjectModel(Node.name) private nodeModel: Model<Node>, private readonly groupProvider: GroupProvider) {
-  }
+  constructor(
+    @InjectModel(Node.name) private nodeModel: Model<Node>,
+    private readonly groupProvider: GroupProvider,
+  ) {}
 
   async create(createDto: Node): Promise<Node> {
     const createdCat = new this.nodeModel(createDto);
@@ -17,9 +20,25 @@ export class NodeProvider {
     return this.nodeModel.find().exec();
   }
 
+  async import(importDto: any) {
+    const { content } = importDto;
+    const obj = yaml.load(content);
+    const proxies = obj.proxies;
+    for (const proxy of proxies) {
+      await this.nodeModel.create({
+        name: proxy.name,
+        type: proxy.type,
+        clashRule: yaml.dump(proxy),
+        upload: 999,
+        download: 999,
+        delay: 999,
+      });
+    }
+  }
+
   async findAllTags(): Promise<string[]> {
     const nodes = await this.nodeModel.find().exec();
-    const tags = nodes.map(node => node.tags).flat();
+    const tags = nodes.map((node) => node.tags).flat();
     return [...new Set(tags)];
   }
 

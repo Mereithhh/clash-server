@@ -20,10 +20,17 @@ import { RuleProvider } from 'src/provider/rule.provider';
 import { SubProvider } from 'src/provider/sub.provider';
 import { TemplateProvider } from 'src/provider/template.provider';
 import { Group } from 'src/schema/group.schema';
-import { CreateCustomSubDto, GetSubDto, GroupItem, SubQuery, generate, loadTemplate } from 'src/util/generate';
+import {
+  CreateCustomSubDto,
+  GetSubDto,
+  GroupItem,
+  SubQuery,
+  generate,
+  loadTemplate,
+} from 'src/util/generate';
 import { changeProxyRate } from 'src/util/proxy';
 import { removeDoc } from 'src/util/wash';
-import {dump,load} from "js-yaml"
+import { dump, load } from 'js-yaml';
 @Controller('/api/sub')
 export class SubController {
   constructor(
@@ -33,12 +40,12 @@ export class SubController {
     private readonly ruleProvider: RuleProvider,
     private readonly templateProvider: TemplateProvider,
     private readonly configProvider: ConfigProvider,
-    private readonly planeProvider: PlaneProvider
+    private readonly planeProvider: PlaneProvider,
   ) {}
   @UseGuards(AuthGuard)
   @Post()
   async getSubLink(@Body() body: GetSubDto) {
-    const { proxyId, withCorp, subType  } = body;
+    const { proxyId, withCorp, subType } = body;
     const GetSubLinkQuery: SubQuery = {
       subType,
       proxyIds: [],
@@ -58,7 +65,7 @@ export class SubController {
   @UseGuards(AuthGuard)
   @Post('/custom')
   async createCustomSub(@Body() body: CreateCustomSubDto) {
-    const result =await this.subProvider.createCustomSub(body);
+    const result = await this.subProvider.createCustomSub(body);
     return {
       data: result,
       status: 'success',
@@ -68,7 +75,7 @@ export class SubController {
   @UseGuards(AuthGuard)
   @Get('/custom')
   async getCustomSubList() {
-    const result =await this.subProvider.getAllCustomSub();
+    const result = await this.subProvider.getAllCustomSub();
     return {
       data: result,
       status: 'success',
@@ -77,8 +84,11 @@ export class SubController {
 
   @UseGuards(AuthGuard)
   @Put('/custom/:id')
-  async updateCustomSub(@Param('id')id: string, @Body() body: CreateCustomSubDto) {
-    const result =await this.subProvider.updateOneById(id,body)
+  async updateCustomSub(
+    @Param('id') id: string,
+    @Body() body: CreateCustomSubDto,
+  ) {
+    const result = await this.subProvider.updateOneById(id, body);
     return {
       data: result,
       status: 'success',
@@ -87,14 +97,13 @@ export class SubController {
 
   @UseGuards(AuthGuard)
   @Delete('/custom/:id')
-  async deleteCustomSub(@Param('id')id: string) {
-    const result =await this.subProvider.deleteById(id)
+  async deleteCustomSub(@Param('id') id: string) {
+    const result = await this.subProvider.deleteById(id);
     return {
       data: result,
       status: 'success',
     };
   }
-
 
   @Get(':path')
   async getClashRule(
@@ -103,9 +112,8 @@ export class SubController {
     @Query('upload') upload?: string,
     @Query('download') download?: string,
     @Query('delay') delay?: string,
-    @Query("stash") stash?: string,
+    @Query('stash') stash?: string,
   ) {
-
     const isStash = stash == 'true';
 
     const sub = await this.subProvider.getSubByPath(path);
@@ -117,18 +125,19 @@ export class SubController {
     }
     const subType = sub.subType;
     if (!upload || !download || !delay) {
-          if (sub.overWriteSpeed ) {
-          upload = sub.upload.toString()
-          download = sub.download.toString()
-          delay = sub.delay.toString()
-        }
+      if (sub.overWriteSpeed) {
+        upload = sub.upload.toString();
+        download = sub.download.toString();
+        delay = sub.delay.toString();
+      }
     }
 
     // 获取过滤代理
     const allProxies = (await this.nodeProvider.findAll())
-      .filter((j: any) => !!j.link)
       .map((i: any) => changeProxyRate(i, upload, download, delay))
       .filter((i: any) => Boolean(i.clashRule));
+    // console.log('sub, allproxy', allProxies);
+    // console.log('sub', JSON.stringify(sub, null, 2));
     let proxies = [];
     if (subType == 'single' || subType == 'custom') {
       proxies = allProxies.filter((item: any) =>
@@ -138,31 +147,51 @@ export class SubController {
       proxies = allProxies;
     }
     // 获取过滤分组
+    // !分组直接都包括得了，选的时候选节点就好了
     const allGroups = await this.groupProvider.findAll();
     let groupsRaw: Group[] = [];
     if (subType == 'single' || subType == 'custom') {
-      groupsRaw = allGroups.filter((item: any) =>
-        sub.groupIds.includes(item._id),
-      );
+      // groupsRaw = allGroups.filter((item: any) =>
+      //   sub.groupIds.includes(item._id),
+      // );
+      groupsRaw = allGroups;
     } else if (subType == 'all') {
       groupsRaw = allGroups;
     }
-    if(subType == "custom") {
-      groupsRaw = groupsRaw.map((group:any) => {
-        const newGroup = {
-          ...(group._doc || group),
-          proxies: group.proxies.filter((proxyId: string) => proxies.map(p => p._id).includes(proxyId))
-        }
-        return newGroup
-      }).filter((group) => {
-        return !!group.proxies;
-      })
+
+    if (subType == 'custom') {
+      // 过滤掉空分组
+      groupsRaw = groupsRaw
+        .map((group: any) => {
+          const newGroup = {
+            ...(group._doc || group),
+            proxies: group.proxies.filter((proxyId: string) =>
+              proxies.map((p) => p._id).includes(proxyId),
+            ),
+          };
+          return newGroup;
+        })
+        .filter((group) => {
+          return !!group.proxies;
+        });
     }
-        let planes = removeDoc(await this.planeProvider.findAll());
-    
-    if (subType == "custom") {
-      planes = []
-    } 
+    let planes = removeDoc(await this.planeProvider.findAll());
+
+    if (subType == 'custom') {
+      console.table({
+        事件: '订阅被下载',
+        时间: new Date().toLocaleString(),
+        订阅名: sub.name,
+      });
+      // console.log('sub planes', planes);
+      // console.log('sub plane,sub planeIds', sub.planeIds);
+      planes = planes.filter((plane) => {
+        return sub.planeIds?.includes(plane._id);
+      });
+    }
+    if (subType == 'single') {
+      planes = [];
+    }
 
     const groups: any = [];
     for (const each of groupsRaw) {
@@ -184,22 +213,32 @@ export class SubController {
             return p.name;
           }
         });
-      const defaultProxies1 = each.proxies.includes("PROXY") ? ["PROXY"] : [];
-      const defaultProxies2 = each.proxies.includes("DIRECT") ? ["DIRECT"] : [];
-      const defaultProxies3 = each.proxies.includes("♻️自动测速") ? ["♻️自动测速"] : [];
+      const defaultProxies1 = each.proxies.includes('PROXY') ? ['PROXY'] : [];
+      const defaultProxies2 = each.proxies.includes('DIRECT') ? ['DIRECT'] : [];
+      const defaultProxies3 = each.proxies.includes('♻️自动测速')
+        ? ['♻️自动测速']
+        : [];
       const group: GroupItem = {
         name: each.name,
         type: each.type,
-        proxies: [...defaultProxies1,...defaultProxies2,...defaultProxies3,...proxyNamesFromGroup, ...proxyNameFromProxy],
+        proxies: [
+          ...defaultProxies1,
+          ...defaultProxies2,
+          ...defaultProxies3,
+          ...proxyNamesFromGroup,
+          ...proxyNameFromProxy,
+        ],
       };
-      if (each.use && each.use.length >0) {
-        group.use = each.use.map((id: string) => {
-          const plane = planes.find((p: any) => p._id == id);
-          if (plane) {
-            return plane.name;
-          }
-          return '';
-        }).filter((i: string) => i);
+      if (each.use && each.use.length > 0) {
+        group.use = each.use
+          .map((id: string) => {
+            const plane = planes.find((p: any) => p._id == id);
+            if (plane) {
+              return plane.name;
+            }
+            return '';
+          })
+          .filter((i: string) => i);
       }
       if (each.strategy) {
         group.strategy = each.strategy;
@@ -207,7 +246,7 @@ export class SubController {
       if (each.filter) {
         group.filter = each.filter;
       }
-      if (subType == "custom") group.use = [];
+      if (subType == 'custom') group.use = [];
       if (group.proxies.length > 0 || group.use?.length > 0) {
         groups.push(group);
       }
@@ -222,29 +261,29 @@ export class SubController {
         if (insideTarget.includes(target)) {
           return true;
         }
-        
+
         const inProxy = proxies.map((i: any) => i.name).includes(target);
         const inGroup = groups.map((i: any) => i.name).includes(target);
         return inProxy || inGroup;
       });
-    if (subType == "custom") rules = [];
+    if (subType == 'custom') rules = [];
     let templateName = isStash ? 'stash' : 'default';
     if (sub.withCorp) templateName = 'home';
     let { content: template } = await this.templateProvider.getTemplateByName(
       templateName,
     );
-    if (subType == "custom") {
-      template =dump(loadTemplate());
+    if (subType == 'custom') {
+      template = dump(loadTemplate());
     }
 
     // 找urlTest 配置
-    const urlTestConfig = await this.configProvider.getByType("urlTestConfig")
+    const urlTestConfig = await this.configProvider.getByType('urlTestConfig');
     let excludeGroups = [];
     if (isStash) {
       // 找排除的分组
       const templateObj = load(template);
-      if (templateObj["exclude-groups"]) {
-        excludeGroups = templateObj["exclude-groups"];
+      if (templateObj['exclude-groups']) {
+        excludeGroups = templateObj['exclude-groups'];
       }
     }
 
@@ -255,11 +294,14 @@ export class SubController {
       urlTestConfig,
       planes,
       isStash,
-      excludeGroups
+      excludeGroups,
     });
     // send yaml
     res.setHeader('Content-Type', 'text/yaml');
-    res.setHeader('Content-Disposition', `attachment; filename=${isStash ? "stash" : "clash"}.yaml`);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename=${isStash ? 'stash' : 'clash'}.yaml`,
+    );
     res.send(yamlString);
   }
 }

@@ -1,42 +1,50 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthGuard } from 'src/guard/auth.guard';
 import { GroupProvider } from 'src/provider/group.provider';
 
 @UseGuards(AuthGuard)
 @Controller('/api/group')
 export class GroupController {
-  constructor(private readonly groupProvider: GroupProvider) { }
+  constructor(private readonly groupProvider: GroupProvider) {}
 
   @Get()
   async getAll() {
     return {
       data: await this.groupProvider.findAll(),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
 
   @Post()
   async create(@Body() body: any) {
     return {
       data: await this.groupProvider.create(body),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
 
-  @Delete(":id")
+  @Delete(':id')
   async delete(@Param('id') id: any) {
     return {
       data: await this.groupProvider.deleteById(id),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
 
-  @Put(":id")
+  @Put(':id')
   async update(@Param('id') id: any, @Body() body: any) {
     return {
       data: await this.groupProvider.updateOneById(id, body),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
-
 }

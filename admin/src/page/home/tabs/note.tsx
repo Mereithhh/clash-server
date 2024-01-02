@@ -4,11 +4,13 @@ import { copyToClipboard } from "../../../utils/copy";
 export default function NoteTab() {
   const notes: any = {
     "Hysteria 项目地址": "https://hysteria.network/zh/docs/optimizations/",
-    "HI_Hysteria 项目地址": "https://github.com/emptysuns/Hi_Hysteria",
+    "八合一脚本项目地址": "https://github.com/mack-a/v2ray-agent",
     "脚本命令": [
       "bash <(curl -fsSL https://git.io/hysteria.sh)",
+      `wget -P /root -N --no-check-certificate "https://raw.githubusercontent.com/mack-a/v2ray-agent/master/install.sh" && chmod 700 /root/install.sh && /root/install.sh`,
       "docker run --name socks -d --restart unless-stopped -p 1080:1080 -e PROXY_USER=mereith -e PROXY_PASSWORD=boynextdoor  xkuma/socks5",
-      "docker run  --name=speedtest -d --restart unless-stopped -e MODE='standalone'   -p 880:80  adolfintel/speedtest"
+      "docker run  --name=speedtest -d --restart unless-stopped -e MODE='standalone'   -p 880:80  adolfintel/speedtest",
+      `docker run -d --name looking-glass --restart always --network host wikihostinc/looking-glass-server`
     ],
     "clash meta 内核地址": {
       "仓库 Release": "https://github.com/MetaCubeX/Clash.Meta/releases",
@@ -19,16 +21,17 @@ export default function NoteTab() {
       "MacOS intel": `${window.location.origin}/clash-meta/clash.meta-darwin-amd64-v1.14.3.gz`,
       "MacOS m1": `${window.location.origin}/clash-meta/clash.meta-darwin-arm64-v1.14.3.gz`,
     },
-    "clash verge 地址": {
-      "仓库 Release": "https://github.com/zzzgydi/clash-verge/releases",
+    "clash verge rev 地址": {
+      "仓库 Release": "https://github.com/clash-verge-rev/clash-verge-rev",
       "Windows x64": `${window.location.origin}/clash-verge/Clash.Verge_1.3.0_x64_zh-CN.msi`,
       "MacOS intel": `${window.location.origin}/clash-verge/Clash.Verge_1.3.0_x64.dmg`,
       "MacOS m1": `${window.location.origin}/clash-verge/Clash.Verge_1.3.0_aarch64.dmg`,
     },
     "一些网址": {
-      "NetMaker": "https://dashboard.netmaker.mereith.com",
+      "headscale": "https://net.mereith.com/manager/#/login",
       "DNS 服务": "https://dns.mereith.com",
-      "规则大全": "https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Clash"
+      "规则大全": "https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Clash",
+      "lookingGlass": "https://github.com/wikihost-opensource/als"
     }
   }
   const onClick = (s: string) => {

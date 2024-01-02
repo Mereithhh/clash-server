@@ -101,10 +101,6 @@ export default function Home() {
         key: "nodes"
       },
       {
-        tab: "节点管理(老)",
-        key: "proxy"
-      },
-      {
         tab: "配置管理",
         key: "config"
       },

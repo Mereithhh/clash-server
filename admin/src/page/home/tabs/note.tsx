@@ -13,13 +13,8 @@ export default function NoteTab() {
       `docker run -d --name looking-glass --restart always --network host wikihostinc/looking-glass-server`
     ],
     "clash meta 内核地址": {
-      "仓库 Release": "https://github.com/MetaCubeX/Clash.Meta/releases",
-      "Windows x64": `${window.location.origin}/clash-meta/clash.meta-windows-amd64-v1.14.3.zip`,
-      "Windows arm64": `${window.location.origin}/clash-meta/clash.meta-windows-ard64-v1.14.3.zip`,
-      "Linux x64": `${window.location.origin}/clash-meta/clash.meta-linux-amd64-v1.14.3.gz`,
-      "Linux arm64": `${window.location.origin}/clash-meta/clash.meta-linux-arm64-v1.14.3.gz`,
-      "MacOS intel": `${window.location.origin}/clash-meta/clash.meta-darwin-amd64-v1.14.3.gz`,
-      "MacOS m1": `${window.location.origin}/clash-meta/clash.meta-darwin-arm64-v1.14.3.gz`,
+      "仓库 Release": "https://github.com/MetaCubeX/mihomo",
+      "安卓 Release 地址": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/tag/Prerelease-alpha"
     },
     "clash verge rev 地址": {
       "仓库 Release": "https://github.com/clash-verge-rev/clash-verge-rev",

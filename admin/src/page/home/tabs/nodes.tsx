@@ -148,7 +148,7 @@ export default function NodesTab() {
       title: "标签",
       dataIndex: "tags",
 
-      renderFormItem: (item, { type, defaultRender }) => {
+      renderFormItem: () => {
         return (
           // <div style={{ width: 300 }}>
           <ProFormSelect

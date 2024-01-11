@@ -37,6 +37,7 @@ export interface CreateCustomSubDto {
   download?: number;
   delay?: number;
   planeIds: string[];
+  proxyTags: string[];
 }
 export interface GetSubDto {
   proxyId?: string;

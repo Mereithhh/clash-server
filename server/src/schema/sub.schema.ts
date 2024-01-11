@@ -25,6 +25,9 @@ export class Sub {
   groupIds?: string[];
 
   @Prop()
+  proxyTags?: string[];
+
+  @Prop()
   pathname: string;
   @Prop({ default: false })
   overWriteSpeed: boolean;

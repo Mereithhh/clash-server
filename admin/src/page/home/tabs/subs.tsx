@@ -10,6 +10,7 @@ import {
   GetSubConfig,
   createCustomSub,
   deleteCustomSub,
+  getAllTags,
   getCustomSubList,
   getGroup,
   getNodes,
@@ -55,7 +56,7 @@ export default function SubTab() {
   const fetchPlanes = async () => {
     const { data } = await getPlanes();
     setPlanes(data);
-  }
+  };
   useEffect(() => {
     fetchNodes();
     fetchGroups();
@@ -95,10 +96,13 @@ export default function SubTab() {
       title: "ID",
       dataIndex: "_id",
       width: 250,
+      fixed: "left",
     },
     {
       title: "名称",
       dataIndex: "name",
+      width: 80,
+      fixed: "left",
     },
     {
       title: "类型",
@@ -158,11 +162,30 @@ export default function SubTab() {
         !!text ? <DelayTag delay={Number(text)} /> : "-",
     },
     {
-      title: "包含节点",
-      dataIndex: "proxyIds",
+      title: "包含标签节点",
+      dataIndex: "proxyTags",
+      width: 100,
       render: (proxies: any) => {
         return (
-          <Space>
+          <Space style={{ display: "flex", flexWrap: "wrap" }}>
+            {proxies.map((item: string, index: number) => {
+              return (
+                <Tag key={`groudp13-${index}`} color="gray">
+                  {item}
+                </Tag>
+              );
+            })}
+          </Space>
+        );
+      },
+    },
+    {
+      title: "包含节点",
+      dataIndex: "proxyIds",
+      width: 300,
+      render: (proxies: any) => {
+        return (
+          <Space style={{ display: "flex", flexWrap: "wrap" }}>
             {proxies.map((item: string, index: number) => {
               const proxyItem = nodes.find(
                 (node: any) => node._id == item
@@ -186,10 +209,11 @@ export default function SubTab() {
     {
       title: "包含机场（订阅）",
       dataIndex: "planeIds",
+      width: 200,
       render: (planeIds: any) => {
         if (!planeIds.map) return "-";
         return (
-          <Space>
+          <Space style={{ display: "flex", flexWrap: "wrap" }}>
             {planeIds.map((item: string, index: number) => {
               const proxyItem = planes.find(
                 (node: any) => node._id == item
@@ -236,21 +260,25 @@ export default function SubTab() {
     //     );
     //   },
     // },
-    {
-      title: "Clash 订阅",
-      width: 90,
-      dataIndex: "pathname",
-      render: (url: string) => {
-        const fullUrl = `${window.location.origin}/api/sub/${url}`;
-        return <a onClick={() => copyToClipboard(fullUrl)}>复制</a>;
-      },
-    },
+    // {
+    //   title: "Clash 订阅",
+    //   width: 90,
+    //   fixed: "right",
+    //   dataIndex: "pathname",
+    //   render: (url: string) => {
+    //     const fullUrl = `${window.location.origin}/api/sub/${url}`;
+    //     return <a onClick={() => copyToClipboard(fullUrl)}>复制</a>;
+    //   },
+    // },
     {
       title: "操作",
-      width: 100,
+      width: 230,
+      fixed: "right",
       render: (_: any, record: any) => {
+        const fullUrl = `${window.location.origin}/api/sub/${record?.pathname}`;
         return (
           <Space>
+            <a onClick={() => copyToClipboard(fullUrl)}>Clash订阅</a>
             <a
               type="link"
               onClick={() => {
@@ -340,6 +368,9 @@ export default function SubTab() {
         pagination={{
           hideOnSinglePage: true,
         }}
+        scroll={{
+          x: 1700,
+        }}
         actionRef={actionRef}
         columns={columns as any}
         toolBarRender={() => {
@@ -419,7 +450,11 @@ export default function SubTab() {
         modalProps={{
           destroyOnClose: true,
         }}
-        initialValues={showEditModal ? curObj : {overWriteSpeed: false, upload: 30, download:50, delay: 200}}
+        initialValues={
+          showEditModal
+            ? curObj
+            : { overWriteSpeed: false, upload: 30, download: 50, delay: 200 }
+        }
         open={showAddModal || showEditModal}
         onOpenChange={(o) => {
           if (showAddModal) setShowAddModal(o);
@@ -457,6 +492,20 @@ export default function SubTab() {
           rules={[{ required: true, message: "请填写名称" }]}
         />
         <ProFormSelect
+          label="包含标签（按标签选代理）"
+          mode="multiple"
+          name="proxyTags"
+          request={async () => {
+            const { data } = await getAllTags();
+            return data.map((each: string) => {
+              return {
+                label: each,
+                value: each,
+              };
+            });
+          }}
+        />
+        <ProFormSelect
           label="包含代理"
           mode="multiple"
           name="proxyIds"
@@ -484,13 +533,12 @@ export default function SubTab() {
             const { data, status } = await getPlanes();
             let proxies = [];
             if (status == "success") {
-              proxies = data
-                .map((item: any) => {
-                  return {
-                    label: item.name,
-                    value: item._id,
-                  };
-                });
+              proxies = data.map((item: any) => {
+                return {
+                  label: item.name,
+                  value: item._id,
+                };
+              });
             }
             return [...proxies];
           }}
@@ -509,11 +557,8 @@ export default function SubTab() {
             return [...groups];
           }}
         /> */}
-        <ProFormSwitch
-          label="是否覆写速率"
-          name="overWriteSpeed"
-        />
-        <ProFormDigit label="上传 mbps" name="upload"  />
+        <ProFormSwitch label="是否覆写速率" name="overWriteSpeed" />
+        <ProFormDigit label="上传 mbps" name="upload" />
         <ProFormDigit label="下载 mbps" name="download" />
         <ProFormDigit label="延迟 ms" name="delay" />
       </ModalForm>

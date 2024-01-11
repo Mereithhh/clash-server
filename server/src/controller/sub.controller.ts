@@ -7,6 +7,7 @@ import {
   Post,
   Put,
   Query,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
@@ -107,6 +108,7 @@ export class SubController {
 
   @Get(':path')
   async getClashRule(
+    // @Req() req: Request,
     @Res() res: Response,
     @Param('path') path: string,
     @Query('upload') upload?: string,
@@ -114,6 +116,7 @@ export class SubController {
     @Query('delay') delay?: string,
     @Query('stash') stash?: string,
   ) {
+    // console.log(req)
     const isStash = stash == 'true';
 
     const sub = await this.subProvider.getSubByPath(path);
@@ -140,9 +143,13 @@ export class SubController {
     // console.log('sub', JSON.stringify(sub, null, 2));
     let proxies = [];
     if (subType == 'single' || subType == 'custom') {
-      proxies = allProxies.filter((item: any) =>
-        sub.proxyIds.includes(item._id),
-      );
+      proxies = allProxies.filter((item: any) => {
+        let tagPass = false;
+        if (item.tags?.length && sub.proxyTags?.length) {
+          tagPass = item.tags.some((tag) => sub.proxyTags?.includes(tag));
+        }
+        return sub.proxyIds.includes(item._id) || tagPass;
+      });
     } else if (subType == 'all') {
       proxies = allProxies;
     }

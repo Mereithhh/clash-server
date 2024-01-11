@@ -40,7 +40,7 @@ export default function Home() {
     sub: <SubTab />,
     config: <ConfigTab />,
     plane: <PlaneTab />,
-    templateStash: <StashTemplateTab />
+    templateStash: <StashTemplateTab />,
   }
   return <PageContainer title="代理管理面板 By Mereith" extra={<Space>
     <Button type="primary" onClick={async () => {
@@ -87,7 +87,6 @@ export default function Home() {
         tab: "订阅管理",
         key: "sub"
       },
-  
       {
         tab: "机场管理",
         key: "plane"

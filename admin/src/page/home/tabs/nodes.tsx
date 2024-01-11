@@ -5,7 +5,7 @@ import {
 } from "@ant-design/pro-components";
 import { ModalForm, ProFormText } from "@ant-design/pro-form";
 import ProTable from "@ant-design/pro-table";
-import { Button, Modal, Space, Tag, Typography, message } from "antd";
+import { Button, Modal, Select, Space, Tag, Typography, message } from "antd";
 import { useRef, useState } from "react";
 import {
   DelayTag,
@@ -25,7 +25,7 @@ import {
 import { copyToClipboard } from "../../../utils/copy";
 import { changeLinkRate, getServerHost, parseLink } from "../../../utils/parse";
 import { ping } from "../../../utils/ping";
-import * as yaml from 'js-yaml';
+import * as yaml from "js-yaml";
 import YamlEditor from "../../../components/YamlEditor";
 
 export default function NodesTab() {
@@ -47,12 +47,12 @@ export default function NodesTab() {
   const [curObj, setCurObj] = useState<any>({});
   const [delayList, setDelayList] = useState<Record<string, number>>({});
   const calDto = (vals: any) => {
-    console.log("valDto", vals.clashRule)
+    console.log("valDto", vals.clashRule);
     if (vals.clashRule) {
       try {
         const jsonObj = yaml.load(vals.clashRule) as any;
         vals.type = jsonObj.type;
-        console.log("jsonObj", jsonObj)
+        console.log("jsonObj", jsonObj);
       } catch (err) {
         console.error(err);
       }
@@ -115,6 +115,7 @@ export default function NodesTab() {
       dataIndex: "_id",
       title: "ID",
       width: 200,
+      hideInSearch: true,
     },
     {
       title: "名称",
@@ -134,8 +135,29 @@ export default function NodesTab() {
     {
       title: "标签",
       dataIndex: "tags",
-      render: (tags: string[]) => {
-        return tags.map((tag, i) => {
+
+      renderFormItem: (item, { type, defaultRender }) => {
+        return (
+          // <div style={{ width: 300 }}>
+            <ProFormSelect
+              width={300}
+              style={{ width: 300, minWidth: 300 }}
+              mode="tags"
+              request={async () => {
+                const { data } = await getAllTags();
+                return data.map((each: string) => {
+                  return {
+                    label: each,
+                    value: each,
+                  };
+                });
+              }}
+            />
+          // </div>
+        );
+      },
+      render: (_: string[], record: any) => {
+        return record.tags.map((tag: any, i: number) => {
           return <Tag key={`tag-${i}`}>{tag}</Tag>;
         });
       },
@@ -145,13 +167,20 @@ export default function NodesTab() {
       dataIndex: "type",
       width: 130,
       render: (type: string, records: any) => {
-        return <Space><Tag color={"blue"}>{type}</Tag></Space>;
+        return (
+          <Space>
+            <Tag color={"blue"}>{type}</Tag>
+          </Space>
+        );
       },
+      hideInSearch: true,
     },
     {
       title: "socks 链接",
       dataIndex: "socksRule",
       width: 100,
+      hideInSearch: true,
+
       render: (record: any, records: any) => {
         if (records.socksRule) {
           return (
@@ -171,6 +200,8 @@ export default function NodesTab() {
     {
       title: "clash 订阅",
       width: 100,
+      hideInSearch: true,
+
       render: (record: any, records: any) => {
         return (
           <a
@@ -191,6 +222,8 @@ export default function NodesTab() {
     {
       title: "上传速率",
       width: 95,
+      hideInSearch: true,
+
       tooltip: "客户端的期望上传速率，单位 Mbps",
       dataIndex: "upload",
       render: (text: number) =>
@@ -199,6 +232,8 @@ export default function NodesTab() {
     {
       title: "下载速率",
       width: 95,
+      hideInSearch: true,
+
       tooltip: "客户端的期望下载速率，单位 Mbps",
       dataIndex: "download",
       render: (text: number) =>
@@ -207,6 +242,8 @@ export default function NodesTab() {
     {
       title: "延迟",
       width: 80,
+      hideInSearch: true,
+
       tooltip: "客户端到服务器的平均延迟，单位 ms",
       dataIndex: "delay",
       render: (text: number) =>
@@ -214,6 +251,8 @@ export default function NodesTab() {
     },
     {
       title: "操作",
+      hideInSearch: true,
+
       dataIndex: "action",
       width: 120,
       render: (record: any, records: any) => {
@@ -334,15 +373,15 @@ export default function NodesTab() {
     },
   ];
   const importFromContentFn = async () => {
-    const res = await importNodesFormContent(code)
-    if (res.status == 'success') {
-      message.success('导入成功')
-      setShowImportModal(false)
+    const res = await importNodesFormContent(code);
+    if (res.status == "success") {
+      message.success("导入成功");
+      setShowImportModal(false);
       actionRef.current?.reload();
     } else {
-      message.error('导入失败')
+      message.error("导入失败");
     }
-  }
+  };
   const setEachDelay = (id: string, delay: number) => {
     setDelayList((prev) => {
       return {
@@ -372,10 +411,13 @@ export default function NodesTab() {
   };
   return (
     <div>
-      <Modal footer={null} open={showImportModal} onCancel={() =>{
-        setShowImportModal(false)
-      }}
-      width={'80vw'}
+      <Modal
+        footer={null}
+        open={showImportModal}
+        onCancel={() => {
+          setShowImportModal(false);
+        }}
+        width={"80vw"}
         style={{
           height: "85vh",
         }}
@@ -383,14 +425,18 @@ export default function NodesTab() {
           height: "calc(85vh - 55px)",
         }}
       >
-        <div style={{
-          marginBottom: 12,
-          display:'flex',
-          justifyContent: "end",
-          marginRight: 12
-        }}>
+        <div
+          style={{
+            marginBottom: 12,
+            display: "flex",
+            justifyContent: "end",
+            marginRight: 12,
+          }}
+        >
           <Space>
-            <Button type={'primary'} onClick={importFromContentFn}>导入</Button>
+            <Button type={"primary"} onClick={importFromContentFn}>
+              导入
+            </Button>
           </Space>
         </div>
         <YamlEditor code={code} onChange={setCode} />
@@ -524,15 +570,20 @@ export default function NodesTab() {
         pagination={{
           hideOnSinglePage: true,
         }}
-        search={false}
+        // search={false}
         actionRef={actionRef}
         columns={columns as any}
         toolBarRender={(action) => {
           return [
             <Space>
-              <Button type={"primary"} onClick={() => {
-                setShowImportModal(true)
-              }}>导入</Button>
+              <Button
+                type={"primary"}
+                onClick={() => {
+                  setShowImportModal(true);
+                }}
+              >
+                导入
+              </Button>
               <Button
                 type="primary"
                 onClick={() => {
@@ -544,11 +595,26 @@ export default function NodesTab() {
             </Space>,
           ];
         }}
-        request={async () => {
+        request={async (params) => {
+          console.log("pa", params);
           const { data } = await getNodes();
           // pingNodes(data);
+          let result: any = data;
+          if (params?.name && params?.name != "") {
+            result = data.filter((item: any) => {
+              return item.name.includes(params?.name);
+            });
+          }
+          if (params?.tags && params?.tags.length > 0) {
+            result = data.filter((item: any) => {
+              return params?.tags.some((tag: any) =>
+                item.tags.some((ttag: any) => ttag.includes(tag))
+              );
+            });
+          }
+
           return {
-            data: data,
+            data: result,
             success: true,
             total: data.length,
           };

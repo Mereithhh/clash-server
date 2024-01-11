@@ -16,6 +16,44 @@ export class NodeProvider {
     return createdCat.save();
   }
 
+  async batchEditTag(body: {
+    ids: any[];
+    type: 'add' | 'delete';
+    name: string;
+  }) {
+    if (body.type == 'add') {
+      return await this.nodeModel.updateMany(
+        {
+          _id: {
+            $in: body.ids,
+          },
+          tags: {
+            $ne: body.name,
+          },
+        },
+        {
+          $addToSet: {
+            tags: body.name,
+          },
+        },
+      );
+    } else if (body.type == 'delete') {
+      return await this.nodeModel.updateMany(
+        {
+          _id: {
+            $in: body.ids,
+          },
+          tags: body.name,
+        },
+        {
+          $pull: {
+            tags: body.name,
+          },
+        },
+      );
+    }
+  }
+
   async findAll(): Promise<Node[]> {
     return this.nodeModel.find().exec();
   }

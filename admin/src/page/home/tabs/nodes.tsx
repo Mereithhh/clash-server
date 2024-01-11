@@ -1,11 +1,21 @@
 import {
+  ProForm,
   ProFormDigit,
   ProFormSelect,
   ProFormTextArea,
 } from "@ant-design/pro-components";
 import { ModalForm, ProFormText } from "@ant-design/pro-form";
 import ProTable from "@ant-design/pro-table";
-import { Button, Modal, Select, Space, Tag, Typography, message } from "antd";
+import {
+  Button,
+  Input,
+  Modal,
+  Select,
+  Space,
+  Tag,
+  Typography,
+  message,
+} from "antd";
 import { useRef, useState } from "react";
 import {
   DelayTag,
@@ -15,6 +25,7 @@ import {
 import {
   GetSubConfig,
   addNode,
+  batchEditTags,
   deleteNode,
   getAllTags,
   getNodes,
@@ -45,6 +56,7 @@ export default function NodesTab() {
     return localStorage.getItem("isClashFormat") == "1" ? true : false;
   });
   const [curObj, setCurObj] = useState<any>({});
+  const [sel, setSel] = useState([]);
   const [delayList, setDelayList] = useState<Record<string, number>>({});
   const calDto = (vals: any) => {
     console.log("valDto", vals.clashRule);
@@ -139,20 +151,20 @@ export default function NodesTab() {
       renderFormItem: (item, { type, defaultRender }) => {
         return (
           // <div style={{ width: 300 }}>
-            <ProFormSelect
-              width={300}
-              style={{ width: 300, minWidth: 300 }}
-              mode="tags"
-              request={async () => {
-                const { data } = await getAllTags();
-                return data.map((each: string) => {
-                  return {
-                    label: each,
-                    value: each,
-                  };
-                });
-              }}
-            />
+          <ProFormSelect
+            width={300}
+            style={{ width: 300, minWidth: 300 }}
+            mode="tags"
+            request={async () => {
+              const { data } = await getAllTags();
+              return data.map((each: string) => {
+                return {
+                  label: each,
+                  value: each,
+                };
+              });
+            }}
+          />
           // </div>
         );
       },
@@ -409,6 +421,16 @@ export default function NodesTab() {
       pingNode(each);
     }
   };
+
+  const onEditTagBatch = async (type: string, name: string) => {
+    await batchEditTags({
+      ids: sel,
+      type,
+      name,
+    });
+    actionRef.current?.reload();
+    return true;
+  };
   return (
     <div>
       <Modal
@@ -560,6 +582,7 @@ export default function NodesTab() {
           placeholder="请输入 socks 链接"
         />
       </ModalForm>
+
       <ProTable
         rowKey={"_id"}
         columnsState={{
@@ -576,6 +599,40 @@ export default function NodesTab() {
         toolBarRender={(action) => {
           return [
             <Space>
+              <Button
+                onClick={() => {
+                  Modal.info({
+                    content: (
+                      <div>
+                        <ProForm
+                          initialValues={{ type: "add" }}
+                          onFinish={async (vals: any) => {
+                            console.log("vaa", vals);
+                            if (!sel.length) {
+                              message.error("先选中，再操作");
+                              return false;
+                            }
+
+                            return await onEditTagBatch(vals.type, vals.name);
+                          }}
+                        >
+                          <ProFormSelect
+                            label="模式"
+                            name="type"
+                            options={[
+                              { label: "增加", value: "add" },
+                              { label: "删除", value: "delete" },
+                            ]}
+                          />
+                          <ProFormText name="name" label="标签" />
+                        </ProForm>
+                      </div>
+                    ),
+                  });
+                }}
+              >
+                批量编辑标签
+              </Button>
               <Button
                 type={"primary"}
                 onClick={() => {
@@ -594,6 +651,13 @@ export default function NodesTab() {
               </Button>
             </Space>,
           ];
+        }}
+        rowSelection={{
+          fixed: true,
+          preserveSelectedRowKeys: true,
+          onChange: (selss: any) => {
+            setSel(selss);
+          },
         }}
         request={async (params) => {
           console.log("pa", params);

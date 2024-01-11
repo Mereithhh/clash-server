@@ -32,6 +32,14 @@ export class NodeController {
     };
   }
 
+  @Post('tag/batch')
+  async batchEditTag(@Body() body: any) {
+    return {
+      data: await this.nodeProvider.batchEditTag(body),
+      status: 'success',
+    };
+  }
+
   @Post()
   async create(@Body() body: any) {
     return {

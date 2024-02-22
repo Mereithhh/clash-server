@@ -1,44 +1,50 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthGuard } from 'src/guard/auth.guard';
 import { RuleProvider } from 'src/provider/rule.provider';
 
 @UseGuards(AuthGuard)
 @Controller('/api/rule')
 export class RuleController {
-  constructor(private readonly ruleProvider: RuleProvider) { }
-
-
+  constructor(private readonly ruleProvider: RuleProvider) {}
 
   @Get()
   async getAll() {
     return {
       data: await this.ruleProvider.findAll(),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
 
   @Post()
   async create(@Body() body: any) {
     return {
       data: await this.ruleProvider.create(body),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
 
-  @Delete(":id")
+  @Delete(':id')
   async delete(@Param('id') id: any) {
     return {
       data: await this.ruleProvider.deleteById(id),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
 
-  @Put(":id")
+  @Put(':id')
   async update(@Param('id') id: any, @Body() body: any) {
     return {
       data: await this.ruleProvider.updateOneById(id, body),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
-
 }

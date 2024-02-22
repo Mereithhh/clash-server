@@ -253,7 +253,7 @@ export class SubController {
       if (each.filter) {
         group.filter = each.filter;
       }
-      if (subType == 'custom') group.use = [];
+      // if (subType == 'custom') group.use = [];
       if (group.proxies.length > 0 || group.use?.length > 0) {
         groups.push(group);
       }

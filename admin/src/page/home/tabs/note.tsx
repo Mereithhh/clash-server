@@ -10,9 +10,11 @@ export default function NoteTab() {
       `wget -P /root -N --no-check-certificate "https://raw.githubusercontent.com/mack-a/v2ray-agent/master/install.sh" && chmod 700 /root/install.sh && /root/install.sh`,
       "docker run --name socks -d --restart unless-stopped -p 1080:1080 -e PROXY_USER=mereith -e PROXY_PASSWORD=boynextdoor  xkuma/socks5",
       "docker run  --name=speedtest -d --restart unless-stopped -e MODE='standalone'   -p 880:80  adolfintel/speedtest",
-      `docker run -d --name looking-glass --restart always --network host wikihostinc/looking-glass-server`
+      `docker run -d --name looking-glass --restart always --network host wikihostinc/looking-glass-server`,
+      `curl https://raw.githubusercontent.com/zhanghanyun/backtrace/main/install.sh -sSf | sh`,
     ],
     "clash meta 内核地址": {
+      "文档": "https://wiki.metacubex.one/",
       "仓库 Release": "https://github.com/MetaCubeX/mihomo",
       "安卓 Release 地址": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/tag/Prerelease-alpha"
     },

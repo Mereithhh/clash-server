@@ -25,6 +25,8 @@ import {
 import {
   GetSubConfig,
   addNode,
+  batchDeleteNode,
+  batchEditNode,
   batchEditTags,
   deleteNode,
   getAllTags,
@@ -422,6 +424,17 @@ export default function NodesTab() {
     }
   };
 
+
+  const onEditNodeInfoBatch = async (download: string, upload: string, delay: string) => {
+    await batchEditNode({
+      ids: sel,
+      download,
+      upload,
+      delay,
+    });
+    actionRef.current?.reload();
+    return true;
+  };
   const onEditTagBatch = async (type: string, name: string) => {
     await batchEditTags({
       ids: sel,
@@ -431,6 +444,14 @@ export default function NodesTab() {
     actionRef.current?.reload();
     return true;
   };
+  const onDeleteBatch = async () => {
+    await batchDeleteNode({
+      ids: sel,
+    });
+    actionRef.current?.reload();
+    return true;
+  };
+
   return (
     <div>
       <Modal
@@ -599,40 +620,89 @@ export default function NodesTab() {
         toolBarRender={(action) => {
           return [
             <Space>
-              <Button
-                onClick={() => {
-                  Modal.info({
-                    content: (
-                      <div>
-                        <ProForm
-                          initialValues={{ type: "add" }}
-                          onFinish={async (vals: any) => {
-                            console.log("vaa", vals);
-                            if (!sel.length) {
-                              message.error("先选中，再操作");
-                              return false;
-                            }
+              {sel.length ? (
+                <Button
+                  onClick={() => {
+                    Modal.info({
+                      content: (
+                        <div>
+                          <ProForm
+                            onFinish={async (vals: any) => {
+                              console.log("vaa", vals);
+                              if (!sel.length) {
+                                message.error("先选中，再操作");
+                                return false;
+                              }
+                              return await onEditNodeInfoBatch(vals.download, vals.upload, vals.delay);
+                            }}
+                          >
+                            <ProFormText name="download" label="下载速度 Mbps" />
+                            <ProFormText name="upload" label="上传速度 Mbps" />
+                            <ProFormText name="delay" label="延迟 ms" />
+                          </ProForm>
+                        </div>
+                      ),
+                    });
+                  }}
+                >
+                  批量编辑信息
+                </Button>
+              ) : null}
+              {sel.length ? (
+                <Button
+                  onClick={() => {
+                    if (!sel.length) {
+                      message.error("先选中，再操作");
+                      return false;
+                    }
+                    Modal.confirm({
+                      title: "确认删除",
+                      onOk: async () => {
+                        return await onDeleteBatch();
+                      },
+                    });
+                  }}
+                >
+                  批量删除
+                </Button>
+              ) : null}
 
-                            return await onEditTagBatch(vals.type, vals.name);
-                          }}
-                        >
-                          <ProFormSelect
-                            label="模式"
-                            name="type"
-                            options={[
-                              { label: "增加", value: "add" },
-                              { label: "删除", value: "delete" },
-                            ]}
-                          />
-                          <ProFormText name="name" label="标签" />
-                        </ProForm>
-                      </div>
-                    ),
-                  });
-                }}
-              >
-                批量编辑标签
-              </Button>
+              {sel.length ? (
+                <Button
+                  onClick={() => {
+                    Modal.info({
+                      content: (
+                        <div>
+                          <ProForm
+                            initialValues={{ type: "add" }}
+                            onFinish={async (vals: any) => {
+                              console.log("vaa", vals);
+                              if (!sel.length) {
+                                message.error("先选中，再操作");
+                                return false;
+                              }
+
+                              return await onEditTagBatch(vals.type, vals.name);
+                            }}
+                          >
+                            <ProFormSelect
+                              label="模式"
+                              name="type"
+                              options={[
+                                { label: "增加", value: "add" },
+                                { label: "删除", value: "delete" },
+                              ]}
+                            />
+                            <ProFormText name="name" label="标签" />
+                          </ProForm>
+                        </div>
+                      ),
+                    });
+                  }}
+                >
+                  批量编辑标签
+                </Button>
+              ) : null}
               <Button
                 type={"primary"}
                 onClick={() => {

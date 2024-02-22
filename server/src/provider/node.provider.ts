@@ -16,6 +16,15 @@ export class NodeProvider {
     return createdCat.save();
   }
 
+  async batchDeleteNode(body: { ids: any[] }) {
+    await this.groupProvider.cleanProxiesByIds(body.ids);
+    return await this.nodeModel.deleteMany({
+      _id: {
+        $in: body.ids,
+      },
+    });
+  }
+
   async batchEditTag(body: {
     ids: any[];
     type: 'add' | 'delete';
@@ -52,6 +61,27 @@ export class NodeProvider {
         },
       );
     }
+  }
+  async batchEditNode(body: {
+    ids: any[];
+    download: string;
+    upload: string;
+    delay: string;
+  }) {
+    return await this.nodeModel.updateMany(
+      {
+        _id: {
+          $in: body.ids,
+        },
+      },
+      {
+        $set: {
+          download: Number(body.download),
+          upload: Number(body.upload),
+          delay: Number(body.delay),
+        },
+      },
+    );
   }
 
   async findAll(): Promise<Node[]> {

@@ -40,6 +40,22 @@ export class NodeController {
     };
   }
 
+  @Post('delete/batch')
+  async batchDeleteNode(@Body() body: any) {
+    return {
+      data: await this.nodeProvider.batchDeleteNode(body),
+      status: 'success',
+    };
+  }
+
+  @Post('edit/batch')
+  async batchEditNode(@Body() body: any) {
+    return {
+      data: await this.nodeProvider.batchEditNode(body),
+      status: 'success',
+    };
+  }
+
   @Post()
   async create(@Body() body: any) {
     return {

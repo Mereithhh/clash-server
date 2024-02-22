@@ -27,8 +27,16 @@ export const addNode = async (node: any) => {
   const { data } = await axios.post("/api/node", node);
   return data;
 };
+export const batchEditNode = async (body: any) => {
+  const { data } = await axios.post("/api/node/edit/batch", body);
+  return data;
+};
 export const batchEditTags = async (body: any) => {
   const { data } = await axios.post("/api/node/tag/batch", body);
+  return data;
+};
+export const batchDeleteNode = async (body: any) => {
+  const { data } = await axios.post("/api/node/delete/batch", body);
   return data;
 };
 export const deleteNode = async (id: string) => {

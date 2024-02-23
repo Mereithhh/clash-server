@@ -128,8 +128,9 @@ export default function NodesTab() {
     {
       dataIndex: "_id",
       title: "ID",
-      width: 200,
+      width: 220,
       hideInSearch: true,
+      fixed: "left",
     },
     {
       title: "名称",
@@ -177,9 +178,27 @@ export default function NodesTab() {
       },
     },
     {
+      title: "备注",
+      dataIndex: "note",
+      // width: 500,
+      hideInSearch: true,
+      render: (note: string, records: any) => {
+        return (
+          <div
+            style={{
+              whiteSpace: "pre-wrap",
+              fontSize: 12,
+            }}
+          >
+            {note}
+          </div>
+        );
+      },
+    },
+    {
       title: "类型",
       dataIndex: "type",
-      width: 130,
+      // width: 130,
       render: (type: string, records: any) => {
         return (
           <Space>
@@ -192,7 +211,7 @@ export default function NodesTab() {
     {
       title: "socks 链接",
       dataIndex: "socksRule",
-      width: 100,
+      width: 90,
       hideInSearch: true,
 
       render: (record: any, records: any) => {
@@ -213,7 +232,7 @@ export default function NodesTab() {
     },
     {
       title: "clash 订阅",
-      width: 100,
+      width: 90,
       hideInSearch: true,
 
       render: (record: any, records: any) => {
@@ -235,7 +254,7 @@ export default function NodesTab() {
     },
     {
       title: "上传速率",
-      width: 95,
+      width: 90,
       hideInSearch: true,
 
       tooltip: "客户端的期望上传速率，单位 Mbps",
@@ -245,7 +264,7 @@ export default function NodesTab() {
     },
     {
       title: "下载速率",
-      width: 95,
+      width: 90,
       hideInSearch: true,
 
       tooltip: "客户端的期望下载速率，单位 Mbps",
@@ -255,7 +274,7 @@ export default function NodesTab() {
     },
     {
       title: "延迟",
-      width: 80,
+      width: 70,
       hideInSearch: true,
 
       tooltip: "客户端到服务器的平均延迟，单位 ms",
@@ -266,7 +285,7 @@ export default function NodesTab() {
     {
       title: "操作",
       hideInSearch: true,
-
+      fixed: "right",
       dataIndex: "action",
       width: 120,
       render: (record: any, records: any) => {
@@ -424,13 +443,18 @@ export default function NodesTab() {
     }
   };
 
-
-  const onEditNodeInfoBatch = async (download: string, upload: string, delay: string) => {
+  const onEditNodeInfoBatch = async (
+    download: string,
+    upload: string,
+    delay: string,
+    note: string
+  ) => {
     await batchEditNode({
       ids: sel,
       download,
       upload,
       delay,
+      note,
     });
     actionRef.current?.reload();
     return true;
@@ -555,7 +579,11 @@ export default function NodesTab() {
             });
           }}
         />
-
+        <ProFormTextArea
+          name="note"
+          label="备注"
+          placeholder="请输入备注"
+        />
         <ProFormDigit
           label="上传 mbps"
           name="upload"
@@ -614,6 +642,7 @@ export default function NodesTab() {
         pagination={{
           hideOnSinglePage: true,
         }}
+        scroll={{ x: 1200 }}
         // search={false}
         actionRef={actionRef}
         columns={columns as any}
@@ -633,12 +662,21 @@ export default function NodesTab() {
                                 message.error("先选中，再操作");
                                 return false;
                               }
-                              return await onEditNodeInfoBatch(vals.download, vals.upload, vals.delay);
+                              return await onEditNodeInfoBatch(
+                                vals.download,
+                                vals.upload,
+                                vals.delay,
+                                vals.note
+                              );
                             }}
                           >
-                            <ProFormText name="download" label="下载速度 Mbps" />
+                            <ProFormText
+                              name="download"
+                              label="下载速度 Mbps"
+                            />
                             <ProFormText name="upload" label="上传速度 Mbps" />
                             <ProFormText name="delay" label="延迟 ms" />
+                            <ProFormTextArea name="note" label="备注" />
                           </ProForm>
                         </div>
                       ),

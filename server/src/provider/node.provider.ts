@@ -74,6 +74,7 @@ export class NodeProvider {
     download: string;
     upload: string;
     delay: string;
+    note: string;
   }) {
     return await this.nodeModel.updateMany(
       {
@@ -86,6 +87,7 @@ export class NodeProvider {
           download: Number(body.download),
           upload: Number(body.upload),
           delay: Number(body.delay),
+          note: body.note,
         },
       },
     );

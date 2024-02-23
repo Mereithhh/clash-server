@@ -15,6 +15,9 @@ export class Node {
   link: string;
 
   @Prop()
+  note: string;
+
+  @Prop()
   upload: number;
 
   @Prop()

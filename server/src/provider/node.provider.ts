@@ -18,11 +18,18 @@ export class NodeProvider {
 
   async batchDeleteNode(body: { ids: any[] }) {
     await this.groupProvider.cleanProxiesByIds(body.ids);
-    return await this.nodeModel.deleteMany({
-      _id: {
-        $in: body.ids,
+    return await this.nodeModel.updateMany(
+      {
+        _id: {
+          $in: body.ids,
+        },
       },
-    });
+      {
+        $set: {
+          deleted: true,
+        },
+      },
+    );
   }
 
   async batchEditTag(body: {
@@ -85,7 +92,13 @@ export class NodeProvider {
   }
 
   async findAll(): Promise<Node[]> {
-    return this.nodeModel.find().exec();
+    return this.nodeModel
+      .find({
+        deleted: {
+          $ne: true,
+        },
+      })
+      .exec();
   }
 
   async import(importDto: any) {
@@ -105,14 +118,29 @@ export class NodeProvider {
   }
 
   async findAllTags(): Promise<string[]> {
-    const nodes = await this.nodeModel.find().exec();
+    const nodes = await this.nodeModel
+      .find({
+        deleted: {
+          $ne: true,
+        },
+      })
+      .exec();
     const tags = nodes.map((node) => node.tags).flat();
     return [...new Set(tags)];
   }
 
   async deleteById(id: string) {
     await this.groupProvider.cleanProxiesByIds([id]);
-    return this.nodeModel.deleteOne({ _id: id }).exec();
+    return this.nodeModel
+      .updateOne(
+        { _id: id },
+        {
+          $set: {
+            deleted: true,
+          },
+        },
+      )
+      .exec();
   }
 
   async updateOneById(id: string, dto: Node) {

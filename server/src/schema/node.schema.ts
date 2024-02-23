@@ -40,6 +40,9 @@ export class Node {
 
   @Prop({ default: [] })
   tags: string[];
+
+  @Prop({ default: false })
+  deleted: boolean;
 }
 
 export const NodeSchema = SchemaFactory.createForClass(Node);

@@ -3,8 +3,18 @@ import { copyToClipboard } from "../../../utils/copy";
 
 export default function NoteTab() {
   const notes: any = {
-    "Hysteria 项目地址": "https://hysteria.network/zh/docs/optimizations/",
-    "八合一脚本项目地址": "https://github.com/mack-a/v2ray-agent",
+    "项目地址": {
+      "Hysteria": "https://hysteria.network/zh/docs/optimizations/",
+      "八合一脚本": "https://github.com/mack-a/v2ray-agent",
+    },
+    "内网路由器连接": {
+      "家里 op": "http://192.168.5.1/cgi-bin/luci/admin/services/openclash/config-subscribe",
+      "家里 控制面板": "http://192.168.5.1:9090/ui/metacubexd/#/proxies",
+      "sy op": "http://100.100.0.251/cgi-bin/luci/admin/services/openclash/config-subscribe",
+      "sy 控制面板": "http://100.100.0.251:9090/ui/metacubexd/#/proxies",
+      "mm op": "http://192.168.26.253/cgi-bin/luci/admin/services/openclash/config-subscribe",
+      "mm 控制面板": "http://192.168.26.253:9090/ui/metacubexd/#/proxies",
+    },
     "脚本命令": [
       "bash <(curl -fsSL https://git.io/hysteria.sh)",
       `wget -P /root -N --no-check-certificate "https://raw.githubusercontent.com/mack-a/v2ray-agent/master/install.sh" && chmod 700 /root/install.sh && /root/install.sh`,
@@ -12,6 +22,7 @@ export default function NoteTab() {
       "docker run  --name=speedtest -d --restart unless-stopped -e MODE='standalone'   -p 880:80  adolfintel/speedtest",
       `docker run -d --name looking-glass --restart always --network host wikihostinc/looking-glass-server`,
       `curl https://raw.githubusercontent.com/zhanghanyun/backtrace/main/install.sh -sSf | sh`,
+      "curl -L https://gitlab.com/spiritysdx/za/-/raw/main/ecs.sh -o ecs.sh && chmod +x ecs.sh && bash ecs.sh"
     ],
     "clash meta 内核地址": {
       "文档": "https://wiki.metacubex.one/",

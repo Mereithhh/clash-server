@@ -1,5 +1,5 @@
 import { ModalForm, ProFormDigit, ProFormSelect, ProFormText, ProTable } from "@ant-design/pro-components";
-import { addGroup, deleteGroup, getGroup, getNodes, getPlanes, updateGroup } from "../../../utils/api";
+import { addGroup, deleteGroup, getAllTags, getGroup, getNodes, getPlanes, updateGroup } from "../../../utils/api";
 import { Button, Modal, Space, Tag, message } from "antd";
 import { useEffect, useRef, useState } from "react";
 
@@ -66,6 +66,12 @@ export default function GroupTab() {
             })
           }
           {
+            record?.tags?.map((tag: string, index: number) => {
+              
+              return <Tag key={`tag-${index}`} color="green">{tag}</Tag>
+            })
+          }
+          {
             proxies.includes("PROXY") ? <Tag key="default-tag" color="gold">PROXY</Tag> : null
           }
           {
@@ -74,6 +80,7 @@ export default function GroupTab() {
           {
             proxies.includes("♻️自动测速") ? <Tag key="default-tag" color="gold">♻️自动测速</Tag> : null
           }
+          
 
         </Space>
       }
@@ -238,6 +245,7 @@ export default function GroupTab() {
           }
         ]
       }} />}
+
       <ProFormSelect name="use" mode="multiple" label="包含机场" request={async () => {
         const { data } = await getPlanes();
         return data.map((item: any) => {
@@ -245,6 +253,15 @@ export default function GroupTab() {
             label: item.name,
             value: item._id
           }
+        });
+      }} />
+      <ProFormSelect name="tags" mode="multiple" label="包含带标签的节点" request={async () => {
+        const { data } = await getAllTags();
+        return data.map((each: string) => {
+          return {
+            label: each,
+            value: each,
+          };
         });
       }} />
       <ProFormSelect label="包含代理" mode="multiple" name="proxies" request={async () => {

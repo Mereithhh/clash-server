@@ -202,6 +202,31 @@ export class SubController {
 
     const groups: any = [];
     for (const each of groupsRaw) {
+      const isTagOk = (tags: string[], proxyTags: string[]) => {
+        // console.log('isTagOk', tags, proxyTags);
+        if (!tags || !tags.length) {
+          return false;
+        }
+        if (!proxyTags || !proxyTags.length) {
+          return false;
+        }
+        for (const tag of tags) {
+          if (proxyTags.includes(tag)) {
+            return true;
+          }
+        }
+        return false;
+      };
+      const proxyNameFromTags = allProxies
+        .filter((item: any) => isTagOk(each?.tags, item?.tags))
+        .map((p: any) => {
+          if (p._doc) {
+            return p._doc.name;
+          } else {
+            return p.name;
+          }
+        });
+      // console.log(proxyNameFromTags);
       const proxyNameFromProxy = allProxies
         .filter((item: any) => each.proxies.includes(item._id))
         .map((p: any) => {
@@ -232,6 +257,7 @@ export class SubController {
           ...defaultProxies1,
           ...defaultProxies2,
           ...defaultProxies3,
+          ...proxyNameFromTags,
           ...proxyNamesFromGroup,
           ...proxyNameFromProxy,
         ],

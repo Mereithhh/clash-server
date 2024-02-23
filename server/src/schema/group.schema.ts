@@ -22,6 +22,9 @@ export class Group {
   use: string[];
 
   @Prop()
+  tags: string[];
+
+  @Prop()
   filter: string;
 
   @Prop({

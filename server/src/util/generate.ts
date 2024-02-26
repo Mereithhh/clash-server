@@ -101,8 +101,23 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   clearLoopProxyGroup(template);
   formatProxiesWithStashFormat(template, isStash);
   cleanExcludeGroups(template, excludeGroups);
+  cleanNotExistProxyInGroup(template);
 
   return yaml.dump(template);
+};
+
+const cleanNotExistProxyInGroup = (template: any) => {
+  const proxies = template.proxies.map((p: any) => p.name);
+  const groups = template['proxy-groups'].map((g) => g.name);
+  template['proxy-groups'] = template['proxy-groups'].map((group: any) => {
+    const proxiesNew = group.proxies.filter(
+      (p: string) => proxies.includes(p) || groups.includes(p),
+    );
+    return {
+      ...group,
+      proxies: proxiesNew,
+    };
+  });
 };
 
 const cleanExcludeGroups = (template: any, excludeGroups: string[]) => {

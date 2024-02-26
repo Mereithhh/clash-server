@@ -153,10 +153,10 @@ export class SubController {
     } else if (subType == 'all') {
       proxies = allProxies;
     }
-    // console.log(
-    //   'proxies',
-    //   proxies.map((p) => p.name),
-    // );
+    console.log(
+      'proxies',
+      proxies.map((p) => p.name),
+    );
     // 获取过滤分组
     // !分组直接都包括得了，选的时候选节点就好了
     const allGroups = await this.groupProvider.findAll();
@@ -215,15 +215,14 @@ export class SubController {
         }
         for (const tag of tags) {
           if (proxyTags.includes(tag)) {
-            const isInclude = proxies.some((p) => p.tags.includes(tag));
-            // console.log('isTagOk', tags, proxyTags, 'isInclude', isInclude);
-            return isInclude;
+            return true;
           }
         }
         return false;
       };
       const proxyNameFromTags = allProxies
         .filter((item: any) => isTagOk(each?.tags, item?.tags))
+        .filter((p: any) => proxies?.map((pp) => pp.name)?.includes(p.name))
         .map((p: any) => {
           if (p._doc) {
             return p._doc.name;
@@ -231,7 +230,7 @@ export class SubController {
             return p.name;
           }
         });
-      console.log('proxyNameFromTags', proxyNameFromTags, each.name);
+      // console.log('proxyNameFromTags', proxyNameFromTags, each.name);
       const proxyNameFromProxy = allProxies
         .filter((item: any) => each.proxies.includes(item._id))
         .map((p: any) => {

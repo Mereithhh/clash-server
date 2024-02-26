@@ -68,6 +68,7 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
     })
     .filter((item: any) => !!item.clashRule)
     .map((item) => yaml.load(item.clashRule));
+
   const {
     groups = [],
     planes = [],
@@ -101,24 +102,39 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   clearLoopProxyGroup(template);
   formatProxiesWithStashFormat(template, isStash);
   cleanExcludeGroups(template, excludeGroups);
-  cleanNotExistProxyInGroup(template);
+  // cleanNotExistProxyInGroup(template);
 
   return yaml.dump(template);
 };
 
-const cleanNotExistProxyInGroup = (template: any) => {
-  const proxies = template.proxies.map((p: any) => p.name);
-  const groups = template['proxy-groups'].map((g) => g.name);
-  template['proxy-groups'] = template['proxy-groups'].map((group: any) => {
-    const proxiesNew = group.proxies.filter(
-      (p: string) => proxies.includes(p) || groups.includes(p),
-    );
-    return {
-      ...group,
-      proxies: proxiesNew,
-    };
-  });
-};
+// const cleanNotExistProxyInGroup = (template: any) => {
+//   const proxies = template.proxies.map((p: any) => p.name);
+//   const groups = template['proxy-groups'].map((g) => g.name);
+//   template['proxy-groups'] = template['proxy-groups'].map((group: any) => {
+//     // console.log('group', group, groups, proxies);
+//     const proxiesNew = group.proxies?.filter(
+//       (p: string) => proxies.includes(p) || groups.includes(p),
+//     );
+//     return {
+//       ...group,
+//       proxies: proxiesNew,
+//     };
+//   });
+//   template['proxy-groups'] = template['proxy-groups'].filter((group: any) => {
+//     return group.proxies?.length > 0 || group.use?.length > 0;
+//   });
+//   const newGroupNames = template['proxy-groups'].map((g: any) => g.name);
+//   template['proxies'] = template['proxies'].filter((p: any) => {
+//     return (
+//       newGroupNames.includes(p.name) ||
+//       p.name == 'PROXY' ||
+//       p.name == '♻️自动测速' ||
+//       p.name == 'DIRECT' ||
+//       p.name == 'REJECT' ||
+//       p.name == 'GLOBAL'
+//     );
+//   });
+// };
 
 const cleanExcludeGroups = (template: any, excludeGroups: string[]) => {
   template['proxy-groups'] = template['proxy-groups'].filter((group: any) => {

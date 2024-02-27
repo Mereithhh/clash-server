@@ -249,21 +249,22 @@ export class SubController {
             return p.name;
           }
         });
-      const defaultProxies1 = each.proxies.includes('PROXY') ? ['PROXY'] : [];
-      const defaultProxies2 = each.proxies.includes('DIRECT') ? ['DIRECT'] : [];
-      const defaultProxies3 = each.proxies.includes('♻️自动测速')
-        ? ['♻️自动测速']
-        : [];
+      const defaultProxiess = each.proxies.filter((p) =>
+        ['PROXY', 'DIRECT', '♻️自动测速'].includes(p),
+      );
+      // const defaultProxies1 = each.proxies.includes('PROXY') ? ['PROXY'] : [];
+      // const defaultProxies2 = each.proxies.includes('DIRECT') ? ['DIRECT'] : [];
+      // const defaultProxies3 = each.proxies.includes('♻️自动测速')
+      // ? ['♻️自动测速']
+      // : [];
       const group: GroupItem = {
         name: each.name,
         type: each.type,
         proxies: [
-          ...defaultProxies1,
-          ...defaultProxies2,
-          ...defaultProxies3,
-          ...proxyNameFromTags,
+          ...defaultProxiess,
           ...proxyNamesFromGroup,
           ...proxyNameFromProxy,
+          ...proxyNameFromTags,
         ],
       };
 

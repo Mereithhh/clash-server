@@ -176,9 +176,16 @@ export class SubController {
         .map((group: any) => {
           const newGroup = {
             ...(group._doc || group),
-            proxies: group.proxies.filter((proxyId: string) =>
-              proxies.map((p) => p._id).includes(proxyId),
-            ),
+            proxies: group.proxies.filter((proxyId: string) => {
+              const inProxies = proxies
+                .map((p) => p._id.toString())
+                .includes(proxyId);
+              const inGroups = groupsRaw
+                .map((g: any) => g._id.toString())
+                .includes(proxyId);
+              // console.log('inProxies, inGroups', inProxies, inGroups);
+              return inProxies || inGroups;
+            }),
           };
           return newGroup;
         })
@@ -186,6 +193,7 @@ export class SubController {
           return !!group.proxies;
         });
     }
+
     let planes = removeDoc(await this.planeProvider.findAll());
 
     if (subType == 'custom') {
@@ -204,7 +212,7 @@ export class SubController {
       planes = [];
     }
 
-    const groups: any = [];
+    let groups: any = [];
     for (const each of groupsRaw) {
       const isTagOk = (tags: string[], proxyTags: string[]) => {
         if (!tags || !tags.length) {
@@ -232,7 +240,7 @@ export class SubController {
         });
       // console.log('proxyNameFromTags', proxyNameFromTags, each.name);
       const proxyNameFromProxy = allProxies
-        .filter((item: any) => each.proxies.includes(item._id))
+        .filter((item: any) => each.proxies.includes(item._id.toString()))
         .map((p: any) => {
           if (p._doc) {
             return p._doc.name;
@@ -241,14 +249,15 @@ export class SubController {
           }
         });
       const proxyNamesFromGroup = groupsRaw
-        .filter((item: any) => each.proxies.includes(item._id))
-        .map((p: any) => {
-          if (p._doc) {
-            return p._doc.name;
+        .filter((item: any) => each.proxies.includes(item._id.toString()))
+        .map((g: any) => {
+          if (g._doc) {
+            return g._doc.name;
           } else {
-            return p.name;
+            return g.name;
           }
         });
+
       const defaultProxiess = each.proxies.filter((p) =>
         ['PROXY', 'DIRECT', '♻️自动测速'].includes(p),
       );
@@ -290,6 +299,43 @@ export class SubController {
         groups.push(group);
       }
     }
+
+    const filtered = (groups: any) => {
+      // 遍历所有的 groups，看每一个 groups 里的每一个能不能找到。如果找不到，那就删了这个；
+      return groups
+        .map((thisGroup: any) => {
+          return {
+            ...thisGroup,
+            proxies: thisGroup.proxies.filter((proxy: string) => {
+              // 试试这个节点能不能正确的找到。
+              const allProxiesGroups = groups
+                .filter((g: any) => g.name != 'PROXY')
+                .filter((g: any) => g.name != thisGroup.name)
+                .map((g: any) => g.name);
+              const allProxies = proxies.map((p: any) => p.name);
+              return (
+                allProxies.includes(proxy) || allProxiesGroups.includes(proxy)
+              );
+            }),
+          };
+        })
+        .filter((thisGroup: any) => {
+          const existKey = (obj: any, key: string) => {
+            return obj[key] && obj[key].length > 0;
+          };
+          if (
+            !existKey(thisGroup, 'proxies') &&
+            !existKey(thisGroup, 'use') &&
+            !existKey(thisGroup, 'filter')
+          ) {
+            return false;
+          }
+          return true;
+        });
+    };
+    groups = filtered(groups);
+    // groups = filtered(groups);
+
     let rules = ((await this.ruleProvider.findAll()) || [])
       .map((i) => i.content)
       .filter((j: string) => {

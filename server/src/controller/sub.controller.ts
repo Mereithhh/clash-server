@@ -312,6 +312,9 @@ export class SubController {
                 .filter((g: any) => g.name != 'PROXY')
                 .filter((g: any) => g.name != thisGroup.name)
                 .map((g: any) => g.name);
+              allProxiesGroups.push('PROXY');
+              allProxiesGroups.push('DIRECT');
+              allProxiesGroups.push('♻️自动测速');
               const allProxies = proxies.map((p: any) => p.name);
               return (
                 allProxies.includes(proxy) || allProxiesGroups.includes(proxy)

@@ -183,8 +183,10 @@ export class SubController {
               const inGroups = groupsRaw
                 .map((g: any) => g._id.toString())
                 .includes(proxyId);
+              const defaultArr = ['PROXY', 'DIRECT', '♻️自动测速'];
+              const inDefault = defaultArr.includes(proxyId);
               // console.log('inProxies, inGroups', inProxies, inGroups);
-              return inProxies || inGroups;
+              return inProxies || inGroups || inDefault;
             }),
           };
           return newGroup;

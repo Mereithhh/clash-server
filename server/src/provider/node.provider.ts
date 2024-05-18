@@ -93,7 +93,19 @@ export class NodeProvider {
     );
   }
 
-  async findAll(): Promise<Node[]> {
+  async findAll(onlyEnabled?: boolean): Promise<Node[]> {
+    if (onlyEnabled) {
+      return this.nodeModel
+        .find({
+          deleted: {
+            $ne: true,
+          },
+          enabled: {
+            $ne: false,
+          },
+        })
+        .exec();
+    }
     return this.nodeModel
       .find({
         deleted: {

@@ -44,6 +44,9 @@ export class Node {
   @Prop({ default: [] })
   tags: string[];
 
+  @Prop({ default: true })
+  enabled: boolean;
+
   @Prop({ default: false })
   deleted: boolean;
 }

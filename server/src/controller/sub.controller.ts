@@ -136,7 +136,7 @@ export class SubController {
     }
 
     // 获取过滤代理
-    const allProxies = (await this.nodeProvider.findAll())
+    const allProxies = (await this.nodeProvider.findAll(true))
       .map((i: any) => changeProxyRate(i, upload, download, delay))
       .filter((i: any) => Boolean(i.clashRule));
     // console.log('sub, allproxy', allProxies);

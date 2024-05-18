@@ -283,6 +283,37 @@ export default function NodesTab() {
         !!text ? <DelayTag delay={Number(text)} /> : "-",
     },
     {
+      title: "启用",
+      dataIndex: "enabled",
+      width: 60,
+      render: (enabled: boolean) => {
+        return (
+          <Tag color={enabled ? "green" : "red"}>
+            {enabled ? "启用" : "禁用"}
+          </Tag>
+        );
+      },
+      renderFormItem: () => {
+        return (
+          // <div style={{ width: 300 }}>
+          <ProFormSelect
+            width={300}
+            style={{ width: 300, minWidth: 300 }}
+            request={async () => {
+              return [{
+                label: "启用",
+                value: "true"
+              },{
+                label: "禁用",
+                value: "false"
+              }]
+            }}
+          />
+          // </div>
+        );
+      },
+    },
+    {
       title: "操作",
       hideInSearch: true,
       fixed: "right",
@@ -399,6 +430,22 @@ export default function NodesTab() {
               }}
             >
               删除
+            </a>
+            <a
+              onClick={async () => {
+                const { status } = await updateNode(records._id, {
+                  enabled: !records.enabled,
+                });
+                if (status == "success") {
+                  message.success("更新成功");
+                  
+                } else {
+                  message.error("更新失败");
+                }
+                actionRef.current?.reload();
+              }}
+            >
+              {records?.enabled ? "禁用" : "启用"}
             </a>
           </Space>
         );
@@ -579,11 +626,7 @@ export default function NodesTab() {
             });
           }}
         />
-        <ProFormTextArea
-          name="note"
-          label="备注"
-          placeholder="请输入备注"
-        />
+        <ProFormTextArea name="note" label="备注" placeholder="请输入备注" />
         <ProFormDigit
           label="上传 mbps"
           name="upload"
@@ -783,6 +826,19 @@ export default function NodesTab() {
                 item.tags.some((ttag: any) => ttag.includes(tag))
               );
             });
+          }
+
+          if (params?.enabled ) {
+            if (params?.enabled == "true") {
+              result = data.filter((item: any) => {
+                return item?.enabled != false
+              });
+            } else if (params?.enabled == "false") {
+              result = data.filter((item: any) => {
+                return item?.enabled === false
+              });
+            }
+
           }
 
           return {

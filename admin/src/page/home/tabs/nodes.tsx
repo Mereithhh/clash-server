@@ -286,6 +286,7 @@ export default function NodesTab() {
       title: "启用",
       dataIndex: "enabled",
       width: 60,
+      initialValue: true,
       render: (enabled: boolean) => {
         return (
           <Tag color={enabled ? "green" : "red"}>
@@ -812,6 +813,9 @@ export default function NodesTab() {
         }}
         request={async (params) => {
           console.log("pa", params);
+          if (params.enabled == undefined) {
+            params.enabled = true
+          }
           const { data } = await getNodes();
           // pingNodes(data);
           let result: any = data;

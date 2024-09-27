@@ -817,12 +817,12 @@ export default function NodesTab() {
           // pingNodes(data);
           let result: any = data;
           if (params?.name && params?.name != "") {
-            result = data.filter((item: any) => {
+            result = result.filter((item: any) => {
               return item.name.includes(params?.name);
             });
           }
           if (params?.tags && params?.tags.length > 0) {
-            result = data.filter((item: any) => {
+            result = result.filter((item: any) => {
               return params?.tags.some((tag: any) =>
                 item.tags.some((ttag: any) => ttag.includes(tag))
               );
@@ -831,11 +831,11 @@ export default function NodesTab() {
 
           if (params?.enabled ) {
             if (params?.enabled == "true") {
-              result = data.filter((item: any) => {
+              result = result.filter((item: any) => {
                 return item?.enabled != false
               });
             } else if (params?.enabled == "false") {
-              result = data.filter((item: any) => {
+              result = result.filter((item: any) => {
                 return item?.enabled === false
               });
             }

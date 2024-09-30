@@ -606,6 +606,7 @@ export const loadTemplate = () => {
     },
     rules: [
       'RULE-SET,applications,DIRECT',
+      'DOMAIN-SUFFIX,glm.ai,DIRECT',
       'DOMAIN,clash.razord.top,DIRECT',
       'DOMAIN,yacd.haishan.me,DIRECT',
       'DOMAIN,services.googleapis.cn,PROXY',

@@ -845,7 +845,7 @@ export default function NodesTab() {
           return {
             data: result,
             success: true,
-            total: data.length,
+            total: result.length,
           };
         }}
       />

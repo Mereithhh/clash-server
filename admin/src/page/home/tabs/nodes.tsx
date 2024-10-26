@@ -824,7 +824,7 @@ export default function NodesTab() {
           if (params?.tags && params?.tags.length > 0) {
             result = result.filter((item: any) => {
               return params?.tags.some((tag: any) =>
-                item.tags.some((ttag: any) => ttag.includes(tag))
+                item.tags.some((ttag: any) => ttag == tag)
               );
             });
           }

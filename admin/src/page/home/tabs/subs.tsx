@@ -112,14 +112,49 @@ export default function SubTab() {
       fixed: "left",
     },
     {
+      title: "模板",
+      width: 100,
+      dataIndex: "templateId",
+      render: (templateId: string) => {
+        const template = templates.find((t: any) => t._id === templateId);
+        const colors = [
+          'rgb(24, 144, 255)',   // 蓝色
+          'rgb(82, 196, 26)',    // 绿色
+          'rgb(135, 89, 243)',   // 紫色
+          'rgb(19, 194, 194)',   // 青色
+          'rgb(250, 140, 22)'    // 橙色
+        ];
+        
+        const getColorIndex = (name: string) => {
+          let hash = 0;
+          for (let i = 0; i < name.length; i++) {
+            hash = name.charCodeAt(i) + ((hash << 5) - hash);
+          }
+          return Math.abs(hash) % colors.length;
+        };
+        
+        const color = template?.name ? colors[getColorIndex(template.name)] : '#d9d9d9';
+        return (
+          <Tag
+            style={{
+              backgroundColor: color,
+              color: '#fff',
+              border: 'none'
+            }}
+          >
+            {template?.name || templateId}
+          </Tag>
+        );
+      },
+    },
+    {
       title: "类型",
       width: 100,
       dataIndex: "subType",
       render: (type: string) => {
         const map: any = {
-          custom: "green",
-          all: "blue",
-          single: "purple",
+          custom: "rgb(66, 221, 63)",
+          all: "rgb(246, 152, 51)",
         };
         return <Tag color={map[type] || "gray"}>{type}</Tag>;
       },

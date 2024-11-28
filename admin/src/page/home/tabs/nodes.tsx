@@ -231,28 +231,6 @@ export default function NodesTab() {
       },
     },
     {
-      title: "clash 订阅",
-      width: 90,
-      hideInSearch: true,
-
-      render: (record: any, records: any) => {
-        return (
-          <a
-            onClick={() => {
-              fetchSub({
-                proxyId: records._id,
-                withCorp: false,
-                withGroup: false,
-                subType: "single",
-              });
-            }}
-          >
-            复制
-          </a>
-        );
-      },
-    },
-    {
       title: "上传速率",
       width: 90,
       hideInSearch: true,

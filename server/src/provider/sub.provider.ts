@@ -17,14 +17,17 @@ export class SubProvider {
     const pathname = makeRandomString(64);
     const createdCat = new this.nodeModel({
       ...createDto,
-      subType: 'custom',
       pathname,
     });
     return createdCat.save();
   }
 
   async getAllCustomSub(): Promise<Sub[]> {
-    return this.nodeModel.find({ subType: 'custom' }).exec();
+    const arr = await this.nodeModel.find({ hide: { $ne: true } }).sort({_id:-1}).exec()
+    // 把 subType 为 all 的排列到最上面
+    const allSub = arr.filter((item) => item.subType === 'all')
+    const customSub = arr.filter((item) => item.subType !== 'all')
+    return [...allSub, ...customSub]
   }
 
   async findAll(): Promise<Sub[]> {
@@ -48,13 +51,7 @@ export class SubProvider {
     if (item) {
       return item;
     } else {
-      const pathname = makeRandomString(64);
-      return await this.create({
-        ...subConfig,
-        pathname,
-        overWriteSpeed: false,
-        planeIds: [],
-      });
+      return null;
     }
   }
 }

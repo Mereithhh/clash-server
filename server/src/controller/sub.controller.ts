@@ -142,7 +142,7 @@ export class SubController {
     // console.log('sub, allproxy', allProxies);
     // console.log('sub', JSON.stringify(sub, null, 2));
     let proxies = [];
-    if (subType == 'single' || subType == 'custom') {
+    if ( subType == 'custom') {
       proxies = allProxies.filter((item: any) => {
         let tagPass = false;
         if (item.tags?.length && sub.proxyTags?.length) {
@@ -161,7 +161,7 @@ export class SubController {
     // !分组直接都包括得了，选的时候选节点就好了
     const allGroups = await this.groupProvider.findAll();
     let groupsRaw: Group[] = [];
-    if (subType == 'single' || subType == 'custom') {
+    if ( subType == 'custom') {
       // groupsRaw = allGroups.filter((item: any) =>
       //   sub.groupIds.includes(item._id),
       // );
@@ -210,9 +210,7 @@ export class SubController {
         return sub.planeIds?.includes(plane._id);
       });
     }
-    if (subType == 'single') {
-      planes = [];
-    }
+
 
     let groups: any = [];
     for (const each of groupsRaw) {
@@ -356,15 +354,18 @@ export class SubController {
         const inGroup = groups.map((i: any) => i.name).includes(target);
         return inProxy || inGroup;
       });
-    if (subType == 'custom') rules = [];
-    let templateName = isStash ? 'stash' : 'default';
-    if (sub.withCorp) templateName = 'home';
-    let { content: template } = await this.templateProvider.getTemplateByName(
-      templateName,
-    );
-    if (subType == 'custom') {
-      template = dump(loadTemplate());
+   
+    if (!sub.templateId) {
+      console.error("订阅没有 template id，不合法")
+      return {
+        data: '订阅没有 template id，不合法',
+        status: 'fail',
+      };
     }
+    // 从数据库中获取 模板 id
+    const {content: template} = await this.templateProvider.getTemplateById(sub.templateId)
+
+  
 
     // 找urlTest 配置
     const urlTestConfig = await this.configProvider.getByType('urlTestConfig');

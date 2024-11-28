@@ -37,6 +37,11 @@ export class Sub {
   download?: number;
   @Prop({ default: 0 })
   delay?: number;
+
+  @Prop()
+  templateId: string;
+  @Prop({ default: false })
+  hide: boolean;
 }
 
 export const SubSchema = SchemaFactory.createForClass(Sub);

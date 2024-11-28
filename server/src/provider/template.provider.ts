@@ -22,17 +22,6 @@ export class TemplateProvider {
         desc: '默认模板，包含一切',
       });
     }
-    const homeTemplate = await this.getTemplateByName('home');
-    if (!homeTemplate) {
-      const objTemplate = loadHomeTemplate();
-      const yamlString = dump(objTemplate);
-      await this.createTemplateByName('home', {
-        content: yamlString,
-        name: 'home',
-        type: 'clash',
-        desc: '家用模板，走 adGuardHome',
-      });
-    }
     const stashTemplate = await this.getTemplateByName('stash');
     if (!stashTemplate) {
       const yamlString = '';
@@ -41,6 +30,16 @@ export class TemplateProvider {
         name: 'stash',
         type: 'stash',
         desc: 'stash 专用模板',
+      });
+    }
+    const customTemplate = await this.getTemplateByName('custom');
+    if (!customTemplate) {
+      const yamlString = '';
+      await this.createTemplateByName('custom', {
+        content: yamlString,
+        name: 'custom',
+        type: 'clash',
+        desc: '自定义节点模板',
       });
     }
   }
@@ -72,6 +71,9 @@ export class TemplateProvider {
   }
   async getTemplateByName(name: string) {
     return this.nodeModel.findOne({ name });
+  }
+  async getTemplateById(id: string) {
+    return this.nodeModel.findOne({_id: id})
   }
   async createTemplateByName(name: string, dto: Partial<Template>) {
     return (await this.nodeModel.create({ ...dto, name })).save();

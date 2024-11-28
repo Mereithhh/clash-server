@@ -1,7 +1,7 @@
 import * as yaml from 'js-yaml';
 import { Plane } from 'src/schema/plane.schema';
 
-export type SubType = 'all' | 'custom' | 'single';
+export type SubType = 'all' | 'custom';
 export interface SubQuery {
   subType: SubType;
   proxyIds: string[];
@@ -38,6 +38,8 @@ export interface CreateCustomSubDto {
   delay?: number;
   planeIds: string[];
   proxyTags: string[];
+  templateId: string;
+  subType: SubType;
 }
 export interface GetSubDto {
   proxyId?: string;

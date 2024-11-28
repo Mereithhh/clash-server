@@ -17,8 +17,9 @@ import {
   getPlanes,
   getSub,
   updateCustomSub,
+  getAllTemplate,
 } from "../../../utils/api";
-import { Button, Modal, Space, Switch, Tag, message } from "antd";
+import { Button, Modal, Space, Switch, Tag, message, Form } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { copyToClipboard } from "../../../utils/copy";
 import {
@@ -45,6 +46,7 @@ export default function SubTab() {
     }
     return localStorage.getItem("isClashFormat") == "1" ? true : false;
   });
+  const [templates, setTemplates] = useState<any>([]);
   const fetchNodes = async () => {
     const { data } = await getNodes();
     setNodes(data);
@@ -57,10 +59,15 @@ export default function SubTab() {
     const { data } = await getPlanes();
     setPlanes(data);
   };
+  const fetchTemplates = async () => {
+    const { data } = await getAllTemplate();
+    setTemplates(data);
+  };
   useEffect(() => {
     fetchNodes();
     fetchGroups();
     fetchPlanes();
+    fetchTemplates();
   }, []);
 
   const fetchSub = async (config: GetSubConfig) => {
@@ -386,18 +393,6 @@ export default function SubTab() {
               </Button>
               <Button
                 type="primary"
-                onClick={async () => {
-                  await fetchSub({
-                    withCorp: true,
-                    withGroup: true,
-                    subType: "all",
-                  });
-                }}
-              >
-                家用订阅
-              </Button>
-              <Button
-                type="primary"
                 onClick={() => {
                   fetchSub({
                     withCorp: false,
@@ -406,7 +401,7 @@ export default function SubTab() {
                   });
                 }}
               >
-                自用订阅
+                全部订阅
               </Button>
               <Switch
                 checkedChildren="Clash"
@@ -453,7 +448,7 @@ export default function SubTab() {
         initialValues={
           showEditModal
             ? curObj
-            : { overWriteSpeed: false, upload: 30, download: 50, delay: 200 }
+            : { overWriteSpeed: false, upload: 30, download: 50, delay: 200, subType: 'custom' }
         }
         open={showAddModal || showEditModal}
         onOpenChange={(o) => {
@@ -492,71 +487,83 @@ export default function SubTab() {
           rules={[{ required: true, message: "请填写名称" }]}
         />
         <ProFormSelect
-          label="包含标签（按标签选代理）"
-          mode="multiple"
-          name="proxyTags"
-          request={async () => {
-            const { data } = await getAllTags();
-            return data.map((each: string) => {
-              return {
-                label: each,
-                value: each,
-              };
-            });
-          }}
+          name="subType"
+          label="订阅类型"
+          required
+          rules={[{ required: true, message: "请选择订阅类型" }]}
+          options={[
+            { label: '全部节点', value: 'all' },
+            { label: '自定义', value: 'custom' },
+          ]}
         />
         <ProFormSelect
-          label="包含代理"
-          mode="multiple"
-          name="proxyIds"
+          name="templateId"
+          label="模板"
+          required
+          rules={[{ required: true, message: "请选择模板" }]}
           request={async () => {
-            const { data, status } = await getNodes();
-            let proxies = [];
-            if (status == "success") {
-              proxies = data
-                .filter((item: any) => Boolean(item.clashRule))
-                .map((item: any) => {
-                  return {
-                    label: item.name,
-                    value: item._id,
-                  };
-                });
-            }
-            return [...proxies];
+            const { data } = await getAllTemplate();
+            return data.map((item: any) => ({
+              label: item.name,
+              value: item._id,
+            }));
           }}
         />
-        <ProFormSelect
-          label="包含机场（订阅）"
-          mode="multiple"
-          name="planeIds"
-          request={async () => {
-            const { data, status } = await getPlanes();
-            let proxies = [];
-            if (status == "success") {
-              proxies = data.map((item: any) => {
-                return {
-                  label: item.name,
-                  value: item._id,
-                };
-              });
-            }
-            return [...proxies];
+        <Form.Item noStyle shouldUpdate={(prev, next) => prev.subType !== next.subType}>
+          {(form) => {
+            const subType = form.getFieldValue('subType');
+            return subType === 'custom' ? (
+              <>
+                <ProFormSelect
+                  label="包含标签（按标签选代理）"
+                  mode="multiple"
+                  name="proxyTags"
+                  request={async () => {
+                    const { data } = await getAllTags();
+                    return data.map((each: string) => ({
+                      label: each,
+                      value: each,
+                    }));
+                  }}
+                />
+                <ProFormSelect
+                  label="包含代理"
+                  mode="multiple"
+                  name="proxyIds"
+                  request={async () => {
+                    const { data, status } = await getNodes();
+                    let proxies = [];
+                    if (status == "success") {
+                      proxies = data
+                        .filter((item: any) => Boolean(item.clashRule))
+                        .map((item: any) => ({
+                          label: item.name,
+                          value: item._id,
+                        }));
+                    }
+                    return [...proxies];
+                  }}
+                />
+                <ProFormSelect
+                  label="包含机场（订阅）"
+                  mode="multiple"
+                  name="planeIds"
+                  request={async () => {
+                    const { data, status } = await getPlanes();
+                    let proxies = [];
+                    if (status == "success") {
+                      proxies = data.map((item: any) => ({
+                        label: item.name,
+                        value: item._id,
+                      }));
+                    }
+                    return [...proxies];
+                  }}
+                />
+              </>
+            ) : null;
           }}
-        />
-        {/* <ProFormSelect
-          label="包含分组"
-          mode="multiple"
-          name="groupIds"
-          request={async () => {
-            const groups = (await getGroup()).data.map((item: any) => {
-              return {
-                label: item.name,
-                value: item._id,
-              };
-            });
-            return [...groups];
-          }}
-        /> */}
+        </Form.Item>
         <ProFormSwitch label="是否覆写速率" name="overWriteSpeed" />
         <ProFormDigit label="上传 mbps" name="upload" />
         <ProFormDigit label="下载 mbps" name="download" />

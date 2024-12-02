@@ -148,10 +148,20 @@ export class SubController {
         if (item.tags?.length && sub.proxyTags?.length) {
           tagPass = item.tags.some((tag) => sub.proxyTags?.includes(tag));
         }
+        // 不包含节点
+        if (sub.excludeTags?.length) {
+          if (sub.excludeTags.some((tag) => item.tags?.includes(tag))) {
+            return false;
+          }
+        }
         return sub.proxyIds.includes(item._id) || tagPass;
       });
     } else if (subType == 'all') {
-      proxies = allProxies;
+      if (sub.excludeTags?.length) {
+        proxies = allProxies.filter((item: any) => !sub.excludeTags.some((tag) => item.tags?.includes(tag)));
+      } else {
+        proxies = allProxies;
+      }
     }
     console.log(
       'proxies',

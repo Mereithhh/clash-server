@@ -42,6 +42,8 @@ export class Sub {
   templateId: string;
   @Prop({ default: false })
   hide: boolean;
+  @Prop({ default: [] })
+  excludeTags: string[];
 }
 
 export const SubSchema = SchemaFactory.createForClass(Sub);

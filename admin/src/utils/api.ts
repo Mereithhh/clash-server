@@ -142,6 +142,7 @@ export const createCustomSub = async (group: {
   name: string;
   groupIds: string[];
   proxyIds: string[];
+  excludeTags: string[];
 }) => {
   const { data } = await axios.post("/api/sub/custom", group);
   return data;
@@ -152,6 +153,7 @@ export const updateCustomSub = async (
     name: string;
     groupIds: string[];
     proxyIds: string[];
+    excludeTags: string[];
   }
 ) => {
   const { data } = await axios.put("/api/sub/custom/" + id, group);

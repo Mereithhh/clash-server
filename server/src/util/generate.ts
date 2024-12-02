@@ -40,6 +40,7 @@ export interface CreateCustomSubDto {
   proxyTags: string[];
   templateId: string;
   subType: SubType;
+  excludeTags: string[];
 }
 export interface GetSubDto {
   proxyId?: string;

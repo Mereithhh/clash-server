@@ -82,16 +82,14 @@ export default function SubTab() {
         const isClashFormat =
           localStorage.getItem("isClashFormat") == "1" ? true : false;
         copyToClipboard(
-          `${
-            window.location.origin
+          `${window.location.origin
           }/api/sub/${pathname}?upload=${upload}&download=${download}&delay=${delay}&stash=${!isClashFormat}`
         );
       } else {
         const isClashFormat =
           localStorage.getItem("isClashFormat") == "1" ? true : false;
         copyToClipboard(
-          `${
-            window.location.origin
+          `${window.location.origin
           }/api/sub/${pathname}?stash=${!isClashFormat}`
         );
       }
@@ -124,7 +122,7 @@ export default function SubTab() {
           'rgb(19, 194, 194)',   // 青色
           'rgb(250, 140, 22)'    // 橙色
         ];
-        
+
         const getColorIndex = (name: string) => {
           let hash = 0;
           for (let i = 0; i < name.length; i++) {
@@ -132,7 +130,7 @@ export default function SubTab() {
           }
           return Math.abs(hash) % colors.length;
         };
-        
+
         const color = template?.name ? colors[getColorIndex(template.name)] : '#d9d9d9';
         return (
           <Tag
@@ -213,6 +211,24 @@ export default function SubTab() {
             {proxies.map((item: string, index: number) => {
               return (
                 <Tag key={`groudp13-${index}`} color="gray">
+                  {item}
+                </Tag>
+              );
+            })}
+          </Space>
+        );
+      },
+    },
+    {
+      title: "排除标签节点",
+      dataIndex: "excludeTags",
+      width: 100,
+      render: (tags: any) => {
+        return (
+          <Space style={{ display: "flex", flexWrap: "wrap" }}>
+            {tags?.map((item: string, index: number) => {
+              return (
+                <Tag key={`exclude-${index}`} color="red">
                   {item}
                 </Tag>
               );
@@ -362,10 +378,10 @@ export default function SubTab() {
           localStorage.getItem("rate")
             ? JSON.parse(localStorage.getItem("rate") || "{}")
             : {
-                upload: 30,
-                download: 50,
-                delay: 200,
-              }
+              upload: 30,
+              download: 50,
+              delay: 200,
+            }
         }
         modalProps={{
           destroyOnClose: true,
@@ -544,6 +560,19 @@ export default function SubTab() {
             }));
           }}
         />
+        <ProFormSelect
+          label="排除标签"
+          mode="multiple"
+          name="excludeTags"
+          tooltip="具有这些标签的节点将被排除"
+          request={async () => {
+            const { data } = await getAllTags();
+            return data.map((each: string) => ({
+              label: each,
+              value: each,
+            }));
+          }}
+        />
         <Form.Item noStyle shouldUpdate={(prev, next) => prev.subType !== next.subType}>
           {(form) => {
             const subType = form.getFieldValue('subType');
@@ -561,6 +590,7 @@ export default function SubTab() {
                     }));
                   }}
                 />
+
                 <ProFormSelect
                   label="包含代理"
                   mode="multiple"

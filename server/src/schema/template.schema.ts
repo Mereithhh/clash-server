@@ -16,6 +16,12 @@ export class Template {
 
   @Prop()
   desc: string;
+
+  @Prop({ default: 'PROXY' })
+  baseGroupName: string;
+
+  @Prop({ default: '♻️自动测速' })
+  autoTestGroupName: string;
 }
 
 export const TemplateSchema = SchemaFactory.createForClass(Template);

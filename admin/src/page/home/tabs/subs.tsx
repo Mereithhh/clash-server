@@ -18,6 +18,7 @@ import {
   getSub,
   updateCustomSub,
   getAllTemplate,
+  validateSub,
 } from "../../../utils/api";
 import { Button, Modal, Space, Switch, Tag, message, Form } from "antd";
 import { useEffect, useRef, useState } from "react";
@@ -337,6 +338,28 @@ export default function SubTab() {
         return (
           <Space>
             <a onClick={() => copyToClipboard(fullUrl)}>Clash订阅</a>
+            <a
+              type="link"
+              onClick={async () => {
+                message.loading({ content: '校验中...', key: 'validate' });
+                try {
+                  const res = await validateSub(record.pathname);
+                  if (res.data?.valid) {
+                    message.success({ content: '校验通过', key: 'validate' });
+                  } else {
+                    message.destroy('validate');
+                    Modal.error({
+                      title: '校验失败',
+                      content: res.data?.errors?.join('\n') || '未知错误',
+                    });
+                  }
+                } catch {
+                  message.error({ content: '校验请求失败', key: 'validate' });
+                }
+              }}
+            >
+              校验
+            </a>
             <a
               type="link"
               onClick={() => {

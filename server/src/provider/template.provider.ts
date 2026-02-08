@@ -2,8 +2,7 @@ import { Model } from 'mongoose';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Template } from 'src/schema/template.schema';
-import { loadHomeTemplate, loadTemplate } from 'src/util/generate';
-import { dump } from 'js-yaml';
+import { loadTemplate } from 'src/util/generate';
 
 @Injectable()
 export class TemplateProvider {
@@ -13,8 +12,7 @@ export class TemplateProvider {
   async init() {
     const defaultTemplate = await this.getDefaultTemplate();
     if (!defaultTemplate) {
-      const objTemplate = loadTemplate();
-      const yamlString = dump(objTemplate);
+      const yamlString = loadTemplate();
       await this.createDefaultTemplate({
         content: yamlString,
         name: 'default',

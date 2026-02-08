@@ -28,6 +28,8 @@ import { ConfigProvider } from './provider/config.provider';
 import { Plane, PlaneSchema } from './schema/plane.schema';
 import { PlaneController } from './controller/plane.controller';
 import { PlaneProvider } from './provider/plane.provider';
+import { SubGenerationService } from './service/sub-generation.service';
+import { ValidateService } from './service/validate.service';
 @Module({
   imports: [
     MongooseModule.forRoot(loadMongoURL()),
@@ -65,6 +67,8 @@ import { PlaneProvider } from './provider/plane.provider';
     TemplateProvider,
     ConfigProvider,
     PlaneProvider,
+    SubGenerationService,
+    ValidateService,
   ],
 })
 export class AppModule {}

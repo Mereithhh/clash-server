@@ -111,6 +111,18 @@ export default function TemplateListTab() {
             },
           ]}
         />
+        <ProFormText
+          label="主选择器分组名"
+          name="baseGroupName"
+          placeholder="默认: PROXY"
+          tooltip="生成订阅时的主选择器分组名称，留空则默认为 PROXY"
+        />
+        <ProFormText
+          label="自动测速分组名"
+          name="autoTestGroupName"
+          placeholder="默认: ♻️自动测速"
+          tooltip="生成订阅时的自动测速分组名称，留空则默认为 ♻️自动测速"
+        />
       </ModalForm>
 
       <Modal

@@ -4,27 +4,37 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Plane } from 'src/schema/plane.schema';
 import { GroupProvider } from './group.provider';
 
+const PLANE_EMOJI_PREFIX = '✈️';
+const SELECT_SUFFIX = '⚙️';
+const URL_TEST_SUFFIX = '♻️';
+
 @Injectable()
 export class PlaneProvider {
   constructor(
-    @InjectModel(Plane.name) private nodeModel: Model<Plane>,
+    @InjectModel(Plane.name) private planeModel: Model<Plane>,
     private readonly groupProvider: GroupProvider,
   ) {}
+
   getGroupName(name: string) {
-    return `✈️${name}`;
+    return `${PLANE_EMOJI_PREFIX}${name}`;
   }
+
   async create(createDto: Plane): Promise<Plane> {
-    const createdCat = new this.nodeModel(createDto);
-    const result = await createdCat.save();
-    const id = result._id.toString();
-    // 创建一个默认分组
+    const createdPlane = new this.planeModel(createDto);
+    return createdPlane.save();
+  }
+
+  async createWithDefaultGroups(createDto: Plane): Promise<Plane> {
+    const result = await this.create(createDto);
+    const id = (result as any)._id.toString();
+    const groupBaseName = this.getGroupName(createDto.name);
     await this.groupProvider.create({
-      name: this.getGroupName(createDto.name) + '⚙️',
+      name: groupBaseName + SELECT_SUFFIX,
       type: 'select',
       use: [id],
     });
     await this.groupProvider.create({
-      name: this.getGroupName(createDto.name) + '♻️',
+      name: groupBaseName + URL_TEST_SUFFIX,
       type: 'url-test',
       use: [id],
     });
@@ -32,27 +42,27 @@ export class PlaneProvider {
   }
 
   async findAll(): Promise<Plane[]> {
-    return this.nodeModel.find().exec();
+    return this.planeModel.find().exec();
   }
 
   async deleteById(id: string) {
-    const toDelete = await this.nodeModel.findOne({ _id: id });
+    const toDelete = await this.planeModel.findOne({ _id: id });
     await this.groupProvider.deleteByName(this.getGroupName(toDelete.name));
     await this.groupProvider.cleanUseByIds([id]);
-    return this.nodeModel.deleteOne({ _id: id }).exec();
+    return this.planeModel.deleteOne({ _id: id }).exec();
   }
 
   async deleteByName(name: string) {
-    return this.nodeModel.deleteOne({ name }).exec();
+    return this.planeModel.deleteOne({ name }).exec();
   }
   async updateByName(name: string, dto: Plane) {
-    return this.nodeModel.updateOne({ name }, dto).exec();
+    return this.planeModel.updateOne({ name }, dto).exec();
   }
   async getByName(name: string) {
-    return this.nodeModel.findOne({ name }).exec();
+    return this.planeModel.findOne({ name }).exec();
   }
 
   async updateOneById(id: string, dto: Plane) {
-    return this.nodeModel.updateOne({ _id: id }, dto).exec();
+    return this.planeModel.updateOne({ _id: id }, dto).exec();
   }
 }

@@ -1,5 +1,5 @@
 import { ModalForm, ProFormDigit, ProFormSelect, ProFormText, ProTable } from "@ant-design/pro-components";
-import { addGroup, deleteGroup, getAllTags, getGroup, getNodes, getPlanes, updateGroup } from "../../../utils/api";
+import { addGroup, deleteGroup, getAllTags, getAllTemplate, getGroup, getNodes, getPlanes, updateGroup } from "../../../utils/api";
 import { Button, Modal, Space, Tag, message } from "antd";
 import { useEffect, useRef, useState } from "react";
 
@@ -11,6 +11,7 @@ export default function GroupTab() {
   const [nodes, setNodes] = useState<any>([]);
   const [planes, setPlanes] = useState<any>([]);
   const [curObj, setCurObj] = useState<any>({});
+  const [builtinNames, setBuiltinNames] = useState<string[]>(["PROXY", "DIRECT", "♻️自动测速"]);
   const fetchNodes = async () => {
     const { data } = await getNodes();
     setNodes(data);
@@ -19,9 +20,19 @@ export default function GroupTab() {
     const { data } = await getPlanes();
     setPlanes(data)
   }
+  const fetchBuiltinNames = async () => {
+    const { data } = await getAllTemplate();
+    const names = new Set<string>(["DIRECT"]);
+    for (const t of data) {
+      names.add(t.baseGroupName || "PROXY");
+      names.add(t.autoTestGroupName || "♻️自动测速");
+    }
+    setBuiltinNames([...names]);
+  }
   useEffect(() => {
     fetchNodes()
     fetchPlanes();
+    fetchBuiltinNames();
   }, [])
   const actionRef: any = useRef();
   const columns = [
@@ -72,13 +83,9 @@ export default function GroupTab() {
             })
           }
           {
-            proxies.includes("PROXY") ? <Tag key="default-tag" color="gold">PROXY</Tag> : null
-          }
-          {
-            proxies.includes("DIRECT") ? <Tag key="default-tag" color="gold">DIRECT</Tag> : null
-          }
-          {
-            proxies.includes("♻️自动测速") ? <Tag key="default-tag" color="gold">♻️自动测速</Tag> : null
+            builtinNames.filter((name) => proxies.includes(name)).map((name, i) => (
+              <Tag key={`builtin-${i}`} color="gold">{name}</Tag>
+            ))
           }
           
 
@@ -281,18 +288,17 @@ export default function GroupTab() {
             value: item._id,
           }
         });
-        const defaults = [
-          {
-            label: "PROXY",
-            value: "PROXY"
-          }, {
-            label: "DIRECT",
-            value: "DIRECT"
-          }, {
-            label: "♻️自动测速",
-            value: "♻️自动测速"
-          }
-        ]
+        // 动态从模板获取内置分组名
+        const templates = (await getAllTemplate()).data;
+        const builtinSet = new Set<string>(["DIRECT"]);
+        for (const t of templates) {
+          builtinSet.add(t.baseGroupName || "PROXY");
+          builtinSet.add(t.autoTestGroupName || "♻️自动测速");
+        }
+        const defaults = [...builtinSet].map((name) => ({
+          label: name,
+          value: name,
+        }));
         return [...defaults, ...proxies, ...groups]
       }} />
       <ProFormText label="filter" name="filter" />

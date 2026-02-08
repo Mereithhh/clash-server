@@ -200,3 +200,7 @@ export const updatePlane = async (id: string, group: any) => {
   const { data } = await axios.put("/api/plane/" + id, group);
   return data;
 };
+export const validateSub = async (path: string) => {
+  const { data } = await axios.post("/api/sub/validate/" + path);
+  return data;
+};

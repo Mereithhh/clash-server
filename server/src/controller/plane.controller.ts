@@ -35,7 +35,7 @@ export class PlaneController {
   @Post()
   async create(@Body() body: any) {
     return {
-      data: await this.planeProvider.create(body),
+      data: await this.planeProvider.createWithDefaultGroups(body),
       status: 'success',
     };
   }

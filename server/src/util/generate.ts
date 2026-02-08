@@ -131,6 +131,7 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   clearLoopProxyGroup(template, baseGroupName);
   formatProxiesWithStashFormat(template, isStash);
   cleanExcludeGroups(template, excludeGroups);
+  fixOrphanRuleTargets(template, baseGroupName);
 
   return yaml.dump(template);
 };
@@ -282,6 +283,41 @@ const getBaseGroup = (proxies: ProxyItem[], baseGroupName: string, autoTestGroup
       proxies: proxies.map((p) => p.name),
     },
   ];
+};
+
+const fixOrphanRuleTargets = (
+  template: ClashTemplate,
+  baseGroupName: string,
+) => {
+  const validTargets = new Set<string>([
+    'DIRECT',
+    'REJECT',
+    'GLOBAL',
+    baseGroupName,
+  ]);
+  for (const g of template['proxy-groups'] || []) {
+    validTargets.add(g.name);
+  }
+  for (const p of template.proxies || []) {
+    validTargets.add(p.name);
+  }
+  if (template['proxy-providers']) {
+    for (const name of Object.keys(template['proxy-providers'])) {
+      validTargets.add(name);
+    }
+  }
+  template.rules = (template.rules || []).map((rule: string) => {
+    const parts = rule.split(',');
+    if (parts.length < 2) return rule;
+    const lastPart = parts[parts.length - 1].trim();
+    const targetIndex =
+      lastPart === 'no-resolve' ? parts.length - 2 : parts.length - 1;
+    const target = parts[targetIndex].trim();
+    if (!validTargets.has(target)) {
+      parts[targetIndex] = baseGroupName;
+    }
+    return parts.join(',');
+  });
 };
 
 export const loadTemplate = () => {

@@ -5,7 +5,7 @@ export const changeProxyRate = (
   download?: string,
   delay?: string,
 ) => {
-  console.log(delay ? 'delay' : 'no delay');
+  // console.log(delay ? 'delay' : 'no delay');
   let link = proxy.link;
   const clashRule = load(proxy.clashRule);
   if (upload) {

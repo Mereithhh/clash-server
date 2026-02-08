@@ -145,16 +145,19 @@ export class SubController {
     if ( subType == 'custom') {
       proxies = allProxies.filter((item: any) => {
         let tagPass = false;
+        // tag
         if (item.tags?.length && sub.proxyTags?.length) {
           tagPass = item.tags.some((tag) => sub.proxyTags?.includes(tag));
         }
+        // id
+        tagPass = tagPass || sub.proxyIds.includes(item._id)
         // 不包含节点
         if (sub.excludeTags?.length) {
           if (sub.excludeTags.some((tag) => item.tags?.includes(tag))) {
             return false;
           }
         }
-        return sub.proxyIds.includes(item._id) || tagPass;
+        return tagPass
       });
     } else if (subType == 'all') {
       if (sub.excludeTags?.length) {

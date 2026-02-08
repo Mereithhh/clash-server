@@ -50,13 +50,6 @@ export default function NodesTab() {
   const [changeRate, setChangeRate] = useState(() => {
     return localStorage.getItem("rate") == "1" ? true : false;
   });
-  const [isClashFormat, setIsClashFormat] = useState(() => {
-    if (!localStorage.getItem("isClashFormat")) {
-      localStorage.setItem("isClashFormat", "1");
-      return true;
-    }
-    return localStorage.getItem("isClashFormat") == "1" ? true : false;
-  });
   const [curObj, setCurObj] = useState<any>({});
   const [sel, setSel] = useState([]);
   const [delayList, setDelayList] = useState<Record<string, number>>({});
@@ -106,20 +99,12 @@ export default function NodesTab() {
           ? JSON.parse(localStorage.getItem("rate")!)
           : 1;
         const { upload, download, delay } = rate;
-        const isClashFormat =
-          localStorage.getItem("isClashFormat") == "1" ? true : false;
         copyToClipboard(
-          `${
-            window.location.origin
-          }/api/sub/${pathname}?upload=${upload}&download=${download}&delay=${delay}&stash=${!isClashFormat}`
+          `${window.location.origin}/api/sub/${pathname}?upload=${upload}&download=${download}&delay=${delay}`
         );
       } else {
-        const isClashFormat =
-          localStorage.getItem("isClashFormat") == "1" ? true : false;
         copyToClipboard(
-          `${
-            window.location.origin
-          }/api/sub/${pathname}?stash=${!isClashFormat}`
+          `${window.location.origin}/api/sub/${pathname}`
         );
       }
     }

@@ -20,6 +20,7 @@ import {
 } from 'src/util/generate';
 import { SubGenerationService } from 'src/service/sub-generation.service';
 import { ValidateService } from 'src/service/validate.service';
+import { SingboxConvertService } from 'src/service/singbox-convert.service';
 
 @Controller('/api/sub')
 export class SubController {
@@ -27,6 +28,7 @@ export class SubController {
     private readonly subProvider: SubProvider,
     private readonly subGenerationService: SubGenerationService,
     private readonly validateService: ValidateService,
+    private readonly singboxConvertService: SingboxConvertService,
   ) {}
   @UseGuards(AuthGuard)
   @Post()
@@ -96,7 +98,6 @@ export class SubController {
   async validateSub(@Param('path') path: string) {
     const result = await this.subGenerationService.generateSubscription({
       path,
-      isStash: false,
     });
     if (!result.success) {
       return { status: 'fail', data: { valid: false, errors: [result.error] } };
@@ -114,16 +115,13 @@ export class SubController {
     @Query('upload') upload?: string,
     @Query('download') download?: string,
     @Query('delay') delay?: string,
-    @Query('stash') stash?: string,
+    @Query('format') format?: string,
   ) {
-    const isStash = stash == 'true';
-
     const result = await this.subGenerationService.generateSubscription({
       path,
       upload,
       download,
       delay,
-      isStash,
     });
 
     if (!result.success) {
@@ -134,10 +132,30 @@ export class SubController {
       return;
     }
 
+    if (format === 'singbox') {
+      const convertResult = await this.singboxConvertService.convert(
+        result.yamlString,
+      );
+      if (!convertResult.success) {
+        res.json({
+          data: convertResult.error,
+          status: 'fail',
+        });
+        return;
+      }
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename=singbox.json',
+      );
+      res.send(convertResult.json);
+      return;
+    }
+
     res.setHeader('Content-Type', 'text/yaml');
     res.setHeader(
       'Content-Disposition',
-      `attachment; filename=${isStash ? 'stash' : 'clash'}.yaml`,
+      `attachment; filename=clash.yaml`,
     );
     res.send(result.yamlString);
   }

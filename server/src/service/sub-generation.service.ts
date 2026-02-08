@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { load } from 'js-yaml';
 import { ConfigProvider } from 'src/provider/config.provider';
 import { GroupProvider } from 'src/provider/group.provider';
 import { NodeProvider } from 'src/provider/node.provider';
@@ -17,7 +16,6 @@ export interface GenerateSubParams {
   upload?: string;
   download?: string;
   delay?: string;
-  isStash: boolean;
 }
 
 export interface GenerateSubResult {
@@ -41,7 +39,7 @@ export class SubGenerationService {
   async generateSubscription(
     params: GenerateSubParams,
   ): Promise<GenerateSubResult> {
-    const { path, isStash } = params;
+    const { path } = params;
     let { upload, download, delay } = params;
 
     const sub = await this.subProvider.getSubByPath(path);
@@ -111,13 +109,6 @@ export class SubGenerationService {
 
     // 找 urlTest 配置
     const urlTestConfig = await this.configProvider.getByType('urlTestConfig');
-    let excludeGroups: string[] = [];
-    if (isStash) {
-      const templateObj: any = load(templateContent);
-      if (templateObj['exclude-groups']) {
-        excludeGroups = templateObj['exclude-groups'];
-      }
-    }
 
     const yamlString = generate(proxies, {
       groups,
@@ -125,8 +116,6 @@ export class SubGenerationService {
       templateString: templateContent,
       urlTestConfig,
       planes,
-      isStash,
-      excludeGroups,
       baseGroupName,
       autoTestGroupName,
     });

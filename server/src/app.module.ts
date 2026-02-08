@@ -30,6 +30,7 @@ import { PlaneController } from './controller/plane.controller';
 import { PlaneProvider } from './provider/plane.provider';
 import { SubGenerationService } from './service/sub-generation.service';
 import { ValidateService } from './service/validate.service';
+import { SingboxConvertService } from './service/singbox-convert.service';
 @Module({
   imports: [
     MongooseModule.forRoot(loadMongoURL()),
@@ -69,6 +70,7 @@ import { ValidateService } from './service/validate.service';
     PlaneProvider,
     SubGenerationService,
     ValidateService,
+    SingboxConvertService,
   ],
 })
 export class AppModule {}

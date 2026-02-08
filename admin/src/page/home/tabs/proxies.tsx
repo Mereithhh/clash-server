@@ -17,13 +17,6 @@ export default function ProxyTab() {
   const [changeRate, setChangeRate] = useState(() => {
     return localStorage.getItem('rate') == "1" ? true : false
   });
-  const [isClashFormat, setIsClashFormat] = useState(() => {
-    if (!localStorage.getItem('isClashFormat')) {
-      localStorage.setItem('isClashFormat', "1")
-      return true;
-    }
-    return localStorage.getItem('isClashFormat') == "1" ? true : false
-  });
   const [curObj, setCurObj] = useState<any>({})
   const [delayList, setDelayList] = useState<Record<string, number>>({})
   const calDto = (vals: any) => {
@@ -50,11 +43,9 @@ export default function ProxyTab() {
       if (changeRate) {
         const rate = localStorage.getItem('rate') ? JSON.parse(localStorage.getItem('rate')!) : 1;
         const { upload, download, delay } = rate;
-        const isClashFormat = localStorage.getItem('isClashFormat') == "1" ? true : false;
-        copyToClipboard(`${window.location.origin}/api/sub/${pathname}?upload=${upload}&download=${download}&delay=${delay}&stash=${!isClashFormat}`)
+        copyToClipboard(`${window.location.origin}/api/sub/${pathname}?upload=${upload}&download=${download}&delay=${delay}`)
       } else {
-        const isClashFormat = localStorage.getItem('isClashFormat') == "1" ? true : false;
-        copyToClipboard(`${window.location.origin}/api/sub/${pathname}?stash=${!isClashFormat}`)
+        copyToClipboard(`${window.location.origin}/api/sub/${pathname}`)
       }
     }
   };

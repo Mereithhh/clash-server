@@ -20,26 +20,6 @@ export class TemplateProvider {
         desc: '默认模板，包含一切',
       });
     }
-    const stashTemplate = await this.getTemplateByName('stash');
-    if (!stashTemplate) {
-      const yamlString = '';
-      await this.createTemplateByName('stash', {
-        content: yamlString,
-        name: 'stash',
-        type: 'stash',
-        desc: 'stash 专用模板',
-      });
-    }
-    const customTemplate = await this.getTemplateByName('custom');
-    if (!customTemplate) {
-      const yamlString = '';
-      await this.createTemplateByName('custom', {
-        content: yamlString,
-        name: 'custom',
-        type: 'clash',
-        desc: '自定义节点模板',
-      });
-    }
   }
   async create(createDto: Template): Promise<Template> {
     const createdCat = new this.nodeModel(createDto);

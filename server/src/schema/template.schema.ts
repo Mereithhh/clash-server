@@ -12,7 +12,7 @@ export class Template {
   content: string;
 
   @Prop()
-  type: 'clash' | 'stash';
+  type: string;
 
   @Prop()
   desc: string;

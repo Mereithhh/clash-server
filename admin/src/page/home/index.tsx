@@ -13,7 +13,6 @@ import qrcode from "qrcode";
 import SubTab from "./tabs/subs";
 import { ConfigTab } from "./tabs/config";
 import PlaneTab from "./tabs/planes";
-import StashTemplateTab from "./tabs/stash";
 import TemplateListTab from "./tabs/templateList";
 import NodesTab from "./tabs/nodes";
 
@@ -40,7 +39,6 @@ export default function Home() {
     sub: <SubTab />,
     config: <ConfigTab />,
     plane: <PlaneTab />,
-    templateStash: <StashTemplateTab />,
   }
   return <PageContainer title="代理管理面板 By Mereith" extra={<Space>
     <Button type="primary" onClick={async () => {

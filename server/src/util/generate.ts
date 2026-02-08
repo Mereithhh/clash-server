@@ -77,8 +77,6 @@ export interface GenerateConfig {
     interval: number;
     tolerance: number;
   };
-  isStash?: boolean;
-  excludeGroups?: string[];
   baseGroupName?: string;
   autoTestGroupName?: string;
 }
@@ -99,14 +97,12 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
   const {
     groups = [],
     planes = [],
-    excludeGroups = [],
     rules,
     templateString,
     urlTestConfig = {
       interval: 180,
       tolerance: 20,
     },
-    isStash = false,
     baseGroupName = 'PROXY',
     autoTestGroupName = '♻️自动测速',
   } = config || {};
@@ -129,27 +125,10 @@ export const generate = (proxies: ProxyItem[], config?: GenerateConfig) => {
     urlTestConfig.tolerance,
   );
   clearLoopProxyGroup(template, baseGroupName);
-  formatProxiesWithStashFormat(template, isStash);
-  cleanExcludeGroups(template, excludeGroups);
+  formatProxies(template);
   fixOrphanRuleTargets(template, baseGroupName);
 
   return yaml.dump(template);
-};
-
-const cleanExcludeGroups = (template: ClashTemplate, excludeGroups: string[]) => {
-  template['proxy-groups'] = template['proxy-groups'].filter((group) => {
-    return !excludeGroups.includes(group.name);
-  });
-  template['proxy-groups'] = template['proxy-groups'].map((group) => {
-    if (!group.proxies) return group;
-    return {
-      ...group,
-      proxies: group.proxies.filter((p: string) => !excludeGroups.includes(p)),
-    };
-  });
-  template['proxy-groups'] = template['proxy-groups'].filter((group) => {
-    return group?.proxies?.length > 0 || group.use;
-  });
 };
 
 const formatGroupWithInterval = (
@@ -220,25 +199,15 @@ const clearLoopProxyGroup = (template: ClashTemplate, baseGroupName: string) => 
   }
 };
 
-const formatProxiesWithStashFormat = (template: ClashTemplate, isStash: boolean) => {
+const formatProxies = (template: ClashTemplate) => {
   template.proxies = template.proxies.map((p) => {
-    if (isStash) {
-      return {
-        ...p,
-        ports: undefined,
-        auth_str: undefined,
-        up: undefined,
-        down: undefined,
-      };
-    } else {
-      return {
-        ...p,
-        port: (p as Record<string, unknown>).ports ? undefined : p['port'],
-        'auth-str': undefined,
-        'up-speed': undefined,
-        'down-speed': undefined,
-      };
-    }
+    return {
+      ...p,
+      port: (p as Record<string, unknown>).ports ? undefined : p['port'],
+      'auth-str': undefined,
+      'up-speed': undefined,
+      'down-speed': undefined,
+    };
   });
 };
 

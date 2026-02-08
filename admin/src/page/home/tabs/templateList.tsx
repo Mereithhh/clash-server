@@ -105,10 +105,6 @@ export default function TemplateListTab() {
               label: "clash",
               value: "clash",
             },
-            {
-              label: "stash",
-              value: "stash",
-            },
           ]}
         />
         <ProFormText
@@ -209,7 +205,6 @@ export default function TemplateListTab() {
               render: (type: string) => {
                 const map: any = {
                   clash: "green",
-                  stash: "blue",
                 };
                 return <Tag color={map[type] || "gray"}>{type}</Tag>;
               },

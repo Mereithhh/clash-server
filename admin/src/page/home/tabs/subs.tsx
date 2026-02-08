@@ -40,13 +40,6 @@ export default function SubTab() {
   const [changeRate, setChangeRate] = useState(() => {
     return localStorage.getItem("rate") == "1" ? true : false;
   });
-  const [isClashFormat, setIsClashFormat] = useState(() => {
-    if (!localStorage.getItem("isClashFormat")) {
-      localStorage.setItem("isClashFormat", "1");
-      return true;
-    }
-    return localStorage.getItem("isClashFormat") == "1" ? true : false;
-  });
   const [templates, setTemplates] = useState<any>([]);
   const fetchNodes = async () => {
     const { data } = await getNodes();
@@ -80,18 +73,12 @@ export default function SubTab() {
           ? JSON.parse(localStorage.getItem("rate")!)
           : 1;
         const { upload, download, delay } = rate;
-        const isClashFormat =
-          localStorage.getItem("isClashFormat") == "1" ? true : false;
         copyToClipboard(
-          `${window.location.origin
-          }/api/sub/${pathname}?upload=${upload}&download=${download}&delay=${delay}&stash=${!isClashFormat}`
+          `${window.location.origin}/api/sub/${pathname}?upload=${upload}&download=${download}&delay=${delay}`
         );
       } else {
-        const isClashFormat =
-          localStorage.getItem("isClashFormat") == "1" ? true : false;
         copyToClipboard(
-          `${window.location.origin
-          }/api/sub/${pathname}?stash=${!isClashFormat}`
+          `${window.location.origin}/api/sub/${pathname}`
         );
       }
     }
@@ -331,13 +318,15 @@ export default function SubTab() {
     // },
     {
       title: "操作",
-      width: 230,
+      width: 320,
       fixed: "right",
       render: (_: any, record: any) => {
         const fullUrl = `${window.location.origin}/api/sub/${record?.pathname}`;
+        const singboxUrl = `${window.location.origin}/api/sub/${record?.pathname}?format=singbox`;
         return (
           <Space>
             <a onClick={() => copyToClipboard(fullUrl)}>Clash订阅</a>
+            <a onClick={() => copyToClipboard(singboxUrl)}>SingBox订阅</a>
             <a
               type="link"
               onClick={async () => {
@@ -477,15 +466,6 @@ export default function SubTab() {
               >
                 全部订阅
               </Button>
-              <Switch
-                checkedChildren="Clash"
-                unCheckedChildren="Stash"
-                checked={isClashFormat}
-                onChange={(c) => {
-                  setIsClashFormat(c);
-                  localStorage.setItem("isClashFormat", c ? "1" : "0");
-                }}
-              />
               <Button
                 onClick={() => {
                   setShowRateModal(true);

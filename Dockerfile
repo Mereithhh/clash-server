@@ -1,3 +1,8 @@
+FROM golang:1.22-alpine AS SINGBOX_BUILDER
+WORKDIR /app
+COPY ./tools/clash2singbox/ ./
+RUN go build -o /app/clash2singbox .
+
 FROM node:18-alpine AS SERVER_BUILDER
 WORKDIR /app
 COPY ./server/ ./
@@ -20,6 +25,7 @@ RUN mkdir -p /app/bin && \
     mv /tmp/mihomo /app/bin/mihomo && \
     chmod +x /app/bin/mihomo && \
     apk del curl
+COPY --from=SINGBOX_BUILDER /app/clash2singbox /app/bin/clash2singbox
 COPY --from=SERVER_BUILDER /app/node_modules ./node_modules
 COPY --from=SERVER_BUILDER /app/dist ./server
 COPY --from=ADMIN_BUILDER /app/dist ./admin

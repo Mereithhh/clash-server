@@ -6,10 +6,11 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strconv"
 	"strings"
 
-	clashmodel "github.com/xmdhs/clash2singbox/model/clash"
 	"github.com/xmdhs/clash2singbox/convert"
+	clashmodel "github.com/xmdhs/clash2singbox/model/clash"
 	"gopkg.in/yaml.v3"
 )
 
@@ -94,16 +95,15 @@ type SingBoxDNSRule struct {
 }
 
 type SingBoxInbound struct {
-	Type                     string `json:"type"`
-	Tag                      string `json:"tag"`
-	Listen                   string `json:"listen,omitempty"`
-	ListenPort               int    `json:"listen_port,omitempty"`
-	Sniff                    bool   `json:"sniff,omitempty"`
-	SetSystemProxy           bool   `json:"set_system_proxy,omitempty"`
-	AutoDetectInterface      bool   `json:"auto_detect_interface,omitempty"`
-	Inet4Address             string `json:"inet4_address,omitempty"`
-	Stack                    string `json:"stack,omitempty"`
-	SniffOverrideDestination bool   `json:"sniff_override_destination,omitempty"`
+	Type           string   `json:"type"`
+	Tag            string   `json:"tag"`
+	Listen         string   `json:"listen,omitempty"`
+	ListenPort     int      `json:"listen_port,omitempty"`
+	Address        []string `json:"address,omitempty"`
+	AutoRoute      bool     `json:"auto_route,omitempty"`
+	StrictRoute    bool     `json:"strict_route,omitempty"`
+	Stack          string   `json:"stack,omitempty"`
+	SetSystemProxy bool     `json:"set_system_proxy,omitempty"`
 }
 
 type SingBoxRoute struct {
@@ -124,8 +124,10 @@ type SingBoxRouteRule struct {
 	ProcessName   []string `json:"process_name,omitempty"`
 	RuleSet       []string `json:"rule_set,omitempty"`
 	Port          []int    `json:"port,omitempty"`
+	SourcePort    []int    `json:"source_port,omitempty"`
 	ClashMode     string   `json:"clash_mode,omitempty"`
-	Outbound      string   `json:"outbound"`
+	Outbound      string   `json:"outbound,omitempty"`
+	Action        string   `json:"action,omitempty"`
 }
 
 type SingBoxRuleSet struct {
@@ -181,13 +183,11 @@ func convertConfig(clash ClashConfig) SingBoxConfig {
 		DNS: buildDNS(),
 		Inbounds: []SingBoxInbound{
 			{
-				Type:                     "tun",
-				Tag:                      "tun-in",
-				Inet4Address:             "172.19.0.1/30",
-				Stack:                    "system",
-				AutoDetectInterface:      true,
-				Sniff:                    true,
-				SniffOverrideDestination: true,
+				Type:      "tun",
+				Tag:       "tun-in",
+				Address:   []string{"172.19.0.1/30", "fdfe:dcba:9876::1/126"},
+				AutoRoute: true,
+				Stack:     "mixed",
 			},
 		},
 		Experimental: SingBoxExperimental{
@@ -209,10 +209,9 @@ func convertConfig(clash ClashConfig) SingBoxConfig {
 	outbounds = append(outbounds, proxyOutbounds...)
 
 	// Add built-in outbounds
+	// sing-box >=1.11: block/dns outbounds are replaced by route rule actions
 	outbounds = append(outbounds,
 		map[string]interface{}{"type": "direct", "tag": "DIRECT"},
-		map[string]interface{}{"type": "block", "tag": "REJECT"},
-		map[string]interface{}{"type": "dns", "tag": "dns-out"},
 	)
 
 	cfg.Outbounds = outbounds
@@ -225,12 +224,12 @@ func convertConfig(clash ClashConfig) SingBoxConfig {
 	} else {
 		route.Final = "PROXY"
 	}
-	// Prepend DNS hijack rule
-	dnsRule := SingBoxRouteRule{
-		Protocol: []string{"dns"},
-		Outbound: "dns-out",
+	// Prepend sniff + DNS hijack rule actions (sing-box >=1.11)
+	head := []SingBoxRouteRule{
+		{Action: "sniff"},
+		{Protocol: []string{"dns"}, Action: "hijack-dns"},
 	}
-	route.Rules = append([]SingBoxRouteRule{dnsRule}, route.Rules...)
+	route.Rules = append(head, route.Rules...)
 	cfg.Route = route
 
 	return cfg
@@ -242,13 +241,19 @@ func buildDNS() SingBoxDNS {
 			{
 				Tag:             "proxy-dns",
 				Address:         "https://dns.google/dns-query",
-				AddressResolver: "direct-dns",
+				AddressResolver: "local-dns",
 				Detour:          "PROXY",
 			},
 			{
 				Tag:             "direct-dns",
 				Address:         "https://dns.alidns.com/dns-query",
+				AddressResolver: "local-dns",
 				Detour:          "DIRECT",
+			},
+			{
+				Tag:     "local-dns",
+				Address: "223.5.5.5",
+				Detour:  "DIRECT",
 			},
 			{
 				Tag:     "block-dns",
@@ -378,6 +383,8 @@ func convertRules(rules []string, ruleProviders map[string]RuleProvider) (SingBo
 	}
 	mergeMap := make(map[ruleKey]*SingBoxRouteRule)
 	var orderedKeys []ruleKey
+	// geosite/geoip rules are expressed as remote .srs rule-sets in sing-box >=1.12
+	derivedRuleSets := make(map[string]string)
 
 	for _, rule := range rules {
 		parts := strings.Split(rule, ",")
@@ -431,7 +438,21 @@ func convertRules(rules []string, ruleProviders map[string]RuleProvider) (SingBo
 		case "IP-CIDR", "IP-CIDR6":
 			existing.IPCidr = append(existing.IPCidr, value)
 		case "GEOIP":
-			existing.GeoIP = append(existing.GeoIP, strings.ToLower(value))
+			tag := "geoip-" + strings.ToLower(value)
+			derivedRuleSets[tag] = metaRulesBase + "geo/geoip/" + strings.ToLower(value) + ".srs"
+			existing.RuleSet = append(existing.RuleSet, tag)
+		case "GEOSITE":
+			tag := "geosite-" + strings.ToLower(value)
+			derivedRuleSets[tag] = metaRulesBase + "geo/geosite/" + strings.ToLower(value) + ".srs"
+			existing.RuleSet = append(existing.RuleSet, tag)
+		case "SRC-PORT":
+			if n, err := strconv.Atoi(value); err == nil {
+				existing.SourcePort = append(existing.SourcePort, n)
+			}
+		case "DST-PORT":
+			if n, err := strconv.Atoi(value); err == nil {
+				existing.Port = append(existing.Port, n)
+			}
 		case "SRC-IP-CIDR":
 			existing.SourceIPCidr = append(existing.SourceIPCidr, value)
 		case "PROCESS-NAME":
@@ -446,11 +467,16 @@ func convertRules(rules []string, ruleProviders map[string]RuleProvider) (SingBo
 	// Build route rules in order
 	for _, key := range orderedKeys {
 		rule := mergeMap[key]
-		if rule.Domain != nil || rule.DomainSuffix != nil || rule.DomainKeyword != nil ||
-			rule.IPCidr != nil || rule.GeoIP != nil || rule.SourceIPCidr != nil ||
-			rule.ProcessName != nil || rule.RuleSet != nil {
-			route.Rules = append(route.Rules, *rule)
+		if rule.Domain == nil && rule.DomainSuffix == nil && rule.DomainKeyword == nil &&
+			rule.IPCidr == nil && rule.SourceIPCidr == nil && rule.ProcessName == nil &&
+			rule.RuleSet == nil && rule.Port == nil && rule.SourcePort == nil {
+			continue
 		}
+		if rule.Outbound == "REJECT" {
+			rule.Outbound = ""
+			rule.Action = "reject"
+		}
+		route.Rules = append(route.Rules, *rule)
 	}
 
 	// Convert rule-providers to rule_set
@@ -473,8 +499,49 @@ func convertRules(rules []string, ruleProviders map[string]RuleProvider) (SingBo
 		route.RuleSet = append(route.RuleSet, ruleSet)
 	}
 
+	for tag, url := range derivedRuleSets {
+		route.RuleSet = append(route.RuleSet, SingBoxRuleSet{
+			Tag:            tag,
+			Type:           "remote",
+			Format:         "binary",
+			URL:            url,
+			DownloadDetour: "DIRECT",
+		})
+	}
+
+	// sing-box rejects the whole config if a rule points at a rule-set that was
+	// not emitted (e.g. a clash rule-provider whose URL has no .srs equivalent),
+	// so drop dangling references and any rule left without a condition.
+	available := make(map[string]bool, len(route.RuleSet))
+	for _, rs := range route.RuleSet {
+		available[rs.Tag] = true
+	}
+	kept := route.Rules[:0]
+	for _, rule := range route.Rules {
+		if rule.RuleSet != nil {
+			var live []string
+			for _, tag := range rule.RuleSet {
+				if available[tag] {
+					live = append(live, tag)
+				} else {
+					log.Printf("Warning: dropping reference to unavailable rule-set %s", tag)
+				}
+			}
+			rule.RuleSet = live
+			if live == nil && rule.Domain == nil && rule.DomainSuffix == nil &&
+				rule.DomainKeyword == nil && rule.IPCidr == nil && rule.SourceIPCidr == nil &&
+				rule.ProcessName == nil && rule.Port == nil && rule.SourcePort == nil {
+				continue
+			}
+		}
+		kept = append(kept, rule)
+	}
+	route.Rules = kept
+
 	return route, final
 }
+
+const metaRulesBase = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/"
 
 func mapRuleProviderURL(url string) string {
 	loyalsoldierPrefix := "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/"
@@ -505,6 +572,34 @@ func mapRuleProviderURL(url string) string {
 
 	if strings.HasSuffix(url, ".srs") {
 		return url
+	}
+
+	// blackmatrix7 Clash .list rule-providers -> closest MetaCubeX geosite .srs
+	if strings.Contains(url, "blackmatrix7/ios_rule_script") {
+		blackmatrixMappings := map[string]string{
+			"/Clash/Claude/Claude.list":     "geo/geosite/anthropic.srs",
+			"/Clash/OpenAI/OpenAI.list":     "geo/geosite/openai.srs",
+			"/Clash/Gemini/Gemini.list":     "geo/geosite/google-gemini.srs",
+			"/Clash/Copilot/Copilot.list":   "geo/geosite/github-copilot.srs",
+			"/Clash/Telegram/Telegram.list": "geo/geosite/telegram.srs",
+			"/Clash/YouTube/YouTube.list":   "geo/geosite/youtube.srs",
+			"/Clash/Google/Google.list":     "geo/geosite/google.srs",
+			"/Clash/GitHub/GitHub.list":     "geo/geosite/github.srs",
+			"/Clash/Netflix/Netflix.list":   "geo/geosite/netflix.srs",
+		}
+		for suffix, mapped := range blackmatrixMappings {
+			if strings.HasSuffix(url, suffix) {
+				return metaRulesBase + mapped
+			}
+		}
+	}
+
+	// MetaCubeX meta-rules-dat yaml/list sources have a 1:1 .srs twin on the sing branch
+	const metaYamlPrefix = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/"
+	if strings.HasPrefix(url, metaYamlPrefix) {
+		path := strings.TrimPrefix(url, metaYamlPrefix)
+		path = strings.TrimSuffix(strings.TrimSuffix(path, ".yaml"), ".list")
+		return metaRulesBase + path + ".srs"
 	}
 
 	return ""

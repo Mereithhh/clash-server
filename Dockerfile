@@ -18,9 +18,11 @@ RUN yarn build
 FROM node:18-alpine
 RUN apk add --no-cache curl
 WORKDIR /app
+# 固定版本：原来在构建期查 GitHub API 取 latest，runner 上会被限流导致
+# MIHOMO_VERSION 为空、下载 404、gunzip 失败，整个 release 构建挂掉
+ARG MIHOMO_VERSION=v1.19.11
 RUN mkdir -p /app/bin && \
-    MIHOMO_VERSION=$(curl -sL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | sed -n 's/.*"tag_name": "\([^"]*\)".*/\1/p' | head -1) && \
-    curl -Lo /tmp/mihomo.gz "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_VERSION}/mihomo-linux-amd64-${MIHOMO_VERSION}.gz" && \
+    curl -fLo /tmp/mihomo.gz "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_VERSION}/mihomo-linux-amd64-${MIHOMO_VERSION}.gz" && \
     gunzip /tmp/mihomo.gz && \
     mv /tmp/mihomo /app/bin/mihomo && \
     chmod +x /app/bin/mihomo && \

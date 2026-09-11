@@ -27,6 +27,7 @@ type ClashConfig struct {
 // ClashDNS is the subset of the clash/mihomo dns section we translate.
 // nameserver-policy values may be a string or a list in YAML, hence interface{}.
 type ClashDNS struct {
+	IPv6                  *bool                  `yaml:"ipv6"`
 	DefaultNameserver     []string               `yaml:"default-nameserver"`
 	Nameserver            []string               `yaml:"nameserver"`
 	ProxyServerNameserver []string               `yaml:"proxy-server-nameserver"`
@@ -85,9 +86,10 @@ type SingBoxLog struct {
 
 // sing-box >=1.12 DNS server format (legacy "address" servers were removed in 1.14).
 type SingBoxDNS struct {
-	Servers []SingBoxDNSServer `json:"servers"`
-	Rules   []SingBoxDNSRule   `json:"rules"`
-	Final   string             `json:"final,omitempty"`
+	Servers  []SingBoxDNSServer `json:"servers"`
+	Rules    []SingBoxDNSRule   `json:"rules"`
+	Final    string             `json:"final,omitempty"`
+	Strategy string             `json:"strategy,omitempty"`
 }
 
 type SingBoxDNSServer struct {
@@ -155,7 +157,14 @@ type SingBoxRuleSet struct {
 }
 
 type SingBoxExperimental struct {
-	ClashAPI *SingBoxClashAPI `json:"clash_api,omitempty"`
+	ClashAPI  *SingBoxClashAPI  `json:"clash_api,omitempty"`
+	CacheFile *SingBoxCacheFile `json:"cache_file,omitempty"`
+}
+
+// cache_file persists downloaded rule-sets (and selector choices), so a client
+// whose rule-set download fails on a later start can still come up.
+type SingBoxCacheFile struct {
+	Enabled bool `json:"enabled"`
 }
 
 type SingBoxClashAPI struct {
@@ -209,6 +218,7 @@ func convertConfig(clash ClashConfig) SingBoxConfig {
 			ClashAPI: &SingBoxClashAPI{
 				ExternalController: "127.0.0.1:9090",
 			},
+			CacheFile: &SingBoxCacheFile{Enabled: true},
 		},
 	}
 
@@ -247,6 +257,11 @@ func convertConfig(clash ClashConfig) SingBoxConfig {
 	// DNS is derived from the clash dns section so that e.g. a "回国" template
 	// (cn domains resolved through the CN outbound) keeps its semantics.
 	dns, dnsRuleSets := buildDNS(clash.DNS, knownOutbounds)
+	if clash.DNS.IPv6 != nil && !*clash.DNS.IPv6 {
+		// clash "dns.ipv6: false" drops AAAA answers; without this a dual-stack
+		// phone connects to v6 addresses that the CN exit cannot reach.
+		dns.Strategy = "ipv4_only"
+	}
 	cfg.DNS = dns
 	route.DefaultDomainResolver = "local-dns"
 	have := make(map[string]bool, len(route.RuleSet))

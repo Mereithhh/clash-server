@@ -21,6 +21,16 @@ type ClashConfig struct {
 	ProxyProviders map[string]Provider     `yaml:"proxy-providers"`
 	Rules          []string                `yaml:"rules"`
 	RuleProviders  map[string]RuleProvider `yaml:"rule-providers"`
+	DNS            ClashDNS                `yaml:"dns"`
+}
+
+// ClashDNS is the subset of the clash/mihomo dns section we translate.
+// nameserver-policy values may be a string or a list in YAML, hence interface{}.
+type ClashDNS struct {
+	DefaultNameserver     []string               `yaml:"default-nameserver"`
+	Nameserver            []string               `yaml:"nameserver"`
+	ProxyServerNameserver []string               `yaml:"proxy-server-nameserver"`
+	NameserverPolicy      map[string]interface{} `yaml:"nameserver-policy"`
 }
 
 type ProxyGroup struct {
@@ -73,25 +83,30 @@ type SingBoxLog struct {
 	Timestamp bool   `json:"timestamp"`
 }
 
+// sing-box >=1.12 DNS server format (legacy "address" servers were removed in 1.14).
 type SingBoxDNS struct {
 	Servers []SingBoxDNSServer `json:"servers"`
 	Rules   []SingBoxDNSRule   `json:"rules"`
+	Final   string             `json:"final,omitempty"`
 }
 
 type SingBoxDNSServer struct {
-	Tag             string `json:"tag"`
-	Address         string `json:"address"`
-	AddressResolver string `json:"address_resolver,omitempty"`
-	Detour          string `json:"detour,omitempty"`
+	Type           string `json:"type"`
+	Tag            string `json:"tag"`
+	Server         string `json:"server,omitempty"`
+	ServerPort     int    `json:"server_port,omitempty"`
+	Path           string `json:"path,omitempty"`
+	DomainResolver string `json:"domain_resolver,omitempty"`
+	Detour         string `json:"detour,omitempty"`
 }
 
 type SingBoxDNSRule struct {
 	Server        string   `json:"server,omitempty"`
-	Outbound      string   `json:"outbound,omitempty"`
 	ClashMode     string   `json:"clash_mode,omitempty"`
 	Domain        []string `json:"domain,omitempty"`
 	DomainSuffix  []string `json:"domain_suffix,omitempty"`
 	DomainKeyword []string `json:"domain_keyword,omitempty"`
+	RuleSet       []string `json:"rule_set,omitempty"`
 }
 
 type SingBoxInbound struct {
@@ -107,10 +122,11 @@ type SingBoxInbound struct {
 }
 
 type SingBoxRoute struct {
-	Rules               []SingBoxRouteRule `json:"rules"`
-	RuleSet             []SingBoxRuleSet   `json:"rule_set,omitempty"`
-	Final               string             `json:"final"`
-	AutoDetectInterface bool               `json:"auto_detect_interface"`
+	Rules                 []SingBoxRouteRule `json:"rules"`
+	RuleSet               []SingBoxRuleSet   `json:"rule_set,omitempty"`
+	Final                 string             `json:"final"`
+	AutoDetectInterface   bool               `json:"auto_detect_interface"`
+	DefaultDomainResolver string             `json:"default_domain_resolver,omitempty"`
 }
 
 type SingBoxRouteRule struct {
@@ -180,7 +196,6 @@ func convertConfig(clash ClashConfig) SingBoxConfig {
 			Level:     "info",
 			Timestamp: true,
 		},
-		DNS: buildDNS(),
 		Inbounds: []SingBoxInbound{
 			{
 				Type:      "tun",
@@ -216,9 +231,37 @@ func convertConfig(clash ClashConfig) SingBoxConfig {
 
 	cfg.Outbounds = outbounds
 
+	// Outbound tags that a DNS server may legally detour through
+	knownOutbounds := map[string]bool{"DIRECT": true}
+	for _, g := range clash.ProxyGroups {
+		knownOutbounds[g.Name] = true
+	}
+	for _, p := range clash.Proxies {
+		knownOutbounds[p.Name] = true
+	}
+
 	// Convert rules
 	route, final := convertRules(clash.Rules, clash.RuleProviders)
 	route.AutoDetectInterface = true
+
+	// DNS is derived from the clash dns section so that e.g. a "回国" template
+	// (cn domains resolved through the CN outbound) keeps its semantics.
+	dns, dnsRuleSets := buildDNS(clash.DNS, knownOutbounds)
+	cfg.DNS = dns
+	route.DefaultDomainResolver = "local-dns"
+	have := make(map[string]bool, len(route.RuleSet))
+	for _, rs := range route.RuleSet {
+		have[rs.Tag] = true
+	}
+	for tag, url := range dnsRuleSets {
+		if have[tag] {
+			continue
+		}
+		route.RuleSet = append(route.RuleSet, SingBoxRuleSet{
+			Tag: tag, Type: "remote", Format: "binary", URL: url, DownloadDetour: "DIRECT",
+		})
+	}
+	pruneDNSRules(&cfg.DNS, route.RuleSet)
 	if final != "" {
 		route.Final = final
 	} else {
@@ -235,41 +278,231 @@ func convertConfig(clash ClashConfig) SingBoxConfig {
 	return cfg
 }
 
-func buildDNS() SingBoxDNS {
-	return SingBoxDNS{
-		Servers: []SingBoxDNSServer{
-			{
-				Tag:             "proxy-dns",
-				Address:         "https://dns.google/dns-query",
-				AddressResolver: "local-dns",
-				Detour:          "PROXY",
-			},
-			{
-				Tag:             "direct-dns",
-				Address:         "https://dns.alidns.com/dns-query",
-				AddressResolver: "local-dns",
-				Detour:          "DIRECT",
-			},
-			{
-				Tag:     "local-dns",
-				Address: "223.5.5.5",
-				Detour:  "DIRECT",
-			},
-			{
-				Tag:     "block-dns",
-				Address: "rcode://success",
-			},
-		},
-		Rules: []SingBoxDNSRule{
-			{
-				Outbound: "any",
-				Server:   "direct-dns",
-			},
-			{
-				DomainSuffix: []string{".cn"},
-				Server:       "direct-dns",
-			},
-		},
+// parseClashDNSServer turns a clash nameserver entry ("tls://1.1.1.1#GROUP",
+// "https://doh.pub/dns-query", "223.5.5.5") into a sing-box >=1.12 server.
+// The "#tag" suffix is clash's "send this query through that proxy" marker.
+func parseClashDNSServer(entry string, knownOutbounds map[string]bool) (SingBoxDNSServer, bool) {
+	entry = strings.TrimSpace(entry)
+	if entry == "" {
+		return SingBoxDNSServer{}, false
+	}
+	detour := ""
+	if i := strings.Index(entry, "#"); i >= 0 {
+		detour = strings.TrimSpace(entry[i+1:])
+		entry = entry[:i]
+	}
+	if detour != "" && !knownOutbounds[detour] {
+		// The whole point of that entry was to query through that outbound
+		// (typically an internal resolver); without it the server is useless.
+		log.Printf("Warning: dropping dns server %s: unknown outbound %q", entry, detour)
+		return SingBoxDNSServer{}, false
+	}
+	if detour == "DIRECT" {
+		// direct is the default; keep the config minimal
+		detour = ""
+	}
+
+	srv := SingBoxDNSServer{Detour: detour}
+	switch {
+	case entry == "system" || entry == "local" || strings.HasPrefix(entry, "dhcp://"):
+		srv.Type = "local"
+		srv.Detour = ""
+		return srv, true
+	case strings.HasPrefix(entry, "https://"), strings.HasPrefix(entry, "h3://"):
+		srv.Type = "https"
+		if strings.HasPrefix(entry, "h3://") {
+			srv.Type = "h3"
+		}
+		rest := entry[strings.Index(entry, "://")+3:]
+		host, path := rest, ""
+		if i := strings.Index(rest, "/"); i >= 0 {
+			host, path = rest[:i], rest[i:]
+		}
+		srv.Server, srv.ServerPort = splitHostPort(host)
+		if path != "" && path != "/dns-query" {
+			srv.Path = path
+		}
+	case strings.HasPrefix(entry, "tls://"), strings.HasPrefix(entry, "quic://"), strings.HasPrefix(entry, "tcp://"), strings.HasPrefix(entry, "udp://"):
+		scheme := entry[:strings.Index(entry, "://")]
+		srv.Type = scheme
+		srv.Server, srv.ServerPort = splitHostPort(entry[len(scheme)+3:])
+	default:
+		if strings.ContainsAny(entry, "/") {
+			return SingBoxDNSServer{}, false
+		}
+		srv.Type = "udp"
+		srv.Server, srv.ServerPort = splitHostPort(entry)
+	}
+	if srv.Server == "" {
+		return SingBoxDNSServer{}, false
+	}
+	// Servers addressed by domain name need a resolver of their own.
+	if strings.Trim(srv.Server, "0123456789.:abcdefABCDEF[]") != "" {
+		srv.DomainResolver = "local-dns"
+	}
+	return srv, true
+}
+
+func splitHostPort(s string) (string, int) {
+	s = strings.TrimSpace(s)
+	if strings.HasPrefix(s, "[") {
+		if i := strings.Index(s, "]"); i >= 0 {
+			host := s[1:i]
+			if rest := s[i+1:]; strings.HasPrefix(rest, ":") {
+				if n, err := strconv.Atoi(rest[1:]); err == nil {
+					return host, n
+				}
+			}
+			return host, 0
+		}
+	}
+	if strings.Count(s, ":") == 1 {
+		host, port, _ := strings.Cut(s, ":")
+		if n, err := strconv.Atoi(port); err == nil {
+			return host, n
+		}
+	}
+	return s, 0
+}
+
+func policyServers(v interface{}) []string {
+	switch t := v.(type) {
+	case string:
+		return []string{t}
+	case []interface{}:
+		var out []string
+		for _, x := range t {
+			if s, ok := x.(string); ok {
+				out = append(out, s)
+			}
+		}
+		return out
+	}
+	return nil
+}
+
+// buildDNS translates the clash dns section into sing-box >=1.12 DNS config.
+// Returns the DNS block plus any geosite rule-sets the DNS rules depend on
+// (tag -> url) so the caller can register them under route.rule_set.
+func buildDNS(clash ClashDNS, knownOutbounds map[string]bool) (SingBoxDNS, map[string]string) {
+	ruleSets := make(map[string]string)
+	var dns SingBoxDNS
+
+	// Bootstrap resolver for DoH/DoT servers given by hostname and for outbound
+	// server names (route.default_domain_resolver): plain UDP, always direct.
+	local := SingBoxDNSServer{Type: "udp", Tag: "local-dns", Server: "223.5.5.5"}
+	for _, ns := range clash.DefaultNameserver {
+		if s, ok := parseClashDNSServer(ns, knownOutbounds); ok && s.Type == "udp" && s.DomainResolver == "" {
+			local.Server, local.ServerPort = s.Server, s.ServerPort
+			break
+		}
+	}
+	dns.Servers = append(dns.Servers, local)
+
+	seen := map[string]string{} // dedupe key -> tag
+	addServer := func(s SingBoxDNSServer, prefix string) string {
+		key := s.Type + "|" + s.Server + "|" + strconv.Itoa(s.ServerPort) + "|" + s.Path + "|" + s.Detour
+		if tag, ok := seen[key]; ok {
+			return tag
+		}
+		tag := prefix
+		for n := 2; seen["tag|"+tag] != ""; n++ {
+			tag = fmt.Sprintf("%s-%d", prefix, n)
+		}
+		seen[key] = tag
+		seen["tag|"+tag] = tag
+		s.Tag = tag
+		dns.Servers = append(dns.Servers, s)
+		return tag
+	}
+
+	for _, ns := range clash.Nameserver {
+		if s, ok := parseClashDNSServer(ns, knownOutbounds); ok {
+			dns.Final = addServer(s, "default-dns")
+			break
+		}
+	}
+	if dns.Final == "" {
+		// No usable clash dns section: previous hard-coded behaviour.
+		dns.Final = addServer(SingBoxDNSServer{Type: "https", Server: "dns.google", DomainResolver: "local-dns", Detour: detourIfKnown("PROXY", knownOutbounds)}, "proxy-dns")
+		cn := addServer(SingBoxDNSServer{Type: "https", Server: "dns.alidns.com", DomainResolver: "local-dns"}, "direct-dns")
+		dns.Rules = append(dns.Rules, SingBoxDNSRule{DomainSuffix: []string{".cn"}, Server: cn})
+		return dns, ruleSets
+	}
+
+	// nameserver-policy: keys are "geosite:a,b", "rule-set:x", "+.suffix", "domain"
+	keys := make([]string, 0, len(clash.NameserverPolicy))
+	for k := range clash.NameserverPolicy {
+		keys = append(keys, k)
+	}
+	sortStrings(keys)
+	for _, k := range keys {
+		var srvTag string
+		for _, entry := range policyServers(clash.NameserverPolicy[k]) {
+			if s, ok := parseClashDNSServer(entry, knownOutbounds); ok {
+				srvTag = addServer(s, "policy-dns")
+				break
+			}
+		}
+		if srvTag == "" {
+			continue
+		}
+		rule := SingBoxDNSRule{Server: srvTag}
+		// "geosite:cn,private" means geosite:cn AND geosite:private — the
+		// prefix carries over to the following comma-separated items.
+		kind := ""
+		for _, m := range strings.Split(k, ",") {
+			m = strings.TrimSpace(m)
+			switch {
+			case strings.HasPrefix(m, "geosite:"), strings.HasPrefix(m, "rule-set:"):
+				kind, m, _ = strings.Cut(m, ":")
+			case strings.Contains(m, ":"):
+				kind = "" // unknown matcher such as geoip:
+				continue
+			case kind != "" && !strings.ContainsAny(m, ".+*"):
+				// continuation of the previous geosite:/rule-set: list
+			default:
+				kind = ""
+			}
+			switch {
+			case kind == "geosite":
+				name := strings.ToLower(m)
+				tag := "geosite-" + name
+				ruleSets[tag] = metaRulesBase + "geo/geosite/" + name + ".srs"
+				rule.RuleSet = append(rule.RuleSet, tag)
+			case kind == "rule-set":
+				// clash rule-provider name; mapped to the same tag by convertRules if it exists
+				rule.RuleSet = append(rule.RuleSet, m)
+			case strings.HasPrefix(m, "+."):
+				rule.DomainSuffix = append(rule.DomainSuffix, strings.TrimPrefix(m, "+."))
+			case strings.HasPrefix(m, "*."):
+				rule.DomainSuffix = append(rule.DomainSuffix, strings.TrimPrefix(m, "*."))
+			case strings.HasPrefix(m, "."):
+				rule.DomainSuffix = append(rule.DomainSuffix, strings.TrimPrefix(m, "."))
+			case m != "":
+				rule.Domain = append(rule.Domain, m)
+			}
+		}
+		if rule.RuleSet == nil && rule.DomainSuffix == nil && rule.Domain == nil {
+			continue
+		}
+		dns.Rules = append(dns.Rules, rule)
+	}
+	return dns, ruleSets
+}
+
+func detourIfKnown(tag string, known map[string]bool) string {
+	if known[tag] {
+		return tag
+	}
+	return ""
+}
+
+func sortStrings(a []string) {
+	for i := 1; i < len(a); i++ {
+		for j := i; j > 0 && a[j] < a[j-1]; j-- {
+			a[j], a[j-1] = a[j-1], a[j]
+		}
 	}
 }
 
@@ -541,9 +774,40 @@ func convertRules(rules []string, ruleProviders map[string]RuleProvider) (SingBo
 	return route, final
 }
 
+// pruneDNSRules drops dns rules that reference rule-sets absent from route.rule_set
+// (sing-box refuses the whole config otherwise).
+func pruneDNSRules(dns *SingBoxDNS, ruleSets []SingBoxRuleSet) {
+	available := make(map[string]bool, len(ruleSets))
+	for _, rs := range ruleSets {
+		available[rs.Tag] = true
+	}
+	kept := dns.Rules[:0]
+	for _, r := range dns.Rules {
+		var live []string
+		for _, tag := range r.RuleSet {
+			if available[tag] {
+				live = append(live, tag)
+			} else {
+				log.Printf("Warning: dropping dns rule reference to unavailable rule-set %s", tag)
+			}
+		}
+		r.RuleSet = live
+		if r.RuleSet == nil && r.Domain == nil && r.DomainSuffix == nil && r.DomainKeyword == nil {
+			continue
+		}
+		kept = append(kept, r)
+	}
+	dns.Rules = kept
+}
+
 const metaRulesBase = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/"
 
 func mapRuleProviderURL(url string) string {
+	// Templates fetch rule lists through a GitHub mirror; the .srs twin is
+	// looked up by the upstream URL.
+	if i := strings.Index(url, "/https://"); i > 0 {
+		url = url[i+1:]
+	}
 	loyalsoldierPrefix := "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/"
 	metaCubeXBase := "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/"
 

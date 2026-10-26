@@ -542,8 +542,19 @@ func convertProxies(cfg ClashConfig) []interface{} {
 		log.Printf("Warning: some proxies failed to convert: %v", err)
 	}
 
+	// The library only maps dialer-proxy for wireguard; carry it over as detour for every type
+	dialerProxy := make(map[string]string)
+	for _, p := range cfg.Proxies {
+		if p.DialerProxy != "" {
+			dialerProxy[p.Name] = p.DialerProxy
+		}
+	}
+
 	var result []interface{}
 	for _, ob := range singboxOuts {
+		if d, ok := dialerProxy[ob.Tag]; ok && ob.Detour == "" {
+			ob.Detour = d
+		}
 		result = append(result, ob)
 	}
 	return result

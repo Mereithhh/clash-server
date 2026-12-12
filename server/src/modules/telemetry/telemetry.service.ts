@@ -35,6 +35,7 @@ export interface HostReportPayload {
   totalDownloadBytes?: number;
   decoyCertDaysLeft?: number;
   realmActive?: boolean;
+  detectedInboundTag?: string;
   /** Optional per-user byte deltas reported from sing-box v2ray_api StatsService */
   userTrafficDeltas?: Array<{
     subId: string;
@@ -190,6 +191,7 @@ export class TelemetryService implements OnModuleInit, OnModuleDestroy {
       totalDownloadBytes: payload.totalDownloadBytes ?? host.lastStatus?.totalDownloadBytes ?? 0,
       decoyCertDaysLeft: payload.decoyCertDaysLeft ?? host.lastStatus?.decoyCertDaysLeft,
       realmActive: payload.realmActive ?? host.lastStatus?.realmActive,
+      detectedInboundTag: payload.detectedInboundTag || host.lastStatus?.detectedInboundTag,
       error: undefined,
     };
 

@@ -483,7 +483,7 @@ func buildDNS(clash ClashDNS, knownOutbounds map[string]bool) (SingBoxDNS, map[s
 			case kind == "geosite":
 				name := strings.ToLower(m)
 				tag := "geosite-" + name
-				ruleSets[tag] = metaRulesBase + "geo/geosite/" + name + ".srs"
+				ruleSets[tag] = metaRulesURL("geo/geosite/" + name + ".srs")
 				rule.RuleSet = append(rule.RuleSet, tag)
 			case kind == "rule-set":
 				// clash rule-provider name; mapped to the same tag by convertRules if it exists
@@ -712,11 +712,11 @@ func convertRules(rules []string, ruleProviders map[string]RuleProvider) (SingBo
 			existing.IPCidr = append(existing.IPCidr, value)
 		case "GEOIP":
 			tag := "geoip-" + strings.ToLower(value)
-			derivedRuleSets[tag] = metaRulesBase + "geo/geoip/" + strings.ToLower(value) + ".srs"
+			derivedRuleSets[tag] = metaRulesURL("geo/geoip/" + strings.ToLower(value) + ".srs")
 			existing.RuleSet = append(existing.RuleSet, tag)
 		case "GEOSITE":
 			tag := "geosite-" + strings.ToLower(value)
-			derivedRuleSets[tag] = metaRulesBase + "geo/geosite/" + strings.ToLower(value) + ".srs"
+			derivedRuleSets[tag] = metaRulesURL("geo/geosite/" + strings.ToLower(value) + ".srs")
 			existing.RuleSet = append(existing.RuleSet, tag)
 		case "SRC-PORT":
 			existing.SourcePort = append(existing.SourcePort, parsePorts(value)...)
@@ -848,6 +848,16 @@ func pruneDNSRules(dns *SingBoxDNS, ruleSets []SingBoxRuleSet) {
 
 const metaRulesBase = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/"
 
+// metaRulesURL prefixes metaRulesBase with RULE_SET_MIRROR (if set) for clients
+// in regions where direct raw.githubusercontent.com downloads fail on first boot.
+func metaRulesURL(rel string) string {
+	mirror := strings.TrimRight(strings.TrimSpace(os.Getenv("RULE_SET_MIRROR")), "/")
+	if mirror != "" {
+		return mirror + "/" + metaRulesBase + rel
+	}
+	return metaRulesBase + rel
+}
+
 func mapRuleProviderURL(url string) string {
 	// Templates fetch rule lists through a GitHub mirror; the .srs twin is
 	// looked up by the upstream URL.
@@ -855,7 +865,6 @@ func mapRuleProviderURL(url string) string {
 		url = url[i+1:]
 	}
 	loyalsoldierPrefix := "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/"
-	metaCubeXBase := "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/"
 
 	if strings.HasPrefix(url, loyalsoldierPrefix) {
 		filename := strings.TrimPrefix(url, loyalsoldierPrefix)
@@ -876,7 +885,7 @@ func mapRuleProviderURL(url string) string {
 			"applications": "geo/geosite/category-games@cn.srs",
 		}
 		if mapped, ok := knownMappings[filename]; ok {
-			return metaCubeXBase + mapped
+			return metaRulesURL(mapped)
 		}
 	}
 
@@ -899,7 +908,7 @@ func mapRuleProviderURL(url string) string {
 		}
 		for suffix, mapped := range blackmatrixMappings {
 			if strings.HasSuffix(url, suffix) {
-				return metaRulesBase + mapped
+				return metaRulesURL(mapped)
 			}
 		}
 	}
@@ -909,7 +918,7 @@ func mapRuleProviderURL(url string) string {
 	if strings.HasPrefix(url, metaYamlPrefix) {
 		path := strings.TrimPrefix(url, metaYamlPrefix)
 		path = strings.TrimSuffix(strings.TrimSuffix(path, ".yaml"), ".list")
-		return metaRulesBase + path + ".srs"
+		return metaRulesURL(path + ".srs")
 	}
 
 	return ""

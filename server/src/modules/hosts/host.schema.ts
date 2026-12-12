@@ -43,6 +43,7 @@ export interface HostLiveStatus {
   ruleCount?: number;
   decoyCertDaysLeft?: number;
   realmActive?: boolean;
+  detectedInboundTag?: string;
   error?: string;
 }
 
@@ -62,6 +63,18 @@ export class Host {
 
   @Prop({ default: 'root' })
   sshUser: string;
+
+  /** Optional ~/.ssh/config Host alias (uses local SSH config, ProxyJump, certs automatically) */
+  @Prop({ default: '' })
+  sshAlias: string;
+
+  /** Optional SSH ProxyJump host (e.g. jump-host or user@ip:port) */
+  @Prop({ default: '' })
+  proxyJump: string;
+
+  /** Optional download mirror prefix for GitHub release tarballs (e.g. https://gh-proxy.example.com) */
+  @Prop({ default: '' })
+  downloadMirror: string;
 
   @Prop({
     enum: ['egress', 'relay', 'router', 'gateway'],

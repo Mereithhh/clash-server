@@ -18,7 +18,7 @@ import {
 } from 'src/common/crypto.util';
 
 const SETUP_TOKEN_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
-export const PINNED_SINGBOX_VERSION = '1.14.0';
+export const PINNED_SINGBOX_VERSION = '1.14.9';
 export const PINNED_REALM_VERSION = '2.7.0';
 
 export interface SetupCommandResult {
@@ -195,9 +195,24 @@ DOWN_BYTES="$(echo "$CONNS_JSON" | sed -n 's/.*"downloadTotal":\\([0-9]*\\).*/\\
 UP_BYTES="\${UP_BYTES:-0}"
 DOWN_BYTES="\${DOWN_BYTES:-0}"
 
+# Auto-detect live VLESS inbound tag so multi-inbound hosts with custom tags (e.g. vless-in / VLESSReality) work seamlessly
+DETECTED_TAG=""
+if command -v jq >/dev/null 2>&1 && [[ -f /etc/sing-box/config.json ]]; then
+  HAS_CFG_TAG="$(jq --arg t "$INBOUND_TAG" '[.inbounds[]? | select(.tag == $t)] | length' /etc/sing-box/config.json 2>/dev/null || echo 0)"
+  if [[ "$HAS_CFG_TAG" -gt 0 ]]; then
+    DETECTED_TAG="$INBOUND_TAG"
+  else
+    DETECTED_TAG="$(jq -r '[.inbounds[]? | select(.type == "vless") | .tag // empty][0] // empty' /etc/sing-box/config.json 2>/dev/null || true)"
+    [[ -n "$DETECTED_TAG" ]] && INBOUND_TAG="$DETECTED_TAG"
+  fi
+fi
+
 PAYLOAD="{\\"engineVersion\\":\\"\${ENG_VER}\\",\\"uptimeSec\\":\${UPTIME_SEC},\\"cpuPercent\\":\${CPU_PCT},\\"load1\\":\${LOAD1},\\"memUsedMb\\":\${MEM_USED},\\"memTotalMb\\":\${MEM_TOTAL},\\"diskPercent\\":\${DISK_PCT},\\"totalUploadBytes\\":\${UP_BYTES},\\"totalDownloadBytes\\":\${DOWN_BYTES},\\"realmActive\\":\${REALM_ACTIVE}"
 if [[ "$DECOY_DAYS" -ge 0 ]]; then
   PAYLOAD="\${PAYLOAD},\\"decoyCertDaysLeft\\":\${DECOY_DAYS}"
+fi
+if [[ -n "$DETECTED_TAG" ]]; then
+  PAYLOAD="\${PAYLOAD},\\"detectedInboundTag\\":\\"\${DETECTED_TAG}\\""
 fi
 PAYLOAD="\${PAYLOAD}}"
 
@@ -481,8 +496,13 @@ echo "DONE: sing-box (${sc.protocol}) is live on ${sc.listenAddress}:${sc.listen
    * Build safe atomic binary upgrade script (validates existing config with the NEW binary
    * BEFORE replacing the live binary, and automatically rolls back if systemd fails to start).
    */
-  buildUpgradeScript(engine: 'sing-box' | 'mihomo', targetVersion: string): string {
+  buildUpgradeScript(
+    engine: 'sing-box' | 'mihomo',
+    targetVersion: string,
+    downloadMirror?: string,
+  ): string {
     const cleanVer = targetVersion.replace(/^v/, '');
+    const mirrorPrefix = downloadMirror ? `${downloadMirror.replace(/\/+$/, '')}/` : '';
     if (engine === 'mihomo') {
       return `#!/usr/bin/env bash
 set -euo pipefail
@@ -495,7 +515,7 @@ case "$ARCH_RAW" in
 esac
 TMPD="$(mktemp -d)"
 trap 'rm -rf "$TMPD"' EXIT
-curl -fsSL -o "\${TMPD}/mihomo.gz" "https://github.com/MetaCubeX/mihomo/releases/download/\${VER}/mihomo-linux-\${ARCH}-\${VER}.gz"
+curl -fsSL -o "\${TMPD}/mihomo.gz" "${mirrorPrefix}https://github.com/MetaCubeX/mihomo/releases/download/\${VER}/mihomo-linux-\${ARCH}-\${VER}.gz"
 gunzip "\${TMPD}/mihomo.gz"
 chmod 0755 "\${TMPD}/mihomo"
 BIN_PATH="$(command -v mihomo || echo /usr/local/bin/mihomo)"
@@ -518,19 +538,27 @@ esac
 TMPD="$(mktemp -d)"
 trap 'rm -rf "$TMPD"' EXIT
 TARBALL="sing-box-\${VER}-linux-\${ARCH}.tar.gz"
-curl -fsSL -o "\${TMPD}/\${TARBALL}" "https://github.com/SagerNet/sing-box/releases/download/v\${VER}/\${TARBALL}"
+curl -fsSL -o "\${TMPD}/\${TARBALL}" "${mirrorPrefix}https://github.com/SagerNet/sing-box/releases/download/v\${VER}/\${TARBALL}"
 tar -xzf "\${TMPD}/\${TARBALL}" -C "$TMPD"
 NEW_BIN="\${TMPD}/sing-box-\${VER}-linux-\${ARCH}/sing-box"
 chmod 0755 "$NEW_BIN"
 
-# Pre-flight validation against live config BEFORE swapping binary!
-if [[ -f /etc/sing-box/config.json ]]; then
+# Pre-flight validation matching live systemd ExecStart mode (-C directory vs -c config.json)
+EXEC_LINE="$(systemctl show -p ExecStart --value sing-box 2>/dev/null || true)"
+if echo "$EXEC_LINE" | grep -q ' -C /etc/sing-box'; then
+  "$NEW_BIN" check -C /etc/sing-box
+elif [[ -f /etc/sing-box/config.json ]]; then
   "$NEW_BIN" check -c /etc/sing-box/config.json
 fi
 
 BIN_PATH="$(command -v sing-box || echo /usr/local/bin/sing-box)"
 [[ -f "$BIN_PATH" ]] && cp -a "$BIN_PATH" "\${BIN_PATH}.bak"
 install -m 0755 "$NEW_BIN" "$BIN_PATH"
+
+# Hold dpkg package if installed via apt so unattended-upgrades won't downgrade the binary
+if command -v dpkg-query >/dev/null 2>&1 && dpkg-query -W sing-box >/dev/null 2>&1; then
+  apt-mark hold sing-box >/dev/null 2>&1 || true
+fi
 
 if ! systemctl restart sing-box.service; then
   echo "ERR: sing-box restart failed — rolling back to backup binary!" >&2
@@ -554,32 +582,32 @@ fi
     script: string,
     timeoutMs = 120_000,
   ): Promise<{ ok: boolean; stdout: string; stderr: string }> {
-    const target = `${host.sshUser || 'root'}@${host.address}`;
-    const port = String(host.sshPort || 22);
+    const args = [
+      '-o',
+      'BatchMode=yes',
+      '-o',
+      'ConnectTimeout=10',
+      '-o',
+      'StrictHostKeyChecking=accept-new',
+    ];
+    if (host.proxyJump) {
+      args.push('-J', host.proxyJump);
+    }
+    if (host.sshAlias) {
+      args.push(host.sshAlias, 'sudo bash -s');
+    } else {
+      const target = `${host.sshUser || 'root'}@${host.address}`;
+      const port = String(host.sshPort || 22);
+      args.push('-p', port, target, 'sudo bash -s');
+    }
     return new Promise((resolve) => {
-      const child = execFile(
-        'ssh',
-        [
-          '-o',
-          'BatchMode=yes',
-          '-o',
-          'ConnectTimeout=10',
-          '-o',
-          'StrictHostKeyChecking=accept-new',
-          '-p',
-          port,
-          target,
-          'sudo bash -s',
-        ],
-        { timeout: timeoutMs },
-        (error, stdout, stderr) => {
-          resolve({
-            ok: !error,
-            stdout: stdout || '',
-            stderr: stderr || (error ? error.message : ''),
-          });
-        },
-      );
+      const child = execFile('ssh', args, { timeout: timeoutMs }, (error, stdout, stderr) => {
+        resolve({
+          ok: !error,
+          stdout: stdout || '',
+          stderr: stderr || (error ? error.message : ''),
+        });
+      });
       child.stdin?.write(script);
       child.stdin?.end();
     });
@@ -589,7 +617,7 @@ fi
     const host = await this.hostModel.findById(hostId).exec();
     if (!host) throw new Error('Host not found');
     const ver = targetVersion || PINNED_SINGBOX_VERSION;
-    const script = this.buildUpgradeScript(host.engine || 'sing-box', ver);
+    const script = this.buildUpgradeScript(host.engine || 'sing-box', ver, host.downloadMirror);
     const res = await this.runSshScript(host, script, 150_000);
     if (res.ok) {
       await this.hostModel

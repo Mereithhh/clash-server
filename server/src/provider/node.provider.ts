@@ -115,11 +115,14 @@ export class NodeProvider {
       .exec();
   }
 
-  async import(importDto: any) {
+  async import(importDto: { content: string }) {
     const { content } = importDto;
-    const obj = yaml.load(content);
-    const proxies = obj.proxies;
+    const obj = yaml.load(content) as
+      | { proxies?: Array<{ name?: string; type?: string }> }
+      | Array<{ name?: string; type?: string }>;
+    const proxies = Array.isArray(obj) ? obj : obj?.proxies || [];
     for (const proxy of proxies) {
+      if (!proxy?.name) continue;
       await this.nodeModel.create({
         name: proxy.name,
         type: proxy.type,
@@ -129,6 +132,7 @@ export class NodeProvider {
         delay: 999,
       });
     }
+    return { imported: proxies.length };
   }
 
   async findAllTags(): Promise<string[]> {

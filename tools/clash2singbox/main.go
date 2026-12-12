@@ -635,15 +635,28 @@ func convertRules(rules []string, ruleProviders map[string]RuleProvider) (SingBo
 	var route SingBoxRoute
 	final := ""
 
-	// Collect rules grouped by outbound for merging
+	// Merge only contiguous rules with the same (ruleType, outbound) so rule
+	// precedence is strictly preserved across intervening rules.
 	type ruleKey struct {
 		ruleType string
 		outbound string
 	}
-	mergeMap := make(map[ruleKey]*SingBoxRouteRule)
-	var orderedKeys []ruleKey
+	var pending []*SingBoxRouteRule
+	var lastKey ruleKey
+	hasLast := false
 	// geosite/geoip rules are expressed as remote .srs rule-sets in sing-box >=1.12
 	derivedRuleSets := make(map[string]string)
+
+	parsePorts := func(val string) []int {
+		var ports []int
+		for _, p := range strings.Split(val, "/") {
+			p = strings.TrimSpace(p)
+			if n, err := strconv.Atoi(p); err == nil && n > 0 && n <= 65535 {
+				ports = append(ports, n)
+			}
+		}
+		return ports
+	}
 
 	for _, rule := range rules {
 		parts := strings.Split(rule, ",")
@@ -678,13 +691,14 @@ func convertRules(rules []string, ruleProviders map[string]RuleProvider) (SingBo
 		}
 
 		key := ruleKey{ruleType: ruleType, outbound: outbound}
-
-		existing, ok := mergeMap[key]
-		if !ok {
-			newRule := &SingBoxRouteRule{Outbound: outbound}
-			mergeMap[key] = newRule
-			orderedKeys = append(orderedKeys, key)
-			existing = newRule
+		var existing *SingBoxRouteRule
+		if hasLast && lastKey == key {
+			existing = pending[len(pending)-1]
+		} else {
+			existing = &SingBoxRouteRule{Outbound: outbound}
+			pending = append(pending, existing)
+			lastKey = key
+			hasLast = true
 		}
 
 		switch ruleType {
@@ -705,13 +719,9 @@ func convertRules(rules []string, ruleProviders map[string]RuleProvider) (SingBo
 			derivedRuleSets[tag] = metaRulesBase + "geo/geosite/" + strings.ToLower(value) + ".srs"
 			existing.RuleSet = append(existing.RuleSet, tag)
 		case "SRC-PORT":
-			if n, err := strconv.Atoi(value); err == nil {
-				existing.SourcePort = append(existing.SourcePort, n)
-			}
+			existing.SourcePort = append(existing.SourcePort, parsePorts(value)...)
 		case "DST-PORT":
-			if n, err := strconv.Atoi(value); err == nil {
-				existing.Port = append(existing.Port, n)
-			}
+			existing.Port = append(existing.Port, parsePorts(value)...)
 		case "SRC-IP-CIDR":
 			existing.SourceIPCidr = append(existing.SourceIPCidr, value)
 		case "PROCESS-NAME":
@@ -723,9 +733,8 @@ func convertRules(rules []string, ruleProviders map[string]RuleProvider) (SingBo
 		}
 	}
 
-	// Build route rules in order
-	for _, key := range orderedKeys {
-		rule := mergeMap[key]
+	// Build route rules in strict source order
+	for _, rule := range pending {
 		if rule.Domain == nil && rule.DomainSuffix == nil && rule.DomainKeyword == nil &&
 			rule.IPCidr == nil && rule.SourceIPCidr == nil && rule.ProcessName == nil &&
 			rule.RuleSet == nil && rule.Port == nil && rule.SourcePort == nil {
@@ -738,8 +747,14 @@ func convertRules(rules []string, ruleProviders map[string]RuleProvider) (SingBo
 		route.Rules = append(route.Rules, *rule)
 	}
 
-	// Convert rule-providers to rule_set
-	for name, provider := range ruleProviders {
+	// Convert rule-providers to rule_set in deterministic tag order
+	rpNames := make([]string, 0, len(ruleProviders))
+	for name := range ruleProviders {
+		rpNames = append(rpNames, name)
+	}
+	sortStrings(rpNames)
+	for _, name := range rpNames {
+		provider := ruleProviders[name]
 		ruleSet := SingBoxRuleSet{
 			Tag:            name,
 			Type:           "remote",
@@ -758,12 +773,17 @@ func convertRules(rules []string, ruleProviders map[string]RuleProvider) (SingBo
 		route.RuleSet = append(route.RuleSet, ruleSet)
 	}
 
-	for tag, url := range derivedRuleSets {
+	derivedTags := make([]string, 0, len(derivedRuleSets))
+	for tag := range derivedRuleSets {
+		derivedTags = append(derivedTags, tag)
+	}
+	sortStrings(derivedTags)
+	for _, tag := range derivedTags {
 		route.RuleSet = append(route.RuleSet, SingBoxRuleSet{
 			Tag:            tag,
 			Type:           "remote",
 			Format:         "binary",
-			URL:            url,
+			URL:            derivedRuleSets[tag],
 			DownloadDetour: "DIRECT",
 		})
 	}

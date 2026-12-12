@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
-import { GroupType } from 'src/util/generate';
+import { GroupType } from 'src/common/clash-generator';
 
 export type GroupDocument = HydratedDocument<Group>;
 

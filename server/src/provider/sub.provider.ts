@@ -2,8 +2,8 @@ import { Model } from 'mongoose';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Sub } from 'src/schema/sub.schema';
-import { CreateCustomSubDto, SubQuery } from 'src/util/generate';
-import { makeRandomString } from 'src/util/random';
+import { SubQuery } from 'src/common/clash-generator';
+import { makeRandomString } from 'src/common/crypto.util';
 @Injectable()
 export class SubProvider {
   constructor(@InjectModel(Sub.name) private nodeModel: Model<Sub>) {}
@@ -13,7 +13,7 @@ export class SubProvider {
     return createdCat.save();
   }
 
-  async createCustomSub(createDto: CreateCustomSubDto): Promise<Sub> {
+  async createCustomSub(createDto: Partial<Sub>): Promise<Sub> {
     const pathname = makeRandomString(64);
     const createdCat = new this.nodeModel({
       ...createDto,

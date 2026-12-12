@@ -1,35 +1,48 @@
-FROM golang:1.22-alpine AS SINGBOX_BUILDER
-WORKDIR /app
+FROM golang:1.24-alpine AS singbox_builder
+ARG TARGETOS=linux
+ARG TARGETARCH=amd64
+WORKDIR /src
 COPY ./tools/clash2singbox/ ./
-RUN go build -o /app/clash2singbox .
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-s -w" -o /out/clash2singbox .
 
-FROM node:18-alpine AS SERVER_BUILDER
+FROM node:20-alpine AS server_builder
 WORKDIR /app
+COPY ./server/package.json ./server/yarn.lock ./
+RUN yarn install --frozen-lockfile
 COPY ./server/ ./
-RUN yarn
-RUN yarn build
+RUN yarn build && yarn install --production --frozen-lockfile --ignore-scripts
 
-FROM node:18-alpine AS ADMIN_BUILDER
+FROM node:20-alpine AS admin_builder
 WORKDIR /app
+COPY ./admin/package.json ./admin/yarn.lock ./
+RUN yarn install --frozen-lockfile
 COPY ./admin/ ./
-RUN yarn
 RUN yarn build
 
-FROM node:18-alpine
-RUN apk add --no-cache curl
-WORKDIR /app
-# 固定版本：原来在构建期查 GitHub API 取 latest，runner 上会被限流导致
-# MIHOMO_VERSION 为空、下载 404、gunzip 失败，整个 release 构建挂掉
+FROM node:20-alpine AS runtime
+ARG TARGETARCH=amd64
 ARG MIHOMO_VERSION=v1.19.11
-RUN mkdir -p /app/bin && \
-    curl -fLo /tmp/mihomo.gz "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_VERSION}/mihomo-linux-amd64-${MIHOMO_VERSION}.gz" && \
-    gunzip /tmp/mihomo.gz && \
-    mv /tmp/mihomo /app/bin/mihomo && \
-    chmod +x /app/bin/mihomo && \
-    apk del curl
-COPY --from=SINGBOX_BUILDER /app/clash2singbox /app/bin/clash2singbox
-COPY --from=SERVER_BUILDER /app/node_modules ./node_modules
-COPY --from=SERVER_BUILDER /app/dist ./server
-COPY --from=ADMIN_BUILDER /app/dist ./admin
-CMD ["node", "server/main.js"]
+RUN apk add --no-cache curl ca-certificates openssh-client \
+    && mkdir -p /app/bin \
+    && curl -fsSL -o /tmp/mihomo.gz "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_VERSION}/mihomo-linux-${TARGETARCH}-${MIHOMO_VERSION}.gz" \
+    && gunzip /tmp/mihomo.gz \
+    && mv /tmp/mihomo /app/bin/mihomo \
+    && chmod 0755 /app/bin/mihomo
+
+WORKDIR /app
+COPY --from=singbox_builder /out/clash2singbox /app/bin/clash2singbox
+COPY --from=server_builder /app/node_modules ./node_modules
+COPY --from=server_builder /app/dist ./server
+COPY --from=admin_builder /app/dist ./admin
+
+RUN chown -R node:node /app
+USER node
+
+ENV NODE_ENV=production
+ENV PORT=3020
 EXPOSE 3020
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:3020/api/health || exit 1
+
+CMD ["node", "server/main.js"]

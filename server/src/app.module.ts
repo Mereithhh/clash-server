@@ -1,50 +1,86 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { MongooseModule } from '@nestjs/mongoose';
 import { join } from 'path';
-import { loadMongoURL } from './util/loadConfig';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { getAppConfig } from './common/config.util';
+
+// Core Schemas (100% v1 collection-name compatible)
 import { Node, NodeSchema } from './schema/node.schema';
-import { NodeProvider } from './provider/node.provider';
-import { AuthController } from './controller/auth.controller';
-import { NodeController } from './controller/node.controller';
-import { AuthGuard } from './guard/auth.guard';
 import { Group, GroupSchema } from './schema/group.schema';
-import { GroupProvider } from './provider/group.provider';
 import { Sub, SubSchema } from './schema/sub.schema';
-import { SubProvider } from './provider/sub.provider';
-import { SubController } from './controller/sub.controller';
-import { GroupController } from './controller/group.controller';
 import { Rule, RuleSchema } from './schema/rule.schema';
-import { RuleProvider } from './provider/rule.provider';
-import { RuleController } from './controller/rule.controller';
 import { Template, TemplateSchema } from './schema/template.schema';
-import { TemplateController } from './controller/template.controller';
-import { TemplateProvider } from './provider/template.provider';
 import { Config, ConfigSchema } from './schema/config.schema';
-import { ConfigController } from './controller/config.controller';
-import { ConfigProvider } from './provider/config.provider';
 import { Plane, PlaneSchema } from './schema/plane.schema';
-import { PlaneController } from './controller/plane.controller';
+
+// v2 Schemas
+import {
+  ConfigLayer,
+  ConfigLayerSchema,
+} from './modules/config-layers/config-layer.schema';
+import { Host, HostSchema } from './modules/hosts/host.schema';
+import {
+  SubAccessLog,
+  SubAccessLogSchema,
+} from './modules/telemetry/sub-access-log.schema';
+import {
+  TrafficSnapshot,
+  TrafficSnapshotSchema,
+} from './modules/telemetry/traffic-snapshot.schema';
+
+// Providers & Services
+import { NodeProvider } from './provider/node.provider';
+import { GroupProvider } from './provider/group.provider';
+import { SubProvider } from './provider/sub.provider';
+import { RuleProvider } from './provider/rule.provider';
+import { TemplateProvider } from './provider/template.provider';
+import { ConfigProvider } from './provider/config.provider';
 import { PlaneProvider } from './provider/plane.provider';
 import { SubGenerationService } from './service/sub-generation.service';
 import { ValidateService } from './service/validate.service';
 import { SingboxConvertService } from './service/singbox-convert.service';
+
+// v2 Domain Services & Auth
+import { AuthService } from './modules/auth/auth.service';
+import { AuthGuard } from './modules/auth/auth.guard';
+import { AuthController } from './modules/auth/auth.controller';
+import { ConfigLayersService } from './modules/config-layers/config-layers.service';
+import { ConfigLayersController } from './modules/config-layers/config-layers.controller';
+import { ControllerApiService } from './modules/hosts/controller-api.service';
+import { HostSetupService } from './modules/hosts/host-setup.service';
+import { HostsController } from './modules/hosts/hosts.controller';
+import { TelemetryService } from './modules/telemetry/telemetry.service';
+import { TelemetryController } from './modules/telemetry/telemetry.controller';
+
+// Existing Entity Controllers
+import { NodeController } from './controller/node.controller';
+import { SubController } from './controller/sub.controller';
+import { GroupController } from './controller/group.controller';
+import { RuleController } from './controller/rule.controller';
+import { ConfigController } from './controller/config.controller';
+import { PlaneController } from './controller/plane.controller';
+
 @Module({
   imports: [
-    MongooseModule.forRoot(loadMongoURL()),
-    MongooseModule.forFeature([{ name: Node.name, schema: NodeSchema }]),
-    MongooseModule.forFeature([{ name: Group.name, schema: GroupSchema }]),
-    MongooseModule.forFeature([{ name: Sub.name, schema: SubSchema }]),
-    MongooseModule.forFeature([{ name: Rule.name, schema: RuleSchema }]),
+    MongooseModule.forRoot(getAppConfig().mongoUrl),
     MongooseModule.forFeature([
+      { name: Node.name, schema: NodeSchema },
+      { name: Group.name, schema: GroupSchema },
+      { name: Sub.name, schema: SubSchema },
+      { name: Rule.name, schema: RuleSchema },
       { name: Template.name, schema: TemplateSchema },
+      { name: Config.name, schema: ConfigSchema },
+      { name: Plane.name, schema: PlaneSchema },
+      { name: ConfigLayer.name, schema: ConfigLayerSchema },
+      { name: Host.name, schema: HostSchema },
+      { name: SubAccessLog.name, schema: SubAccessLogSchema },
+      { name: TrafficSnapshot.name, schema: TrafficSnapshotSchema },
     ]),
-    MongooseModule.forFeature([{ name: Config.name, schema: ConfigSchema }]),
-    MongooseModule.forFeature([{ name: Plane.name, schema: PlaneSchema }]),
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'admin'),
+      exclude: ['/api/(.*)'],
     }),
   ],
   controllers: [
@@ -54,14 +90,17 @@ import { SingboxConvertService } from './service/singbox-convert.service';
     SubController,
     GroupController,
     RuleController,
-    TemplateController,
     ConfigController,
     PlaneController,
+    ConfigLayersController,
+    HostsController,
+    TelemetryController,
   ],
   providers: [
     AppService,
-    NodeProvider,
+    AuthService,
     AuthGuard,
+    NodeProvider,
     GroupProvider,
     SubProvider,
     RuleProvider,
@@ -71,6 +110,10 @@ import { SingboxConvertService } from './service/singbox-convert.service';
     SubGenerationService,
     ValidateService,
     SingboxConvertService,
+    ConfigLayersService,
+    ControllerApiService,
+    HostSetupService,
+    TelemetryService,
   ],
 })
 export class AppModule {}

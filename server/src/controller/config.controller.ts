@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Put, UseGuards } from '@nestjs/common';
-import { AuthGuard } from 'src/guard/auth.guard';
+import { AuthGuard } from 'src/modules/auth/auth.guard';
 import { ConfigProvider } from 'src/provider/config.provider';
 import { ConfigType } from 'src/schema/config.schema';
 

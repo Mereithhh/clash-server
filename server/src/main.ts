@@ -1,12 +1,21 @@
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { makeRandomString } from './util/random';
+import { getAppConfig } from './common/config.util';
+import { redactMongoUrl } from './common/crypto.util';
 
 async function bootstrap() {
-  const tokenStr = makeRandomString(256);
-  global.token = tokenStr;
+  const logger = new Logger('Bootstrap');
+  const cfg = getAppConfig();
   const app = await NestFactory.create(AppModule);
-  await app.listen(3020);
-  console.log(`Application is running on: ${await app.getUrl()}`);
+
+  app.enableCors({
+    origin: cfg.corsOrigin === '*' ? true : cfg.corsOrigin.split(','),
+    credentials: true,
+  });
+
+  await app.listen(cfg.port);
+  logger.log(`Proxy Manager v2 listening on port ${cfg.port}`);
+  logger.log(`MongoDB target: ${redactMongoUrl(cfg.mongoUrl)}`);
 }
 bootstrap();

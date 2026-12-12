@@ -8,7 +8,7 @@ import {
   Put,
   UseGuards,
 } from '@nestjs/common';
-import { AuthGuard } from 'src/guard/auth.guard';
+import { AuthGuard } from 'src/modules/auth/auth.guard';
 import { RuleProvider } from 'src/provider/rule.provider';
 
 @UseGuards(AuthGuard)

@@ -6,9 +6,11 @@ import { PlaneProvider } from 'src/provider/plane.provider';
 import { RuleProvider } from 'src/provider/rule.provider';
 import { SubProvider } from 'src/provider/sub.provider';
 import { TemplateProvider } from 'src/provider/template.provider';
+import { ConfigLayersService } from 'src/modules/config-layers/config-layers.service';
 import { Group } from 'src/schema/group.schema';
-import { GroupItem, generate } from 'src/util/generate';
-import { changeProxyRate } from 'src/util/proxy';
+import { Sub } from 'src/schema/sub.schema';
+import { GroupItem, generateClashConfig } from 'src/common/clash-generator';
+import { changeProxyRate } from 'src/common/proxy-rate.util';
 import { removeDoc } from 'src/util/wash';
 
 export interface GenerateSubParams {
@@ -16,12 +18,18 @@ export interface GenerateSubParams {
   upload?: string;
   download?: string;
   delay?: string;
+  skipQuotaCheck?: boolean;
 }
 
 export interface GenerateSubResult {
   success: boolean;
   yamlString?: string;
   error?: string;
+  httpStatus?: number;
+  blockedReason?: string;
+  subId?: string;
+  subName?: string;
+  userInfoHeader?: string;
 }
 
 @Injectable()
@@ -34,83 +42,141 @@ export class SubGenerationService {
     private readonly templateProvider: TemplateProvider,
     private readonly configProvider: ConfigProvider,
     private readonly planeProvider: PlaneProvider,
+    private readonly configLayersService: ConfigLayersService,
   ) {}
+
+  private buildUserInfoHeader(sub: Sub): string {
+    const upload = Math.max(0, Math.floor(sub.trafficUsedUpload || 0));
+    const download = Math.max(0, Math.floor(sub.trafficUsedDownload || 0));
+    const total = Math.max(0, Math.floor(sub.trafficLimitBytes || 0));
+    const expire = sub.expireAt
+      ? Math.floor(new Date(sub.expireAt).getTime() / 1000)
+      : 0;
+    return `upload=${upload}; download=${download}; total=${total}; expire=${expire}`;
+  }
+
+  private checkSubQuota(sub: Sub): { allowed: boolean; reason?: string } {
+    if (sub.enabled === false) {
+      return { allowed: false, reason: 'subscription_disabled' };
+    }
+    if (sub.expireAt && new Date(sub.expireAt).getTime() < Date.now()) {
+      return { allowed: false, reason: 'subscription_expired' };
+    }
+    const used = (sub.trafficUsedUpload || 0) + (sub.trafficUsedDownload || 0);
+    if (sub.trafficLimitBytes && sub.trafficLimitBytes > 0 && used >= sub.trafficLimitBytes) {
+      return { allowed: false, reason: 'traffic_quota_exceeded' };
+    }
+    return { allowed: true };
+  }
 
   async generateSubscription(
     params: GenerateSubParams,
   ): Promise<GenerateSubResult> {
     const { path } = params;
-    let { upload, download, delay } = params;
+    let { upload, download } = params;
 
     const sub = await this.subProvider.getSubByPath(path);
     if (!sub) {
-      return { success: false, error: 'not found' };
+      return { success: false, error: 'not found', httpStatus: 404 };
     }
 
-    if (!sub.templateId) {
-      console.error('订阅没有 template id，不合法');
-      return { success: false, error: '订阅没有 template id，不合法' };
-    }
+    const subId = String((sub as unknown as { _id: unknown })._id);
+    const subName = sub.name || 'unnamed';
+    const userInfoHeader = this.buildUserInfoHeader(sub);
 
-    const subType = sub.subType;
-    if (!upload || !download || !delay) {
-      if (sub.overWriteSpeed) {
-        upload = sub.upload.toString();
-        download = sub.download.toString();
-        delay = sub.delay.toString();
+    if (!params.skipQuotaCheck) {
+      const quota = this.checkSubQuota(sub);
+      if (!quota.allowed) {
+        return {
+          success: false,
+          error: quota.reason || 'access_denied',
+          httpStatus: 403,
+          blockedReason: quota.reason,
+          subId,
+          subName,
+          userInfoHeader,
+        };
       }
     }
 
-    // 从数据库中获取模板
+    if (!sub.templateId) {
+      return {
+        success: false,
+        error: 'subscription missing templateId',
+        httpStatus: 500,
+        subId,
+        subName,
+      };
+    }
+
+    const subType = sub.subType;
+    if (!upload || !download) {
+      if (sub.rateLimitMbps && sub.rateLimitMbps > 0) {
+        upload = String(sub.rateLimitMbps);
+        download = String(sub.rateLimitMbps);
+      } else if (sub.overWriteSpeed) {
+        upload = sub.upload?.toString();
+        download = sub.download?.toString();
+      }
+    }
+
     const templateRecord = await this.templateProvider.getTemplateById(
       sub.templateId,
     );
-    const templateContent = templateRecord.content;
+    if (!templateRecord) {
+      return {
+        success: false,
+        error: 'template not found',
+        httpStatus: 500,
+        subId,
+        subName,
+      };
+    }
+
+    // Supports BOTH legacy raw YAML templates AND v2 layered templates
+    const resolvedTpl =
+      await this.configLayersService.resolveTemplateYaml(templateRecord);
+    const templateContent = resolvedTpl.yamlString;
     const baseGroupName = templateRecord.baseGroupName || 'PROXY';
     const autoTestGroupName = templateRecord.autoTestGroupName || '♻️自动测速';
     const defaultArr = [baseGroupName, 'DIRECT', autoTestGroupName];
 
-    // 获取并过滤代理节点
     const allProxies = (await this.nodeProvider.findAll(true))
-      .map((i: any) => changeProxyRate(i, upload, download, delay))
-      .filter((i: any) => Boolean(i.clashRule));
+      .map((i: unknown) =>
+        changeProxyRate(i as Record<string, unknown>, upload, download),
+      )
+      .filter((i) => Boolean(i.clashRule));
 
     const proxies = this.filterProxies(allProxies, sub);
-    console.log(
-      'proxies',
-      proxies.map((p: any) => p.name),
-    );
 
-    // 获取并过滤分组
     const allGroups = await this.groupProvider.findAll();
-    let groupsRaw = this.filterGroups(allGroups, sub, proxies, defaultArr);
+    const groupsRaw = this.filterGroups(allGroups, sub, proxies, defaultArr);
 
-    // 获取并过滤机场
     let planes = removeDoc(await this.planeProvider.findAll());
-    if (subType == 'custom') {
-      console.table({
-        事件: '订阅被下载',
-        时间: new Date().toLocaleString(),
-        订阅名: sub.name,
-      });
-      planes = planes.filter((plane: any) => {
-        return sub.planeIds?.includes(plane._id);
-      });
+    if (subType === 'custom') {
+      planes = planes.filter((plane: { _id: string }) =>
+        sub.planeIds?.includes(String(plane._id)),
+      );
     }
 
-    // 解析分组：ID → 名称映射
-    let groups = this.resolveGroups(groupsRaw, proxies, allProxies, planes, defaultArr);
+    let groups = this.resolveGroups(
+      groupsRaw,
+      proxies,
+      allProxies,
+      planes,
+      defaultArr,
+    );
+    groups = this.filterOrphanGroups(
+      groups,
+      proxies,
+      baseGroupName,
+      autoTestGroupName,
+    );
 
-    // 过滤死引用
-    groups = this.filterOrphanGroups(groups, proxies, baseGroupName, autoTestGroupName);
-
-    // 过滤规则
     const rules = await this.filterRules(proxies, groups);
-
-    // 找 urlTest 配置
     const urlTestConfig = await this.configProvider.getByType('urlTestConfig');
 
-    const yamlString = generate(proxies, {
+    const yamlString = generateClashConfig(proxies, {
       groups,
       rules,
       templateString: templateContent,
@@ -118,14 +184,21 @@ export class SubGenerationService {
       planes,
       baseGroupName,
       autoTestGroupName,
+      userUuid: sub.userUuid || undefined,
     });
 
-    return { success: true, yamlString };
+    return {
+      success: true,
+      yamlString,
+      subId,
+      subName,
+      userInfoHeader,
+    };
   }
 
   private filterProxies(allProxies: any[], sub: any): any[] {
     const subType = sub.subType;
-    if (subType == 'custom') {
+    if (subType === 'custom') {
       return allProxies.filter((item: any) => {
         let tagPass = false;
         if (item.tags?.length && sub.proxyTags?.length) {
@@ -133,7 +206,7 @@ export class SubGenerationService {
             sub.proxyTags?.includes(tag),
           );
         }
-        tagPass = tagPass || sub.proxyIds.includes(item._id);
+        tagPass = tagPass || sub.proxyIds?.includes(String(item._id));
         if (sub.excludeTags?.length) {
           if (sub.excludeTags.some((tag: string) => item.tags?.includes(tag))) {
             return false;
@@ -141,15 +214,15 @@ export class SubGenerationService {
         }
         return tagPass;
       });
-    } else if (subType == 'all') {
+    }
+    if (subType === 'all') {
       if (sub.excludeTags?.length) {
         return allProxies.filter(
           (item: any) =>
             !sub.excludeTags.some((tag: string) => item.tags?.includes(tag)),
         );
-      } else {
-        return allProxies;
       }
+      return allProxies;
     }
     return [];
   }
@@ -160,38 +233,22 @@ export class SubGenerationService {
     proxies: any[],
     defaultArr: string[],
   ): Group[] {
-    const subType = sub.subType;
-    let groupsRaw: Group[] = [];
-
-    if (subType == 'custom') {
-      groupsRaw = allGroups;
-    } else if (subType == 'all') {
-      groupsRaw = allGroups;
-    }
-
-    if (subType == 'custom') {
+    let groupsRaw: Group[] = [...allGroups];
+    if (sub.subType === 'custom') {
+      const proxyIdSet = new Set(proxies.map((p: any) => String(p._id)));
+      const groupIdSet = new Set(groupsRaw.map((g: any) => String(g._id)));
       groupsRaw = groupsRaw
-        .map((group: any) => {
-          const newGroup = {
-            ...(group._doc || group),
-            proxies: group.proxies.filter((proxyId: string) => {
-              const inProxies = proxies
-                .map((p: any) => p._id.toString())
-                .includes(proxyId);
-              const inGroups = groupsRaw
-                .map((g: any) => g._id.toString())
-                .includes(proxyId);
-              const inDefault = defaultArr.includes(proxyId);
-              return inProxies || inGroups || inDefault;
-            }),
-          };
-          return newGroup;
-        })
-        .filter((group: any) => {
-          return !!group.proxies;
-        });
+        .map((group: any) => ({
+          ...(group._doc || group),
+          proxies: (group.proxies || []).filter(
+            (id: string) =>
+              proxyIdSet.has(id) ||
+              groupIdSet.has(id) ||
+              defaultArr.includes(id),
+          ),
+        }))
+        .filter((group: any) => Boolean(group.proxies));
     }
-
     return groupsRaw;
   }
 
@@ -203,37 +260,28 @@ export class SubGenerationService {
     defaultArr: string[],
   ): GroupItem[] {
     const groups: GroupItem[] = [];
+    const activeProxyNames = new Set(proxies.map((p: any) => p.name));
 
     for (const each of groupsRaw) {
-      const isTagOk = (tags: string[], proxyTags: string[]) => {
-        if (!tags || !tags.length) return false;
-        if (!proxyTags || !proxyTags.length) return false;
-        for (const tag of tags) {
-          if (proxyTags.includes(tag)) return true;
-        }
-        return false;
+      const hasMatchingTag = (tags?: string[], proxyTags?: string[]) => {
+        if (!tags?.length || !proxyTags?.length) return false;
+        return tags.some((t) => proxyTags.includes(t));
       };
 
       const proxyNameFromTags = allProxies
-        .filter((item: any) => isTagOk(each?.tags, item?.tags))
-        .filter((p: any) =>
-          proxies?.map((pp: any) => pp.name)?.includes(p.name),
-        )
+        .filter((item: any) => hasMatchingTag(each?.tags, item?.tags))
+        .filter((p: any) => activeProxyNames.has(p.name))
         .map((p: any) => (p._doc ? p._doc.name : p.name));
 
       const proxyNameFromProxy = allProxies
-        .filter((item: any) =>
-          each.proxies.includes(item._id.toString()),
-        )
+        .filter((item: any) => each.proxies?.includes(String(item._id)))
         .map((p: any) => (p._doc ? p._doc.name : p.name));
 
       const proxyNamesFromGroup = groupsRaw
-        .filter((item: any) =>
-          each.proxies.includes(item._id.toString()),
-        )
+        .filter((item: any) => each.proxies?.includes(String(item._id)))
         .map((g: any) => (g._doc ? g._doc.name : g.name));
 
-      const defaultProxies = each.proxies.filter((p: string) =>
+      const defaultProxies = (each.proxies || []).filter((p: string) =>
         defaultArr.includes(p),
       );
 
@@ -251,23 +299,18 @@ export class SubGenerationService {
       if (each.use && each.use.length > 0) {
         group.use = each.use
           .map((id: string) => {
-            const plane = planes.find((p: any) => p._id == id);
-            if (plane) return plane.name;
-            return '';
+            const plane = planes.find((p: any) => String(p._id) === id);
+            return plane ? plane.name : '';
           })
-          .filter((i: string) => i);
+          .filter(Boolean);
       }
-      if (each.strategy) {
-        group.strategy = each.strategy;
-      }
-      if (each.filter) {
-        group.filter = each.filter;
-      }
-      if (group.proxies.length > 0 || group.use?.length > 0) {
+      if (each.strategy) group.strategy = each.strategy;
+      if (each.filter) group.filter = each.filter;
+
+      if (group.proxies.length > 0 || (group.use && group.use.length > 0)) {
         groups.push(group);
       }
     }
-
     return groups;
   }
 
@@ -277,57 +320,55 @@ export class SubGenerationService {
     baseGroupName: string,
     autoTestGroupName: string,
   ): GroupItem[] {
+    const allProxyNames = new Set(proxies.map((p: any) => p.name));
     return groups
-      .map((thisGroup: any) => {
+      .map((thisGroup) => {
+        const validGroups = new Set(
+          groups
+            .filter(
+              (g) => g.name !== baseGroupName && g.name !== thisGroup.name,
+            )
+            .map((g) => g.name),
+        );
+        validGroups.add(baseGroupName);
+        validGroups.add('DIRECT');
+        validGroups.add(autoTestGroupName);
         return {
           ...thisGroup,
-          proxies: thisGroup.proxies.filter((proxy: string) => {
-            const allProxiesGroups = groups
-              .filter((g: any) => g.name != baseGroupName)
-              .filter((g: any) => g.name != thisGroup.name)
-              .map((g: any) => g.name);
-            allProxiesGroups.push(baseGroupName);
-            allProxiesGroups.push('DIRECT');
-            allProxiesGroups.push(autoTestGroupName);
-            const allProxyNames = proxies.map((p: any) => p.name);
-            return (
-              allProxyNames.includes(proxy) ||
-              allProxiesGroups.includes(proxy)
-            );
-          }),
+          proxies: (thisGroup.proxies || []).filter(
+            (proxy) => allProxyNames.has(proxy) || validGroups.has(proxy),
+          ),
         };
       })
-      .filter((thisGroup: any) => {
-        const existKey = (obj: any, key: string) => {
-          return obj[key] && obj[key].length > 0;
-        };
-        if (
-          !existKey(thisGroup, 'proxies') &&
-          !existKey(thisGroup, 'use') &&
-          !existKey(thisGroup, 'filter')
-        ) {
-          return false;
-        }
-        return true;
-      });
+      .filter(
+        (g) =>
+          (g.proxies && g.proxies.length > 0) ||
+          (g.use && g.use.length > 0) ||
+          Boolean(g.filter),
+      );
   }
 
   private async filterRules(
     proxies: any[],
     groups: GroupItem[],
   ): Promise<string[]> {
+    const proxyNames = new Set(proxies.map((i: any) => i.name));
+    const groupNames = new Set(groups.map((i: any) => i.name));
+    const builtins = new Set(['GLOBAL', 'DIRECT', 'REJECT']);
     return ((await this.ruleProvider.findAll()) || [])
       .map((i: any) => i.content)
       .filter((j: string) => {
-        const arr = j.split(',');
-        const target = arr.pop();
-        const insideTarget = ['GLOBAL', 'DIRECT', 'REJECT'];
-
-        if (insideTarget.includes(target)) return true;
-
-        const inProxy = proxies.map((i: any) => i.name).includes(target);
-        const inGroup = groups.map((i: any) => i.name).includes(target);
-        return inProxy || inGroup;
+        const parts = j.split(',');
+        const last = parts[parts.length - 1]?.trim();
+        const target =
+          last === 'no-resolve'
+            ? parts[parts.length - 2]?.trim()
+            : last;
+        return (
+          builtins.has(target) ||
+          proxyNames.has(target) ||
+          groupNames.has(target)
+        );
       });
   }
 }

@@ -53,4 +53,4 @@ jobs:
           mkdir -p $HOME/.kube
           echo "${{ secrets.K8S_CONFIG_DATA }}" | base64 -d > $HOME/.kube/config
           kubectl set image -n tools deployment/proxy-manager manager=mereith/proxy-manager:${{ steps.get_version.outputs.VERSION }}
-          kubectl rollout status -n tools deployment/proxy-manager --timeout=120s
+          kubectl rollout status -n tools deployment/proxy-manager --timeout=300s

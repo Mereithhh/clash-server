@@ -31,6 +31,11 @@ import { RedeemCode, RedeemCodeSchema } from './modules/commerce/redeem-code.sch
 import { Announcement, AnnouncementSchema } from './modules/airport/announcement.schema';
 import { Line, LineSchema } from './modules/airport/line.schema';
 import { UptimeCheck, UptimeCheckSchema } from './modules/airport/uptime-check.schema';
+import { PortForward, PortForwardSchema } from './modules/automation/port-forward.schema';
+import {
+  AutomationConfig,
+  AutomationConfigSchema,
+} from './modules/automation/automation-config.schema';
 
 // Providers & Services
 import { NodeProvider } from './provider/node.provider';
@@ -59,6 +64,8 @@ import { CommerceService } from './modules/commerce/commerce.service';
 import { CommerceController } from './modules/commerce/commerce.controller';
 import { AutoOpsService } from './modules/airport/auto-ops.service';
 import { AirportController } from './modules/airport/airport.controller';
+import { AutomationService } from './modules/automation/automation.service';
+import { AutomationController } from './modules/automation/automation.controller';
 
 // Existing Entity Controllers
 import { NodeController } from './controller/node.controller';
@@ -90,6 +97,8 @@ import { PlaneController } from './controller/plane.controller';
       { name: Announcement.name, schema: AnnouncementSchema },
       { name: Line.name, schema: LineSchema },
       { name: UptimeCheck.name, schema: UptimeCheckSchema },
+      { name: PortForward.name, schema: PortForwardSchema },
+      { name: AutomationConfig.name, schema: AutomationConfigSchema },
     ]),
     ServeStaticModule.forRoot({
       rootPath:
@@ -117,6 +126,7 @@ import { PlaneController } from './controller/plane.controller';
     TelemetryController,
     CommerceController,
     AirportController,
+    AutomationController,
   ],
   providers: [
     AppService,
@@ -138,6 +148,7 @@ import { PlaneController } from './controller/plane.controller';
     TelemetryService,
     CommerceService,
     AutoOpsService,
+    AutomationService,
   ],
 })
 export class AppModule {}

@@ -4,8 +4,11 @@ import { HydratedDocument } from 'mongoose';
 export type HostDocument = HydratedDocument<Host>;
 
 export interface HostSetupConfig {
-  protocol: 'vless-reality' | 'hysteria2' | 'shadowsocks';
+  setupMode?: 'full' | 'agent-only';
+  protocol: 'vless-reality' | 'hysteria2' | 'shadowsocks-2022' | 'shadowsocks';
+  listenAddress?: string;
   listenPort: number;
+  inboundTag?: string;
   decoyDomain: string;
   sni: string;
   publicKey?: string;
@@ -14,7 +17,9 @@ export interface HostSetupConfig {
   clashApiBind: string;
   v2rayApiPort: number;
   blockPrivateIp: boolean;
+  allowTailnet?: boolean;
   enableBbr: boolean;
+  realmConfigPath?: string;
 }
 
 export interface HostLiveStatus {
@@ -36,6 +41,8 @@ export interface HostLiveStatus {
   totalDownloadBytes?: number;
   proxyCount?: number;
   ruleCount?: number;
+  decoyCertDaysLeft?: number;
+  realmActive?: boolean;
   error?: string;
 }
 
@@ -85,6 +92,23 @@ export class Host {
 
   @Prop({ default: true })
   enabled: boolean;
+
+  /** Enable automatic SSH self-healing restart after consecutive probe failures */
+  @Prop({ default: false })
+  autoHeal: boolean;
+
+  /** Enable safe atomic engine auto-upgrade (validates config before swap + rollback) */
+  @Prop({ default: false })
+  autoUpgrade: boolean;
+
+  @Prop({ default: 0 })
+  consecutiveFailures: number;
+
+  @Prop({ type: Date, default: null })
+  lastHealedAt?: Date | null;
+
+  @Prop({ type: Date, default: null })
+  lastUpgradedAt?: Date | null;
 
   @Prop({ default: '' })
   note: string;

@@ -75,12 +75,18 @@ export const api = {
   closeHostConnection: (id: string, connId: string) =>
     http.delete(`/hosts/${id}/connections/${encodeURIComponent(connId)}`).then((r) => r.data.data),
   reloadHostConfig: (id: string) => http.post(`/hosts/${id}/reload`, {}).then((r) => r.data.data),
-  generateSetupPackage: (id: string, panelBaseUrl?: string) =>
-    http.post(`/hosts/${id}/setup-package`, { panelBaseUrl }).then((r) => r.data.data),
-  runSshSetup: (id: string, panelBaseUrl?: string) =>
+  generateSetupPackage: (id: string, panelBaseUrl?: string, mode?: 'full' | 'agent-only') =>
+    http.post(`/hosts/${id}/setup-package`, { panelBaseUrl, mode }).then((r) => r.data.data),
+  runSshSetup: (id: string, panelBaseUrl?: string, mode?: 'full' | 'agent-only') =>
     http
-      .post(`/hosts/${id}/ssh-setup`, { panelBaseUrl }, { timeout: 130000 })
+      .post(`/hosts/${id}/ssh-setup`, { panelBaseUrl, mode }, { timeout: 130000 })
       .then((r) => r.data.data),
+  upgradeHost: (id: string, targetVersion?: string) =>
+    http
+      .post(`/hosts/${id}/upgrade`, { targetVersion }, { timeout: 160000 })
+      .then((r) => r.data.data),
+  healHost: (id: string) =>
+    http.post(`/hosts/${id}/heal`, {}, { timeout: 60000 }).then((r) => r.data.data),
 
   // Subscriptions & User Traffic Quotas
   listSubs: () => http.get('/sub/custom').then((r) => r.data.data),
@@ -174,4 +180,27 @@ export const api = {
   syncTopology: (autoDiscover = true) =>
     http.post('/topology/sync', { autoDiscover }).then((r) => r.data.data),
   getPortalSummary: () => http.get('/portal/summary').then((r) => r.data.data),
+
+  // Automation: Alerts, Auto-Heal, Releases, Port Forwards (realm) & Upstream Sync
+  getAutomationConfig: () => http.get('/automation/config').then((r) => r.data.data),
+  updateAutomationConfig: (dto: Record<string, unknown>) =>
+    http.put('/automation/config', dto).then((r) => r.data.data),
+  testAlert: () => http.post('/automation/test-alert').then((r) => r.data.data),
+  checkReleases: (force = false) =>
+    http.get('/automation/releases', { params: { force } }).then((r) => r.data.data),
+  listForwards: (hostId?: string) =>
+    http.get('/forwards', { params: hostId ? { hostId } : {} }).then((r) => r.data.data),
+  createForward: (dto: Record<string, unknown>) =>
+    http.post('/forwards', dto).then((r) => r.data.data),
+  deleteForward: (id: string) => http.delete(`/forwards/${id}`).then((r) => r.data.data),
+  previewHostToml: (hostId: string) =>
+    http.get(`/forwards/host/${hostId}/toml`).then((r) => r.data.data),
+  syncHostForwardsSsh: (hostId: string) =>
+    http
+      .post(`/forwards/host/${hostId}/sync-ssh`, {}, { timeout: 100000 })
+      .then((r) => r.data.data),
+  syncPlaneNow: (planeId: string) =>
+    http
+      .post(`/automation/planes/${planeId}/sync`, {}, { timeout: 40000 })
+      .then((r) => r.data.data),
 };

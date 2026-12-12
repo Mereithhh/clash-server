@@ -33,6 +33,8 @@ export interface HostReportPayload {
   downloadRateBps?: number;
   totalUploadBytes?: number;
   totalDownloadBytes?: number;
+  decoyCertDaysLeft?: number;
+  realmActive?: boolean;
   /** Optional per-user byte deltas reported from sing-box v2ray_api StatsService */
   userTrafficDeltas?: Array<{
     subId: string;
@@ -186,10 +188,14 @@ export class TelemetryService implements OnModuleInit, OnModuleDestroy {
       downloadRateBps: payload.downloadRateBps ?? host.lastStatus?.downloadRateBps ?? 0,
       totalUploadBytes: payload.totalUploadBytes ?? host.lastStatus?.totalUploadBytes ?? 0,
       totalDownloadBytes: payload.totalDownloadBytes ?? host.lastStatus?.totalDownloadBytes ?? 0,
+      decoyCertDaysLeft: payload.decoyCertDaysLeft ?? host.lastStatus?.decoyCertDaysLeft,
+      realmActive: payload.realmActive ?? host.lastStatus?.realmActive,
       error: undefined,
     };
 
-    await this.hostModel.updateOne({ _id: host._id }, { $set: { lastStatus: status } }).exec();
+    await this.hostModel
+      .updateOne({ _id: host._id }, { $set: { lastStatus: status, consecutiveFailures: 0 } })
+      .exec();
 
     // Per-user traffic accounting
     if (Array.isArray(payload.userTrafficDeltas)) {

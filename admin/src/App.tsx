@@ -10,6 +10,7 @@ import {
   Server,
   Shield,
   Users,
+  Zap,
 } from 'lucide-react';
 import { api } from './api/client';
 import { BrandMark } from './components/BrandMark';
@@ -19,6 +20,7 @@ import { OverviewPage } from './pages/OverviewPage';
 import { LinesStatusPage } from './pages/LinesStatusPage';
 import { PlansQuotasPage } from './pages/PlansQuotasPage';
 import { HostsPage } from './pages/HostsPage';
+import { AutomationPage } from './pages/AutomationPage';
 import { SubscriptionsPage } from './pages/SubscriptionsPage';
 import { ConfigLayersPage } from './pages/ConfigLayersPage';
 import { NodesPage } from './pages/NodesPage';
@@ -31,6 +33,7 @@ const NAV = [
   { key: 'plans', label: 'Plans & Codes', short: 'Plans', icon: Gift },
   { key: 'subscriptions', label: 'Subscriptions', short: 'Subs', icon: Users },
   { key: 'hosts', label: 'Hosts & API', short: 'Hosts', icon: Server },
+  { key: 'automation', label: 'Auto-Ops & Relay', short: 'Auto', icon: Zap },
   { key: 'config', label: 'Config Layers', short: 'Rules', icon: Layers },
   { key: 'nodes', label: 'Nodes & Groups', short: 'Nodes', icon: Network },
   { key: 'access', label: 'Users & Access', short: 'Access', icon: Shield },
@@ -261,6 +264,7 @@ function Shell() {
           {tab === 'lines' && <LinesStatusPage isAdmin={user.role === 'admin'} />}
           {tab === 'plans' && <PlansQuotasPage isAdmin={user.role === 'admin'} />}
           {tab === 'hosts' && <HostsPage isAdmin={user.role === 'admin'} />}
+          {tab === 'automation' && <AutomationPage isAdmin={user.role === 'admin'} />}
           {tab === 'subscriptions' && <SubscriptionsPage isAdmin={user.role === 'admin'} />}
           {tab === 'config' && <ConfigLayersPage />}
           {tab === 'nodes' && <NodesPage />}

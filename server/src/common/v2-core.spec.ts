@@ -12,6 +12,7 @@ import {
 import { composeLayeredTemplate } from './layer-composer';
 import { simulateRoute } from './route-matcher';
 import { generateClashConfig } from './clash-generator';
+import { buildSingboxServerConfig, renderRealmToml } from './host-config.util';
 import * as yaml from 'js-yaml';
 
 describe('crypto.util', () => {
@@ -146,5 +147,56 @@ describe('clash-generator', () => {
     };
     expect(parsed.proxies[0].uuid).toBe('isolated-user-uuid-1234');
     expect(parsed['proxy-groups'].map((g) => g.name)).toContain('PROXY');
+  });
+});
+
+describe('sing-box 1.14 server config & realm TOML', () => {
+  it('builds sing-box 1.14 VLESS-Reality config with sniff action and Tailscale CGNAT isolation', () => {
+    const cfg = buildSingboxServerConfig(
+      {
+        protocol: 'vless-reality',
+        listenAddress: '::',
+        listenPort: 23973,
+        decoyDomain: 'www.microsoft.com',
+        sni: 'www.microsoft.com',
+        clashApiPort: 9090,
+        clashApiBind: '127.0.0.1',
+        v2rayApiPort: 10085,
+        blockPrivateIp: true,
+        allowTailnet: false,
+        enableBbr: true,
+      },
+      [{ name: 'u1', uuid: '11111111-2222-4333-8444-555555555551' }],
+      { privateKey: 'privkey', shortId: 'abcd1234', clashSecret: 'sec' },
+    ) as { inbounds: any[]; route: { rules: any[] } };
+
+    expect(cfg.inbounds[0].type).toBe('vless');
+    expect(cfg.inbounds[0].tcp_fast_open).toBe(true);
+    expect(cfg.route.rules[0]).toEqual({ action: 'sniff' });
+    expect(cfg.route.rules.some((r) => r.ip_is_private === true && r.action === 'reject')).toBe(
+      true,
+    );
+    expect(
+      cfg.route.rules.some((r) => Array.isArray(r.ip_cidr) && r.ip_cidr.includes('100.64.0.0/10')),
+    ).toBe(true);
+  });
+
+  it('renders zero-copy realm TOML for multiple TCP/UDP forwards', () => {
+    const toml = renderRealmToml([
+      {
+        name: 'sg-to-bj',
+        listenAddress: '0.0.0.0',
+        listenPort: 30017,
+        remoteHost: '203.0.113.50',
+        remotePort: 56013,
+        protocol: 'tcp+udp',
+        engine: 'realm',
+        enabled: true,
+      },
+    ]);
+    expect(toml).toContain('zero_copy = true');
+    expect(toml).toContain('use_udp = true');
+    expect(toml).toContain('listen = "0.0.0.0:30017"');
+    expect(toml).toContain('remote = "203.0.113.50:56013"');
   });
 });

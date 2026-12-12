@@ -17,26 +17,46 @@ Once registered under **02 / hosts & api**, Proxy Manager supports:
 
 ---
 
-## 2. One-Click VPS Setup (`sing-box` VLESS-Reality)
+## 2. Host Provisioning & Non-Destructive Adoption (`sing-box 1.14+` & `realm`)
 
-1. Register a host under **02 / hosts & api** (address, listen port, Reality decoy/SNI domain, tags).
-2. Click **setup** on the host card to generate a time-limited signed one-liner:
+Proxy Manager supports **two provisioning modes** per host under **Hosts & API → Setup**:
+
+### Mode A: Adopt Existing Host (`agent-only`, Zero Overwrite)
+Designed for existing multi-inbound VPSes (e.g. hosts already running Reality + SS2022 + HTTP/SOCKS5 or custom `realm.toml` configs):
+- Installs **only** `/usr/local/bin/proxy-manager-heartbeat.sh` + `proxy-manager-heartbeat.timer` (60s telemetry).
+- **Never modifies** `/etc/sing-box/config.json`, `sing-box.service`, or existing `realm` config files.
+- Reports CPU, memory, disk, `sing-box` & `realm` systemd states, live Reality decoy TLS certificate `daysLeft` (`openssl s_client`), and Clash API stats.
+- Optionally syncs active per-user UUIDs strictly into a named `inboundTag` (`jq select(.tag == $t)`), leaving all other inbounds untouched.
+
+### Mode B: Fresh VPS Provision (`full`, `sing-box 1.14` Best Practice)
+1. Register a host under **Hosts & API** (address, protocol: `vless-reality` / `hysteria2` / `shadowsocks-2022`, custom `listenAddress` & port, `allowTailnet` toggle, Reality decoy/SNI domain).
+2. Click **Setup** to generate a time-limited signed one-liner:
    ```bash
-   curl -fsSL "https://proxy.example.com/api/hosts/setup-script/<signed-token>" | sudo bash
+   curl -fsSL "https://proxy.example.com/api/hosts/setup-script/<signed-token>?mode=full" | sudo bash
    ```
-   Or click **run via ssh** if the Proxy Manager host has SSH key access to the target machine.
+   Or click **Run via SSH** if the Proxy Manager host has SSH key/cert access to the target machine.
 
 What the idempotent script configures:
 1. Kernel TCP BBR + `fq` qdisc tuning (`/etc/sysctl.d/99-proxy-manager-bbr.conf`).
-2. Pinned official `sing-box` binary (`amd64` / `arm64`).
-3. Fresh X25519 Reality keypair + shortId persisted in `/etc/sing-box/reality.env` (`chmod 600`).
-4. `/etc/sing-box/config.json` with:
-   - VLESS-Reality-Vision inbound populated with active per-user UUIDs
-   - Optional `ip_is_private` rejection on public inbounds
-   - `experimental.clash_api` (random bearer secret)
-   - `experimental.v2ray_api.stats` enabled for per-user byte counters
-5. `sing-box.service` + `proxy-manager-heartbeat.timer` (60s telemetry push to `POST /api/telemetry/report`).
-6. Callback (`POST /api/hosts/setup-callback/:token`) that saves Reality publicKey/shortId/controllerSecret and auto-creates the Clash VLESS-Reality node in Proxy Manager.
+2. Official `sing-box 1.14.x` binary (`amd64` / `arm64`).
+3. Fresh X25519 Reality keypair + shortId persisted in `/etc/sing-box/reality.env` (`chmod 600`) or self-signed cert / SS2022 PSK depending on protocol.
+4. `/etc/sing-box/config.json` validated for `sing-box 1.14`:
+   - `route.rules` begins with `{ "action": "sniff" }` so protocol rules (`bittorrent` reject) match reliably.
+   - Blocks private CIDRs (`ip_is_private`) and Tailscale CGNAT (`100.64.0.0/10`) by default unless `allowTailnet: true` is explicitly enabled.
+   - `experimental.clash_api` (random bearer secret) enabled by default; `experimental.v2ray_api` is opt-in only because official `SagerNet/sing-box` release binaries are compiled without `with_v2ray_api`.
+5. `sing-box.service` + `proxy-manager-heartbeat.timer` (60s telemetry + decoy TLS expiry check + optional `realm` pull sync).
+6. Callback (`POST /api/hosts/setup-callback/:token`) that saves Reality credentials and auto-creates the Clash node in Proxy Manager.
+
+---
+
+## 2.5. Full Automation: Port Forwarding (`realm`), Safe Upgrade, Auto-Heal & Alerting
+
+Managed under **Auto-Ops & Relay**:
+- **Zero-Copy Port Forwarding (`realm`)**: Define `(entryHost:listenPort -> targetHost:remotePort)` TCP+UDP relays with custom `realmConfigPath` support (e.g. `/usr/local/etc/realm/realm.toml`). Sync via agent pull (`GET /api/hosts/agent/forwards`) or one-click SSH push (`POST /api/forwards/host/:hostId/sync-ssh`). Active relays automatically wire multi-hop edges into the Live Node Topology Map.
+- **Safe Atomic Binary Upgrade (`sing-box` / `mihomo`)**: Polls official GitHub Releases and runs a pre-flight `new-bin check -c /etc/sing-box/config.json` **before** swapping binaries, backing up `.bak` and rolling back automatically if `systemctl restart` fails.
+- **Proactive Alerting (`ntfy` / Telegram / Webhook)**: Encrypted credentials (AES-256-GCM) with cooldown protection for host offline, Reality decoy TLS cert expiring soon (`decoyCertDaysLeft`), and high disk usage.
+- **Opt-In SSH Auto-Heal**: Automatically restarts unhealthy `sing-box` / `realm` services after consecutive heartbeat failures (with per-host toggle & cooldown).
+- **Upstream Subscription Auto-Sync**: Periodic cron poller + manual **Sync Now** for upstream `Plane` subscriptions.
 
 ---
 

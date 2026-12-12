@@ -9,6 +9,8 @@ import { Sub, SubDocument } from 'src/schema/sub.schema';
 import { Line, LineDocument, UptimeBucket } from './line.schema';
 import { Announcement, AnnouncementDocument } from './announcement.schema';
 import { UptimeCheck, UptimeCheckDocument } from './uptime-check.schema';
+import { PortForward, PortForwardDocument } from 'src/modules/automation/port-forward.schema';
+import { AutomationService } from 'src/modules/automation/automation.service';
 import { ControllerApiService } from 'src/modules/hosts/controller-api.service';
 import { TelemetryService } from 'src/modules/telemetry/telemetry.service';
 import { getAppConfig } from 'src/common/config.util';
@@ -82,8 +84,10 @@ export class AutoOpsService implements OnModuleInit, OnModuleDestroy {
     @InjectModel(Line.name) private readonly lineModel: Model<LineDocument>,
     @InjectModel(Announcement.name) private readonly announcementModel: Model<AnnouncementDocument>,
     @InjectModel(UptimeCheck.name) private readonly uptimeModel: Model<UptimeCheckDocument>,
+    @InjectModel(PortForward.name) private readonly forwardModel: Model<PortForwardDocument>,
     private readonly controllerApi: ControllerApiService,
     private readonly telemetry: TelemetryService,
+    private readonly automation: AutomationService,
   ) {}
 
   async onModuleInit() {
@@ -272,13 +276,61 @@ export class AutoOpsService implements OnModuleInit, OnModuleDestroy {
             ? 'degraded'
             : 'online';
 
-        if (nextStatus === 'online') onlineCount++;
-        else if (nextStatus === 'degraded') {
+        if (nextStatus === 'online') {
+          onlineCount++;
+          if (linkedHost && (linkedHost.consecutiveFailures || 0) > 0) {
+            await this.hostModel
+              .updateOne({ _id: linkedHost._id }, { $set: { consecutiveFailures: 0 } })
+              .exec();
+          }
+          const autoCfg = await this.automation.getOrCreateConfig();
+          const certDays = linkedHost?.lastStatus?.decoyCertDaysLeft;
+          if (
+            typeof certDays === 'number' &&
+            certDays >= 0 &&
+            certDays <= (autoCfg.decoyCertWarnDays || 14)
+          ) {
+            this.pushEvent('warn', line.name, `Reality decoy TLS cert expires in ${certDays}d`);
+            void this.automation.sendAlert(
+              `cert:${line.name}`,
+              `Decoy TLS Cert Expiring: ${line.name}`,
+              `Reality decoy domain TLS certificate expires in ${certDays} day(s). Check Caddy / ACME renewal.`,
+              certDays <= 3 ? 'urgent' : 'high',
+            );
+          }
+          if ((linkedHost?.lastStatus?.diskPercent || 0) >= (autoCfg.diskWarnPercent || 90)) {
+            void this.automation.sendAlert(
+              `disk:${line.name}`,
+              `High Disk Usage: ${line.name}`,
+              `Root disk is at ${linkedHost?.lastStatus?.diskPercent}%`,
+              'high',
+            );
+          }
+        } else if (nextStatus === 'degraded') {
           degradedCount++;
           this.pushEvent('warn', line.name, `Degraded health (${latencyMs}ms)`);
         } else {
           offlineCount++;
           this.pushEvent('critical', line.name, `Probe failed: ${errorMsg || 'unreachable'}`);
+          if (linkedHost) {
+            const nextFails = (linkedHost.consecutiveFailures || 0) + 1;
+            await this.hostModel
+              .updateOne({ _id: linkedHost._id }, { $set: { consecutiveFailures: nextFails } })
+              .exec();
+            const autoCfg = await this.automation.getOrCreateConfig();
+            if (nextFails >= (autoCfg.autoHealAfterFailures || 3)) {
+              void this.automation.sendAlert(
+                `offline:${linkedHost.name}`,
+                `Host Offline: ${linkedHost.name}`,
+                `Failed ${nextFails} consecutive checks (${errorMsg || 'unreachable'}).`,
+                'urgent',
+              );
+              if (autoCfg.autoHealEnabled && linkedHost.autoHeal) {
+                this.pushEvent('info', linkedHost.name, 'Triggering SSH Auto-Heal restart...');
+                void this.automation.healHost(String(linkedHost._id), `offline-${nextFails}x`);
+              }
+            }
+          }
         }
 
         await this.lineModel
@@ -338,7 +390,7 @@ export class AutoOpsService implements OnModuleInit, OnModuleDestroy {
    * Clients/Subs -> Control Plane / Relay Routers -> Egress Hosts & Lines
    */
   async getTopology() {
-    const [hosts, lines, subs, nodes] = await Promise.all([
+    const [hosts, lines, subs, nodes, forwards] = await Promise.all([
       this.hostModel.find().sort({ name: 1 }).lean().exec(),
       this.lineModel.find().sort({ sortOrder: 1, name: 1 }).lean().exec(),
       this.subModel
@@ -349,6 +401,7 @@ export class AutoOpsService implements OnModuleInit, OnModuleDestroy {
         .find({ deleted: { $ne: true } })
         .lean()
         .exec(),
+      this.forwardModel.find({ enabled: true }).lean().exec(),
     ]);
 
     const activeSubs = subs.filter((s) => s.enabled !== false);
@@ -480,9 +533,39 @@ export class AutoOpsService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
+    const wiredTargets = new Set<string>();
+    const hostIdSet = new Set(hosts.map((h) => String(h._id)));
+    for (const fwd of forwards) {
+      if (!hostIdSet.has(fwd.hostId) || !fwd.targetHostId || !hostIdSet.has(fwd.targetHostId)) {
+        continue;
+      }
+      const fromId = `host-${fwd.hostId}`;
+      const toId = `host-${fwd.targetHostId}`;
+      const targetLine = lineByHostId.get(fwd.targetHostId);
+      const targetHost = hosts.find((h) => String(h._id) === fwd.targetHostId);
+      const status: 'online' | 'degraded' | 'offline' =
+        targetLine?.status === 'offline' || !targetHost?.lastStatus?.online
+          ? 'offline'
+          : targetLine?.status === 'degraded'
+            ? 'degraded'
+            : 'online';
+      edges.push({
+        id: `e-fwd-${String(fwd._id)}`,
+        from: fromId,
+        to: toId,
+        status,
+        rateBps:
+          (targetHost?.lastStatus?.downloadRateBps || 0) +
+          (targetHost?.lastStatus?.uploadRateBps || 0),
+        latencyMs: targetLine?.latencyMs || 24,
+      });
+      wiredTargets.add(toId);
+    }
+
     for (let i = 0; i < egressHosts.length; i++) {
       const h = egressHosts[i];
       const nodeId = `host-${String(h._id)}`;
+      if (wiredTargets.has(nodeId)) continue;
       const linkedLine = lineByHostId.get(String(h._id));
       const st = h.lastStatus || ({} as any);
       const status: 'online' | 'degraded' | 'offline' =
@@ -492,7 +575,6 @@ export class AutoOpsService implements OnModuleInit, OnModuleDestroy {
             ? 'degraded'
             : 'online';
 
-      // Wire egress via relay when a relay exists, plus direct hub link for primary
       const parentId = relayIds.length > 0 ? relayIds[i % relayIds.length] : 'hub';
       edges.push({
         id: `e-${parentId}-${nodeId}`,

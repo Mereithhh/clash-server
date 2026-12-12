@@ -253,7 +253,7 @@ export class HostsController {
   @Post(':id/setup-package')
   async generateSetupPackage(
     @Param('id') id: string,
-    @Body() body: { panelBaseUrl?: string },
+    @Body() body: { panelBaseUrl?: string; mode?: 'full' | 'agent-only' },
     @Req() req: { protocol?: string; headers?: Record<string, string> },
   ) {
     const inferred =
@@ -262,7 +262,7 @@ export class HostsController {
       `${req.headers?.['x-forwarded-proto'] || req.protocol || 'http'}://${req.headers?.host || '127.0.0.1:3020'}`;
     return {
       status: 'success',
-      data: await this.hostSetup.generateSetupPackage(id, inferred),
+      data: await this.hostSetup.generateSetupPackage(id, inferred, body?.mode),
     };
   }
 
@@ -271,7 +271,7 @@ export class HostsController {
   @Post(':id/ssh-setup')
   async runSshSetup(
     @Param('id') id: string,
-    @Body() body: { panelBaseUrl?: string },
+    @Body() body: { panelBaseUrl?: string; mode?: 'full' | 'agent-only' },
     @Req() req: { protocol?: string; headers?: Record<string, string> },
   ) {
     const inferred =
@@ -280,7 +280,7 @@ export class HostsController {
       `${req.headers?.['x-forwarded-proto'] || req.protocol || 'http'}://${req.headers?.host || '127.0.0.1:3020'}`;
     return {
       status: 'success',
-      data: await this.hostSetup.runSshSetup(id, inferred),
+      data: await this.hostSetup.runSshSetup(id, inferred, body?.mode),
     };
   }
 }

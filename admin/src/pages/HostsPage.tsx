@@ -101,6 +101,7 @@ export function HostsPage({ isAdmin = true }: { isAdmin?: boolean }) {
 
   // Setup modal state
   const [setupHost, setSetupHost] = useState<HostItem | null>(null);
+  const [setupMode, setSetupMode] = useState<'agent-only' | 'full'>('agent-only');
   const [setupPkg, setSetupPkg] = useState<{
     oneLiner: string;
     scriptPreview: string;
@@ -229,12 +230,13 @@ export function HostsPage({ isAdmin = true }: { isAdmin?: boolean }) {
     }
   };
 
-  const openSetup = async (h: HostItem) => {
+  const openSetup = async (h: HostItem, mode: 'agent-only' | 'full' = 'agent-only') => {
     setSetupHost(h);
+    setSetupMode(mode);
     setSetupPkg(null);
     setSshLog('');
     try {
-      const pkg = await api.generateSetupPackage(h._id, window.location.origin);
+      const pkg = await api.generateSetupPackage(h._id, window.location.origin, mode);
       setSetupPkg(pkg);
     } catch (err) {
       push(`setup script generation failed: ${(err as Error).message}`, 'critical');
@@ -244,9 +246,9 @@ export function HostsPage({ isAdmin = true }: { isAdmin?: boolean }) {
   const handleRunSsh = async () => {
     if (!setupHost) return;
     setSshRunning(true);
-    setSshLog('connecting via SSH and running setup script...');
+    setSshLog(`connecting via SSH (${setupMode}) and running setup script...`);
     try {
-      const res = await api.runSshSetup(setupHost._id, window.location.origin);
+      const res = await api.runSshSetup(setupHost._id, window.location.origin, setupMode);
       setSshLog(
         `exit: ${res.ok ? 'OK' : 'FAILED'}\n\n--- STDOUT ---\n${res.stdout}\n${res.stderr ? `\n--- STDERR ---\n${res.stderr}` : ''}`,
       );
@@ -637,10 +639,26 @@ export function HostsPage({ isAdmin = true }: { isAdmin?: boolean }) {
           <div className="modal-panel wide" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <h3>
-                one-click setup · {setupHost.name} ({setupHost.address})
+                Host Setup · {setupHost.name} ({setupHost.address})
               </h3>
               <button className="btn sm" onClick={() => setSetupHost(null)}>
                 <X size={12} />
+              </button>
+            </div>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
+              <button
+                className="btn sm"
+                aria-pressed={setupMode === 'agent-only'}
+                onClick={() => void openSetup(setupHost, 'agent-only')}
+              >
+                Adopt Existing Host (Agent-Only, Zero Overwrite)
+              </button>
+              <button
+                className="btn sm"
+                aria-pressed={setupMode === 'full'}
+                onClick={() => void openSetup(setupHost, 'full')}
+              >
+                Fresh VPS Provision (sing-box 1.14 + BBR + Reality)
               </button>
             </div>
             {!setupPkg ? (

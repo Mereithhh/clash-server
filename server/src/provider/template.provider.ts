@@ -51,7 +51,7 @@ export class TemplateProvider {
     return this.nodeModel.findOne({ name });
   }
   async getTemplateById(id: string) {
-    return this.nodeModel.findOne({_id: id})
+    return this.nodeModel.findOne({ _id: id });
   }
   async createTemplateByName(name: string, dto: Partial<Template>) {
     return (await this.nodeModel.create({ ...dto, name })).save();

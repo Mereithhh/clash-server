@@ -8,5 +8,4 @@ export const ROLES_KEY = 'pm_roles';
  * Note: `readonly` API tokens are only allowed on GET endpoints when `readonly`
  * is explicitly included or when the endpoint allows `operator`/`admin` on GET.
  */
-export const Roles = (...roles: EffectiveRole[]) =>
-  SetMetadata(ROLES_KEY, roles);
+export const Roles = (...roles: EffectiveRole[]) => SetMetadata(ROLES_KEY, roles);

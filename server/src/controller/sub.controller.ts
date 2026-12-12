@@ -35,9 +35,7 @@ export class SubController {
 
   @UseGuards(AuthGuard)
   @Post()
-  async getSubLink(
-    @Body() body: { proxyId?: string; withCorp: boolean; subType: SubType },
-  ) {
+  async getSubLink(@Body() body: { proxyId?: string; withCorp: boolean; subType: SubType }) {
     const query: SubQuery = {
       subType: body.subType,
       proxyIds: body.proxyId ? [body.proxyId] : [],
@@ -109,10 +107,7 @@ export class SubController {
     if (body.trafficLimitBytes !== undefined)
       patch.trafficLimitBytes = Math.max(0, Number(body.trafficLimitBytes));
     if (body.trafficResetDay !== undefined)
-      patch.trafficResetDay = Math.min(
-        28,
-        Math.max(1, Number(body.trafficResetDay)),
-      );
+      patch.trafficResetDay = Math.min(28, Math.max(1, Number(body.trafficResetDay)));
     if (body.expireAt !== undefined)
       patch.expireAt = body.expireAt ? new Date(body.expireAt) : null;
     if (body.rateLimitMbps !== undefined)
@@ -163,6 +158,55 @@ export class SubController {
   }
 
   @UseGuards(AuthGuard)
+  @Post('validate-all')
+  async validateAllSubs() {
+    const subs = await this.subProvider.getAllCustomSub();
+    const results = [];
+    for (const s of subs) {
+      const gen = await this.subGenerationService.generateSubscription({
+        path: s.pathname,
+        skipQuotaCheck: true,
+      });
+      if (!gen.success || !gen.yamlString) {
+        results.push({
+          id: String((s as unknown as { _id: unknown })._id),
+          name: s.name || '(unnamed)',
+          valid: false,
+          clashValid: false,
+          singboxValid: false,
+          errors: [gen.error || 'generation failed'],
+        });
+        continue;
+      }
+      const [clashRes, sbRes] = await Promise.all([
+        this.validateService.validate(gen.yamlString),
+        this.singboxConvertService.convert(gen.yamlString),
+      ]);
+      results.push({
+        id: String((s as unknown as { _id: unknown })._id),
+        name: s.name || '(unnamed)',
+        valid: clashRes.valid && sbRes.success,
+        clashValid: clashRes.valid,
+        singboxValid: sbRes.success,
+        errors: [
+          ...clashRes.errors,
+          ...(sbRes.success ? [] : [`sing-box: ${sbRes.error || 'failed'}`]),
+        ],
+      });
+    }
+    const passed = results.filter((r) => r.valid).length;
+    return {
+      status: 'success',
+      data: {
+        total: results.length,
+        passed,
+        failed: results.length - passed,
+        results,
+      },
+    };
+  }
+
+  @UseGuards(AuthGuard)
   @Post('validate/:path')
   async validateSub(@Param('path') path: string) {
     const result = await this.subGenerationService.generateSubscription({
@@ -208,9 +252,7 @@ export class SubController {
     @Query('format') format?: string,
   ) {
     const clientIp =
-      (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
-      req.ip ||
-      '';
+      (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || '';
     const userAgent = String(req.headers['user-agent'] || '');
     const fmt = format === 'singbox' ? 'singbox' : 'clash';
 
@@ -246,9 +288,7 @@ export class SubController {
     }
 
     if (fmt === 'singbox') {
-      const convertResult = await this.singboxConvertService.convert(
-        result.yamlString!,
-      );
+      const convertResult = await this.singboxConvertService.convert(result.yamlString!);
       if (!convertResult.success) {
         res.json({ data: convertResult.error, status: 'fail' });
         return;
@@ -264,10 +304,7 @@ export class SubController {
         });
       }
       res.setHeader('Content-Type', 'application/json');
-      res.setHeader(
-        'Content-Disposition',
-        'attachment; filename=singbox.json',
-      );
+      res.setHeader('Content-Disposition', 'attachment; filename=singbox.json');
       res.send(convertResult.json);
       return;
     }

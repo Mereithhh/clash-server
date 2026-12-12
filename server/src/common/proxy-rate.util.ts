@@ -16,10 +16,7 @@ export function changeProxyRate(
   if (!target.clashRule) return target;
 
   let link = target.link as string | undefined;
-  const clashRule = (load(target.clashRule as string) || {}) as Record<
-    string,
-    unknown
-  >;
+  const clashRule = (load(target.clashRule as string) || {}) as Record<string, unknown>;
 
   if (upload) {
     const upVal = loadRate(upload);

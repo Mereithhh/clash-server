@@ -1,9 +1,8 @@
-
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 
 export type ConfigDocument = HydratedDocument<Config>;
-export type ConfigType = "urlTestConfig";
+export type ConfigType = 'urlTestConfig';
 @Schema()
 export class Config {
   @Prop()

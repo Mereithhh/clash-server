@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { MongooseModule } from '@nestjs/mongoose';
+import { existsSync } from 'fs';
 import { join } from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -18,15 +19,9 @@ import { Plane, PlaneSchema } from './schema/plane.schema';
 // v2 Schemas
 import { User, UserSchema } from './modules/auth/user.schema';
 import { ApiToken, ApiTokenSchema } from './modules/auth/api-token.schema';
-import {
-  ConfigLayer,
-  ConfigLayerSchema,
-} from './modules/config-layers/config-layer.schema';
+import { ConfigLayer, ConfigLayerSchema } from './modules/config-layers/config-layer.schema';
 import { Host, HostSchema } from './modules/hosts/host.schema';
-import {
-  SubAccessLog,
-  SubAccessLogSchema,
-} from './modules/telemetry/sub-access-log.schema';
+import { SubAccessLog, SubAccessLogSchema } from './modules/telemetry/sub-access-log.schema';
 import {
   TrafficSnapshot,
   TrafficSnapshotSchema,
@@ -83,8 +78,15 @@ import { PlaneController } from './controller/plane.controller';
       { name: TrafficSnapshot.name, schema: TrafficSnapshotSchema },
     ]),
     ServeStaticModule.forRoot({
-      rootPath: join(process.cwd(), 'admin'),
-      exclude: ['/api/(.*)'],
+      rootPath:
+        process.env.ADMIN_DIST_DIR ||
+        [
+          join(process.cwd(), 'admin'),
+          join(process.cwd(), 'admin', 'dist'),
+          join(process.cwd(), '..', 'admin', 'dist'),
+        ].find((dir) => existsSync(join(dir, 'index.html'))) ||
+        join(process.cwd(), 'admin'),
+      exclude: ['/api/{*path}'],
     }),
   ],
   controllers: [

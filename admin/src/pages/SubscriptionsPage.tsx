@@ -13,12 +13,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client';
 import { useToast } from '../components/ToastContext';
-import {
-  copyText,
-  formatBytes,
-  formatTimeShort,
-  generateUuidV4,
-} from '../utils/format';
+import { copyText, formatBytes, formatTimeShort, generateUuidV4 } from '../utils/format';
 
 interface SubItem {
   _id: string;
@@ -49,7 +44,7 @@ interface SubItem {
   lastClientUa?: string;
 }
 
-export function SubscriptionsPage() {
+export function SubscriptionsPage({ isAdmin = true }: { isAdmin?: boolean }) {
   const { push } = useToast();
   const [subs, setSubs] = useState<SubItem[]>([]);
   const [templates, setTemplates] = useState<Array<{ _id: string; name: string }>>([]);
@@ -58,6 +53,10 @@ export function SubscriptionsPage() {
   const [filter, setFilter] = useState<'all' | 'active' | 'inactive' | 'limited'>('all');
   const [search, setSearch] = useState('');
   const [validating, setValidating] = useState<Record<string, boolean>>({});
+  const [batchValidating, setBatchValidating] = useState(false);
+  const [batchResults, setBatchResults] = useState<
+    Record<string, { valid: boolean; errors: string[] }>
+  >({});
   const [qrUrl, setQrUrl] = useState<{ title: string; img: string; link: string } | null>(null);
 
   // Edit/Create modal
@@ -105,10 +104,7 @@ export function SubscriptionsPage() {
     void load();
   }, [load]);
 
-  const tplNameById = useMemo(
-    () => new Map(templates.map((t) => [t._id, t.name])),
-    [templates],
-  );
+  const tplNameById = useMemo(() => new Map(templates.map((t) => [t._id, t.name])), [templates]);
 
   const filteredSubs = useMemo(() => {
     const thirtyDaysAgo = Date.now() - 30 * 86400 * 1000;
@@ -121,8 +117,7 @@ export function SubscriptionsPage() {
       );
       if (filter === 'active') return active30d;
       if (filter === 'inactive') return !active30d;
-      if (filter === 'limited')
-        return s.enabled === false || (s.trafficLimitBytes || 0) > 0;
+      if (filter === 'limited') return s.enabled === false || (s.trafficLimitBytes || 0) > 0;
       return true;
     });
   }, [subs, filter, search]);
@@ -232,6 +227,32 @@ export function SubscriptionsPage() {
             {filteredSubs.length} / {subs.length} shown · Subscription-Userinfo header enabled
           </span>
           <button
+            className="btn sm"
+            disabled={batchValidating}
+            onClick={async () => {
+              setBatchValidating(true);
+              try {
+                const res = await api.validateAllSubs();
+                const map: Record<string, { valid: boolean; errors: string[] }> = {};
+                for (const r of res.results || []) {
+                  map[r.id] = { valid: r.valid, errors: r.errors || [] };
+                }
+                setBatchResults(map);
+                push(
+                  `dual-core batch check: ${res.passed}/${res.total} passed`,
+                  res.failed === 0 ? 'good' : 'critical',
+                );
+              } catch (err) {
+                push(`batch validate failed: ${(err as Error).message}`, 'critical');
+              } finally {
+                setBatchValidating(false);
+              }
+            }}
+          >
+            <CheckCircle2 size={11} />
+            {batchValidating ? 'validating all...' : 'validate all'}
+          </button>
+          <button
             className="btn primary sm"
             onClick={() =>
               setEditModal({
@@ -310,6 +331,15 @@ export function SubscriptionsPage() {
                             uuid
                           </span>
                         )}
+                        {batchResults[s._id] && (
+                          <span
+                            className={`tag ${batchResults[s._id].valid ? 'good' : 'critical'}`}
+                            style={{ marginLeft: 6 }}
+                            title={batchResults[s._id].errors.join('; ')}
+                          >
+                            {batchResults[s._id].valid ? '2x ok' : '2x fail'}
+                          </span>
+                        )}
                       </td>
                       <td>
                         {s.enabled === false ? (
@@ -338,7 +368,7 @@ export function SubscriptionsPage() {
                           <div
                             className="dim"
                             style={{
-                              maxWidth: 160,
+                              maxWidth: 130,
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap',
@@ -349,7 +379,7 @@ export function SubscriptionsPage() {
                         )}
                       </td>
                       <td>
-                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', gap: 3, flexWrap: 'nowrap' }}>
                           <button
                             className="btn sm"
                             onClick={async () => {
@@ -385,10 +415,7 @@ export function SubscriptionsPage() {
                             <CheckCircle2 size={11} />
                             {validating[s._id] ? '...' : 'verify'}
                           </button>
-                          <button
-                            className="btn primary sm"
-                            onClick={() => openQuota(s)}
-                          >
+                          <button className="btn primary sm" onClick={() => openQuota(s)}>
                             <Gauge size={11} />
                             quota
                           </button>
@@ -462,9 +489,7 @@ export function SubscriptionsPage() {
                   type="number"
                   step="1"
                   value={quotaModal.limitGb}
-                  onChange={(e) =>
-                    setQuotaModal({ ...quotaModal, limitGb: e.target.value })
-                  }
+                  onChange={(e) => setQuotaModal({ ...quotaModal, limitGb: e.target.value })}
                 />
               </div>
               <div className="field col-4">
@@ -514,9 +539,7 @@ export function SubscriptionsPage() {
                   className="input"
                   type="date"
                   value={quotaModal.expireDate}
-                  onChange={(e) =>
-                    setQuotaModal({ ...quotaModal, expireDate: e.target.value })
-                  }
+                  onChange={(e) => setQuotaModal({ ...quotaModal, expireDate: e.target.value })}
                 />
               </div>
               <div className="field col-12">
@@ -526,15 +549,11 @@ export function SubscriptionsPage() {
                     className="input"
                     value={quotaModal.userUuid}
                     placeholder="leave empty to use shared node UUID"
-                    onChange={(e) =>
-                      setQuotaModal({ ...quotaModal, userUuid: e.target.value })
-                    }
+                    onChange={(e) => setQuotaModal({ ...quotaModal, userUuid: e.target.value })}
                   />
                   <button
                     className="btn"
-                    onClick={() =>
-                      setQuotaModal({ ...quotaModal, userUuid: generateUuidV4() })
-                    }
+                    onClick={() => setQuotaModal({ ...quotaModal, userUuid: generateUuidV4() })}
                   >
                     generate
                   </button>
@@ -563,24 +582,26 @@ export function SubscriptionsPage() {
                 <RotateCcw size={11} />
                 reset traffic usage
               </button>
-              <button
-                className="btn danger sm"
-                onClick={async () => {
-                  if (
-                    !confirm(
-                      'Rotate subscription pathname? Old subscription link will immediately stop working.',
+              {isAdmin && (
+                <button
+                  className="btn danger sm"
+                  onClick={async () => {
+                    if (
+                      !confirm(
+                        'Rotate subscription pathname? Old subscription link will immediately stop working.',
+                      )
                     )
-                  )
-                    return;
-                  await api.rotateSubPath(quotaModal.sub._id);
-                  push('rotated subscription pathname', 'good');
-                  setQuotaModal(null);
-                  await load();
-                }}
-              >
-                <ShieldAlert size={11} />
-                revoke & rotate link
-              </button>
+                      return;
+                    await api.rotateSubPath(quotaModal.sub._id);
+                    push('rotated subscription pathname', 'good');
+                    setQuotaModal(null);
+                    await load();
+                  }}
+                >
+                  <ShieldAlert size={11} />
+                  revoke & rotate link
+                </button>
+              )}
             </div>
 
             <div className="modal-foot">
@@ -611,9 +632,7 @@ export function SubscriptionsPage() {
                 <input
                   className="input"
                   value={editModal.name}
-                  onChange={(e) =>
-                    setEditModal({ ...editModal, name: e.target.value })
-                  }
+                  onChange={(e) => setEditModal({ ...editModal, name: e.target.value })}
                 />
               </div>
               <div className="field col-3">
@@ -621,9 +640,7 @@ export function SubscriptionsPage() {
                 <select
                   className="select"
                   value={editModal.subType}
-                  onChange={(e) =>
-                    setEditModal({ ...editModal, subType: e.target.value as any })
-                  }
+                  onChange={(e) => setEditModal({ ...editModal, subType: e.target.value as any })}
                 >
                   <option value="custom">custom</option>
                   <option value="all">all nodes</option>
@@ -634,9 +651,7 @@ export function SubscriptionsPage() {
                 <select
                   className="select"
                   value={editModal.templateId}
-                  onChange={(e) =>
-                    setEditModal({ ...editModal, templateId: e.target.value })
-                  }
+                  onChange={(e) => setEditModal({ ...editModal, templateId: e.target.value })}
                 >
                   {templates.map((t) => (
                     <option key={t._id} value={t._id}>
@@ -700,7 +715,15 @@ export function SubscriptionsPage() {
               {editModal.subType === 'custom' && (
                 <div className="field col-12">
                   <label>explicit nodes ({editModal.proxyIds.length} selected)</label>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, maxHeight: 140, overflowY: 'auto' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: 4,
+                      maxHeight: 140,
+                      overflowY: 'auto',
+                    }}
+                  >
                     {nodes.map((n) => {
                       const active = editModal.proxyIds.includes(n._id);
                       return (

@@ -1,16 +1,18 @@
 import { Model } from 'mongoose';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Config, ConfigType } from 'src/schema/config.schema';
+import { Config, type ConfigType } from 'src/schema/config.schema';
 @Injectable()
 export class ConfigProvider {
-  constructor(@InjectModel(Config.name) private nodeModel: Model<Config>) {this.init() }
+  constructor(@InjectModel(Config.name) private nodeModel: Model<Config>) {
+    this.init();
+  }
 
   async init() {
-    const urlTestConfig = await this.getByType("urlTestConfig");
+    const urlTestConfig = await this.getByType('urlTestConfig');
     if (!urlTestConfig) {
       await this.create({
-        type: "urlTestConfig",
+        type: 'urlTestConfig',
         interval: 60 * 3,
         tolerance: 20,
       });

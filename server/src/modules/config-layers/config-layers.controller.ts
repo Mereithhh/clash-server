@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { AuthGuard } from 'src/modules/auth/auth.guard';
 import { ConfigLayersService } from './config-layers.service';
 import { TemplateProvider } from 'src/provider/template.provider';
@@ -41,10 +32,7 @@ export class ConfigLayersController {
   }
 
   @Put('layers/:id')
-  async updateLayer(
-    @Param('id') id: string,
-    @Body() body: Partial<ConfigLayer>,
-  ) {
+  async updateLayer(@Param('id') id: string, @Body() body: Partial<ConfigLayer>) {
     return {
       status: 'success',
       data: await this.configLayersService.updateLayer(id, body),
@@ -86,9 +74,7 @@ export class ConfigLayersController {
   }
 
   @Post('template/route-test')
-  async routeTest(
-    @Body() body: { templateId?: string; yamlString?: string; urls: string[] },
-  ) {
+  async routeTest(@Body() body: { templateId?: string; yamlString?: string; urls: string[] }) {
     return {
       data: await this.configLayersService.testRoutes(body, body.urls || []),
       status: 'success',
@@ -114,9 +100,7 @@ export class ConfigLayersController {
   @Post('template')
   async create(@Body() body: Partial<Template>) {
     if (body.mode === 'layered' && !body.content) {
-      const composed = await this.configLayersService.resolveTemplateYaml(
-        body as Template,
-      );
+      const composed = await this.configLayersService.resolveTemplateYaml(body as Template);
       body.content = composed.yamlString;
     }
     return {

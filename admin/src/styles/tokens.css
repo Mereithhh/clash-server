@@ -42,7 +42,8 @@
   --warn: #ff9830;
   --critical: #f2495c;
 
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC",
+    sans-serif;
   --mono: ui-monospace, "Geist Mono", "Berkeley Mono", "SF Mono", "JetBrains Mono", Menlo, monospace;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --r: 2px;
@@ -74,8 +75,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   background-color: var(--plane);
-  background-image:
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+  background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
   background-size: 32px 32px;
   background-position: -1px -1px;
@@ -223,10 +223,18 @@ body {
   flex-shrink: 0;
 }
 
-.dot.good { background: var(--good); }
-.dot.warn { background: var(--warn); }
-.dot.critical { background: var(--critical); }
-.dot.muted { background: var(--ink-3); }
+.dot.good {
+  background: var(--good);
+}
+.dot.warn {
+  background: var(--warn);
+}
+.dot.critical {
+  background: var(--critical);
+}
+.dot.muted {
+  background: var(--ink-3);
+}
 
 .main-area {
   min-width: 0;
@@ -366,11 +374,42 @@ body {
   gap: 12px;
 }
 
-.col-3 { grid-column: span 3; }
-.col-4 { grid-column: span 4; }
-.col-6 { grid-column: span 6; }
-.col-8 { grid-column: span 8; }
-.col-12 { grid-column: span 12; }
+.col-1 {
+  grid-column: span 1;
+}
+.col-2 {
+  grid-column: span 2;
+}
+.col-3 {
+  grid-column: span 3;
+}
+.col-4 {
+  grid-column: span 4;
+}
+.col-5 {
+  grid-column: span 5;
+}
+.col-6 {
+  grid-column: span 6;
+}
+.col-7 {
+  grid-column: span 7;
+}
+.col-8 {
+  grid-column: span 8;
+}
+.col-9 {
+  grid-column: span 9;
+}
+.col-10 {
+  grid-column: span 10;
+}
+.col-11 {
+  grid-column: span 11;
+}
+.col-12 {
+  grid-column: span 12;
+}
 
 /* ── KPI Strip ── */
 .kpi-val {
@@ -539,10 +578,22 @@ table.data td.num {
   white-space: nowrap;
 }
 
-.tag.good { color: var(--good); border-color: #73bf6944; }
-.tag.warn { color: var(--warn); border-color: #ff983044; }
-.tag.critical { color: var(--critical); border-color: #f2495c44; }
-.tag.accent { color: var(--accent); border-color: var(--accent-dim); }
+.tag.good {
+  color: var(--good);
+  border-color: #73bf6944;
+}
+.tag.warn {
+  color: var(--warn);
+  border-color: #ff983044;
+}
+.tag.critical {
+  color: var(--critical);
+  border-color: #f2495c44;
+}
+.tag.accent {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
 
 /* ── Quota Waterline Bars (Dark-Dashboard spec) ── */
 .caphead,
@@ -763,8 +814,12 @@ table.data td.num {
   min-width: 220px;
 }
 
-.toast.good { border-left-color: var(--good); }
-.toast.critical { border-left-color: var(--critical); }
+.toast.good {
+  border-left-color: var(--good);
+}
+.toast.critical {
+  border-left-color: var(--critical);
+}
 
 /* ── Responsive ── */
 .mobile-toggle {
@@ -787,10 +842,17 @@ table.data td.num {
   .mobile-toggle {
     display: inline-flex;
   }
+  .col-1,
+  .col-2,
   .col-3,
   .col-4,
+  .col-5,
   .col-6,
-  .col-8 {
+  .col-7,
+  .col-8,
+  .col-9,
+  .col-10,
+  .col-11 {
     grid-column: span 12;
   }
   .caphead,

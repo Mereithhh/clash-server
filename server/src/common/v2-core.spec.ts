@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import {
   decryptSecret,
   encryptSecret,
@@ -16,10 +17,7 @@ import * as yaml from 'js-yaml';
 describe('crypto.util', () => {
   it('signs and verifies HMAC tokens with purpose check', () => {
     const secret = 'test-secret-key';
-    const token = signToken(
-      { sub: 'admin', purpose: 'auth', exp: Date.now() + 60_000 },
-      secret,
-    );
+    const token = signToken({ sub: 'admin', purpose: 'auth', exp: Date.now() + 60_000 }, secret);
     const verified = verifyToken(token, secret, 'auth');
     expect(verified?.sub).toBe('admin');
     expect(verifyToken(token, secret, 'setup')).toBeNull();
@@ -45,9 +43,9 @@ describe('crypto.util', () => {
   });
 
   it('redacts MongoDB passwords from connection strings', () => {
-    expect(
-      redactMongoUrl('mongodb://user:p@ssw0rd@mongo.db:27017/clash-server'),
-    ).toBe('mongodb://user:***@mongo.db:27017/clash-server');
+    expect(redactMongoUrl('mongodb://user:p@ssw0rd@mongo.db:27017/clash-server')).toBe(
+      'mongodb://user:***@mongo.db:27017/clash-server',
+    );
     expect(makeRandomString(32)).toHaveLength(32);
   });
 });
@@ -80,11 +78,7 @@ describe('layer-composer', () => {
           kind: 'rules',
           position: 'append',
           priority: 50,
-          rules: [
-            'GEOSITE,category-ai-!cn,AI',
-            'GEOSITE,cn,DIRECT',
-            'MATCH,PROXY',
-          ],
+          rules: ['GEOSITE,category-ai-!cn,AI', 'GEOSITE,cn,DIRECT', 'MATCH,PROXY'],
         },
       ],
       extraRulesPrepend: ['DOMAIN-SUFFIX,corp.example.com,CorpEgress'],
@@ -118,19 +112,11 @@ rules:
 `;
 
   it('matches tailnet CIDR, domain suffix, geosite hints, and fallback', () => {
-    expect(simulateRoute(sampleYaml, 'http://100.64.0.8:41889').target).toBe(
-      'TailscaleEgressSG',
-    );
-    expect(simulateRoute(sampleYaml, 'https://app.corp.example.com/').target).toBe(
-      'DevSGEgress',
-    );
+    expect(simulateRoute(sampleYaml, 'http://100.64.0.8:41889').target).toBe('TailscaleEgressSG');
+    expect(simulateRoute(sampleYaml, 'https://app.corp.example.com/').target).toBe('DevSGEgress');
     expect(simulateRoute(sampleYaml, 'https://claude.ai/').target).toBe('AI');
-    expect(simulateRoute(sampleYaml, 'https://www.baidu.com/').target).toBe(
-      'DIRECT',
-    );
-    expect(simulateRoute(sampleYaml, 'https://unknown-site.io/').target).toBe(
-      'PROXY',
-    );
+    expect(simulateRoute(sampleYaml, 'https://www.baidu.com/').target).toBe('DIRECT');
+    expect(simulateRoute(sampleYaml, 'https://unknown-site.io/').target).toBe('PROXY');
   });
 });
 

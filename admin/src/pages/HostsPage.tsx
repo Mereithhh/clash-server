@@ -91,7 +91,7 @@ const EMPTY_FORM = {
   enableBbr: true,
 };
 
-export function HostsPage() {
+export function HostsPage({ isAdmin = true }: { isAdmin?: boolean }) {
   const { push } = useToast();
   const [hosts, setHosts] = useState<HostItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -254,7 +254,7 @@ export function HostsPage() {
         push(`SSH setup completed on ${setupHost.name}`, 'good');
         await load();
       } else {
-        push(`SSH setup returned error`, 'critical');
+        push('SSH setup returned error', 'critical');
       }
     } catch (err) {
       setSshLog(`SSH error: ${(err as Error).message}`);
@@ -347,17 +347,20 @@ export function HostsPage() {
             <Radio size={11} />
             probe all
           </button>
-          <button className="btn primary sm" onClick={openCreate}>
-            <Plus size={11} />
-            add host
-          </button>
+          {isAdmin && (
+            <button className="btn primary sm" onClick={openCreate}>
+              <Plus size={11} />
+              add host
+            </button>
+          )}
         </div>
 
         {loading && hosts.length === 0 ? (
           <div className="empty-box">loading hosts...</div>
         ) : hosts.length === 0 ? (
           <div className="empty-box">
-            no hosts yet — add your VPS or OpenWrt/mihomo router to connect its Clash/sing-box API or run one-click setup
+            no hosts yet — add your VPS or OpenWrt/mihomo router to connect its Clash/sing-box API
+            or run one-click setup
           </div>
         ) : (
           <div className="grid-12">
@@ -377,35 +380,33 @@ export function HostsPage() {
                         probe
                       </button>
                       {h.controllerUrl && (
-                        <button
-                          className="btn sm"
-                          onClick={() => void openInspector(h)}
-                        >
+                        <button className="btn sm" onClick={() => void openInspector(h)}>
                           <Server size={11} />
                           api
                         </button>
                       )}
-                      <button
-                        className="btn primary sm"
-                        onClick={() => void openSetup(h)}
-                      >
-                        <Terminal size={11} />
-                        setup
-                      </button>
-                      <button className="btn sm" onClick={() => openEdit(h)}>
-                        edit
-                      </button>
-                      <button
-                        className="btn danger sm"
-                        onClick={async () => {
-                          if (!confirm(`Delete host ${h.name}?`)) return;
-                          await api.deleteHost(h._id);
-                          await load();
-                          push(`deleted ${h.name}`, 'good');
-                        }}
-                      >
-                        <Trash2 size={11} />
-                      </button>
+                      {isAdmin && (
+                        <>
+                          <button className="btn primary sm" onClick={() => void openSetup(h)}>
+                            <Terminal size={11} />
+                            setup
+                          </button>
+                          <button className="btn sm" onClick={() => openEdit(h)}>
+                            edit
+                          </button>
+                          <button
+                            className="btn danger sm"
+                            onClick={async () => {
+                              if (!confirm(`Delete host ${h.name}?`)) return;
+                              await api.deleteHost(h._id);
+                              await load();
+                              push(`deleted ${h.name}`, 'good');
+                            }}
+                          >
+                            <Trash2 size={11} />
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -438,8 +439,7 @@ export function HostsPage() {
                     <div>
                       <div className="lbl">throughput</div>
                       <div>
-                        ↓ {formatRateBps(st.downloadRateBps)} · ↑{' '}
-                        {formatRateBps(st.uploadRateBps)}
+                        ↓ {formatRateBps(st.downloadRateBps)} · ↑ {formatRateBps(st.uploadRateBps)}
                       </div>
                     </div>
                   </div>
@@ -455,23 +455,17 @@ export function HostsPage() {
                       flexWrap: 'wrap',
                     }}
                   >
-                    <span>
-                      mem:{' '}
-                      {st.memTotalMb
-                        ? `${st.memUsedMb}/${st.memTotalMb} MB`
-                        : '·'}
-                    </span>
+                    <span>mem: {st.memTotalMb ? `${st.memUsedMb}/${st.memTotalMb} MB` : '·'}</span>
                     <span>disk: {st.diskPercent != null ? `${st.diskPercent}%` : '·'}</span>
                     <span>load: {st.load1 ?? '·'}</span>
                     <span>up: {formatUptime(st.uptimeSec)}</span>
                     <span>
-                      total: {formatBytes((st.totalUploadBytes || 0) + (st.totalDownloadBytes || 0))}
+                      total:{' '}
+                      {formatBytes((st.totalUploadBytes || 0) + (st.totalDownloadBytes || 0))}
                     </span>
                     <span style={{ marginLeft: 'auto' }}>
                       {st.error ? (
-                        <span style={{ color: 'var(--critical)' }}>
-                          {st.error.slice(0, 48)}
-                        </span>
+                        <span style={{ color: 'var(--critical)' }}>{st.error.slice(0, 48)}</span>
                       ) : (
                         `checked ${formatTimeShort(st.checkedAt)}`
                       )}
@@ -517,9 +511,7 @@ export function HostsPage() {
                 <select
                   className="select"
                   value={form.engine}
-                  onChange={(e) =>
-                    setForm({ ...form, engine: e.target.value as any })
-                  }
+                  onChange={(e) => setForm({ ...form, engine: e.target.value as any })}
                 >
                   <option value="sing-box">sing-box</option>
                   <option value="mihomo">mihomo / clash</option>
@@ -540,9 +532,7 @@ export function HostsPage() {
                   className="input"
                   type="number"
                   value={form.sshPort}
-                  onChange={(e) =>
-                    setForm({ ...form, sshPort: Number(e.target.value) })
-                  }
+                  onChange={(e) => setForm({ ...form, sshPort: Number(e.target.value) })}
                 />
               </div>
               <div className="field col-3">
@@ -550,9 +540,7 @@ export function HostsPage() {
                 <select
                   className="select"
                   value={form.role}
-                  onChange={(e) =>
-                    setForm({ ...form, role: e.target.value as any })
-                  }
+                  onChange={(e) => setForm({ ...form, role: e.target.value as any })}
                 >
                   <option value="egress">egress</option>
                   <option value="relay">relay</option>
@@ -566,9 +554,7 @@ export function HostsPage() {
                   className="input"
                   value={form.controllerUrl}
                   placeholder="http://100.64.0.1:9090"
-                  onChange={(e) =>
-                    setForm({ ...form, controllerUrl: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, controllerUrl: e.target.value })}
                 />
               </div>
               <div className="field col-6">
@@ -578,9 +564,7 @@ export function HostsPage() {
                   type="password"
                   value={form.controllerSecret}
                   placeholder={editId ? '(leave blank to keep existing)' : 'secret'}
-                  onChange={(e) =>
-                    setForm({ ...form, controllerSecret: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, controllerSecret: e.target.value })}
                 />
               </div>
               <div className="field col-4">
@@ -589,9 +573,7 @@ export function HostsPage() {
                   className="input"
                   type="number"
                   value={form.listenPort}
-                  onChange={(e) =>
-                    setForm({ ...form, listenPort: Number(e.target.value) })
-                  }
+                  onChange={(e) => setForm({ ...form, listenPort: Number(e.target.value) })}
                 />
               </div>
               <div className="field col-4">
@@ -623,9 +605,7 @@ export function HostsPage() {
                 <input
                   type="checkbox"
                   checked={form.blockPrivateIp}
-                  onChange={(e) =>
-                    setForm({ ...form, blockPrivateIp: e.target.checked })
-                  }
+                  onChange={(e) => setForm({ ...form, blockPrivateIp: e.target.checked })}
                 />
                 block private / tailnet IPs on public inbound
               </label>
@@ -633,9 +613,7 @@ export function HostsPage() {
                 <input
                   type="checkbox"
                   checked={form.enableBbr}
-                  onChange={(e) =>
-                    setForm({ ...form, enableBbr: e.target.checked })
-                  }
+                  onChange={(e) => setForm({ ...form, enableBbr: e.target.checked })}
                 />
                 enable BBR + fq tuning
               </label>
@@ -655,12 +633,11 @@ export function HostsPage() {
       {/* One-Click Machine Setup Modal */}
       {setupHost && (
         <div className="modal-backdrop" onClick={() => setSetupHost(null)}>
-          <div
-            className="modal-panel wide"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="modal-panel wide" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
-              <h3>one-click setup · {setupHost.name} ({setupHost.address})</h3>
+              <h3>
+                one-click setup · {setupHost.name} ({setupHost.address})
+              </h3>
               <button className="btn sm" onClick={() => setSetupHost(null)}>
                 <X size={12} />
               </button>
@@ -670,7 +647,9 @@ export function HostsPage() {
             ) : (
               <div>
                 <div className="field">
-                  <label>one-line install command (expires {formatTimeShort(setupPkg.expiresAt)})</label>
+                  <label>
+                    one-line install command (expires {formatTimeShort(setupPkg.expiresAt)})
+                  </label>
                   <div style={{ display: 'flex', gap: 6 }}>
                     <input className="input" readOnly value={setupPkg.oneLiner} />
                     <button
@@ -695,7 +674,8 @@ export function HostsPage() {
                 </div>
                 <div className="field">
                   <label>
-                    idempotent bash script preview (BBR + sing-box 1.14 + Reality keygen + clash_api + v2ray_api + 60s heartbeat + auto-node callback)
+                    idempotent bash script preview (BBR + sing-box 1.14 + Reality keygen + clash_api
+                    + v2ray_api + 60s heartbeat + auto-node callback)
                   </label>
                   <div className="code-box">{setupPkg.scriptPreview}</div>
                 </div>
@@ -716,10 +696,7 @@ export function HostsPage() {
       {/* Direct sing-box / Clash API Inspector Modal */}
       {inspectHost && (
         <div className="modal-backdrop" onClick={() => setInspectHost(null)}>
-          <div
-            className="modal-panel wide"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="modal-panel wide" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <h3>
                 controller api · {inspectHost.name} ({inspectHost.controllerUrl})
@@ -748,10 +725,7 @@ export function HostsPage() {
                 >
                   reload config
                 </button>
-                <button
-                  className="btn sm"
-                  onClick={() => void loadInspectorData(inspectHost)}
-                >
+                <button className="btn sm" onClick={() => void loadInspectorData(inspectHost)}>
                   <RefreshCw size={11} />
                 </button>
                 <button className="btn sm" onClick={() => setInspectHost(null)}>
@@ -795,16 +769,11 @@ export function HostsPage() {
                         {(g.all || []).map((member: string) => {
                           const active = g.now === member;
                           return (
-                            <div
-                              key={member}
-                              style={{ display: 'inline-flex', gap: 2 }}
-                            >
+                            <div key={member} style={{ display: 'inline-flex', gap: 2 }}>
                               <button
                                 className="btn sm"
                                 aria-pressed={active}
-                                onClick={() =>
-                                  void handleSelectProxy(g.name, member)
-                                }
+                                onClick={() => void handleSelectProxy(g.name, member)}
                               >
                                 {member}
                                 {delays[member] ? ` (${delays[member]})` : ''}
@@ -835,8 +804,7 @@ export function HostsPage() {
                   }}
                 >
                   total ↓ {formatBytes(connsData.downloadTotal)} · ↑{' '}
-                  {formatBytes(connsData.uploadTotal)} ·{' '}
-                  {connsData.connections.length} active
+                  {formatBytes(connsData.uploadTotal)} · {connsData.connections.length} active
                 </div>
                 <div className="tbl-wrap" style={{ maxHeight: 420 }}>
                   <table className="data">

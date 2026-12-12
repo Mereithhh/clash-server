@@ -16,10 +16,11 @@ export class ValidateService {
 
   constructor() {
     const candidates = [
+      process.env.MIHOMO_BIN,
       join(__dirname, '..', 'bin', 'mihomo'),
       join(process.cwd(), 'bin', 'mihomo'),
       join(process.cwd(), 'server', 'bin', 'mihomo'),
-    ];
+    ].filter((p): p is string => Boolean(p));
     this.mihomoPath =
       candidates.find((p) => {
         try {
@@ -63,8 +64,7 @@ export class ValidateService {
               } else {
                 resolve({
                   valid: false,
-                  errors:
-                    errors.length > 0 ? errors : ['unknown validation error'],
+                  errors: errors.length > 0 ? errors : ['unknown validation error'],
                 });
               }
             }

@@ -107,21 +107,14 @@ function parseTarget(input: string): { host: string; port: number } {
   try {
     const withProto = trimmed.includes('://') ? trimmed : `https://${trimmed}`;
     const u = new URL(withProto);
-    const port = u.port
-      ? Number(u.port)
-      : u.protocol === 'http:'
-        ? 80
-        : 443;
+    const port = u.port ? Number(u.port) : u.protocol === 'http:' ? 80 : 443;
     return { host: u.hostname.toLowerCase(), port };
   } catch {
     return { host: trimmed.toLowerCase(), port: 443 };
   }
 }
 
-export function simulateRoute(
-  yamlString: string,
-  input: string,
-): RouteTestResult {
+export function simulateRoute(yamlString: string, input: string): RouteTestResult {
   const { host, port } = parseTarget(input);
   const doc = (yaml.load(yamlString) || {}) as { rules?: string[] };
   const rules = Array.isArray(doc.rules) ? doc.rules : [];
@@ -175,9 +168,7 @@ export function simulateRoute(
 
     const value = parts[1];
     const target =
-      parts[parts.length - 1] === 'no-resolve'
-        ? parts[parts.length - 2]
-        : parts[parts.length - 1];
+      parts[parts.length - 1] === 'no-resolve' ? parts[parts.length - 2] : parts[parts.length - 1];
 
     if (type === 'DOMAIN' && host === value.toLowerCase()) {
       return { input, host, port, matched: true, ruleIndex: i + 1, matchedRule: raw, target };

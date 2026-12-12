@@ -37,7 +37,7 @@ export class NodeProvider {
     type: 'add' | 'delete';
     name: string;
   }) {
-    if (body.type == 'add') {
+    if (body.type === 'add') {
       return await this.nodeModel.updateMany(
         {
           _id: {
@@ -53,7 +53,7 @@ export class NodeProvider {
           },
         },
       );
-    } else if (body.type == 'delete') {
+    } else if (body.type === 'delete') {
       return await this.nodeModel.updateMany(
         {
           _id: {
@@ -143,7 +143,7 @@ export class NodeProvider {
         },
       })
       .exec();
-    const tags = nodes.map((node) => node.tags).flat();
+    const tags = nodes.flatMap((node) => node.tags);
     return [...new Set(tags)];
   }
 

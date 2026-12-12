@@ -6,22 +6,21 @@ import { ConfigType } from 'src/schema/config.schema';
 @UseGuards(AuthGuard)
 @Controller('/api/config')
 export class ConfigController {
-  constructor(private readonly configProvider:ConfigProvider) { }
+  constructor(private readonly configProvider: ConfigProvider) {}
 
-  @Get(":type")
-  async getAll(@Param("type")configType: ConfigType) {
+  @Get(':type')
+  async getAll(@Param('type') configType: ConfigType) {
     return {
       data: await this.configProvider.getByType(configType),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
 
-  @Put(":type")
+  @Put(':type')
   async update(@Param('type') configType: ConfigType, @Body() body: any) {
     return {
       data: await this.configProvider.updateOneByType(configType, body),
-      status: "success"
-    }
+      status: 'success',
+    };
   }
-
 }

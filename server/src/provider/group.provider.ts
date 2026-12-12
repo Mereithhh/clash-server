@@ -22,9 +22,7 @@ export class GroupProvider {
   async cleanProxiesByIds(ids: string[]) {
     const allGroup = await this.findAll();
     for (const each of allGroup) {
-      const newProxies = each.proxies.filter(
-        (item: string) => !ids.includes(item),
-      );
+      const newProxies = each.proxies.filter((item: string) => !ids.includes(item));
       if (newProxies.length !== each.proxies.length) {
         await this.updateOneById((each as any)._id, { proxies: newProxies });
       }

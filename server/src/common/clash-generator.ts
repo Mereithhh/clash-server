@@ -17,12 +17,7 @@ export interface ProxyItem {
   [key: string]: unknown;
 }
 
-export type GroupType =
-  | 'url-test'
-  | 'fallback'
-  | 'select'
-  | 'load-balance'
-  | 'relay';
+export type GroupType = 'url-test' | 'fallback' | 'select' | 'load-balance' | 'relay';
 
 export interface GroupItem {
   name: string;
@@ -66,10 +61,7 @@ export interface GenerateConfig {
   userUuid?: string;
 }
 
-export function injectUserUuid(
-  proxy: ProxyItem,
-  userUuid?: string,
-): ProxyItem {
+export function injectUserUuid(proxy: ProxyItem, userUuid?: string): ProxyItem {
   if (!userUuid) return proxy;
   const type = String(proxy.type || '').toLowerCase();
   if (type === 'vless' || type === 'vmess') {
@@ -111,10 +103,7 @@ export function generateClashConfig(
   template.proxies = [...(template.proxies || []), ...proxies];
 
   const baseGroup = getBaseGroup(proxies, baseGroupName, autoTestGroupName);
-  template['proxy-groups'] = [
-    ...(template['proxy-groups'] || []),
-    ...baseGroup,
-  ];
+  template['proxy-groups'] = [...(template['proxy-groups'] || []), ...baseGroup];
 
   if (groups.length > 0) {
     addExtraGroups(template, groups, baseGroupName);
@@ -126,11 +115,7 @@ export function generateClashConfig(
     addExtraPlanes(template, planes, urlTestConfig.interval, autoTestGroupName);
   }
 
-  formatGroupWithInterval(
-    template,
-    urlTestConfig.interval,
-    urlTestConfig.tolerance,
-  );
+  formatGroupWithInterval(template, urlTestConfig.interval, urlTestConfig.tolerance);
   clearLoopProxyGroup(template, baseGroupName);
   formatProxies(template);
   fixOrphanRuleTargets(template, baseGroupName);
@@ -138,11 +123,7 @@ export function generateClashConfig(
   return yaml.dump(template);
 }
 
-function formatGroupWithInterval(
-  template: ClashTemplate,
-  interval: number,
-  tolerance: number,
-) {
+function formatGroupWithInterval(template: ClashTemplate, interval: number, tolerance: number) {
   template['proxy-groups'] = (template['proxy-groups'] || []).map((group) => {
     if (group.type === 'url-test') {
       return { ...group, interval, tolerance };
@@ -182,10 +163,7 @@ function addExtraPlanes(
 
   for (const p of newProviders) {
     if (autoTestIndex > -1) {
-      groups[autoTestIndex].use = [
-        ...(groups[autoTestIndex].use || []),
-        p.name,
-      ];
+      groups[autoTestIndex].use = [...(groups[autoTestIndex].use || []), p.name];
     }
     const { name, ...rest } = p;
     providerMap[name] = rest;
@@ -197,17 +175,13 @@ function addExtraPlanes(
 function clearLoopProxyGroup(template: ClashTemplate, baseGroupName: string) {
   const allGroups = template['proxy-groups'] || [];
   const referencingBase = new Set(
-    allGroups
-      .filter((g) => g?.proxies?.includes(baseGroupName))
-      .map((g) => g.name),
+    allGroups.filter((g) => g?.proxies?.includes(baseGroupName)).map((g) => g.name),
   );
   const baseIdx = allGroups.findIndex((g) => g.name === baseGroupName);
   if (baseIdx > -1) {
     allGroups[baseIdx] = {
       ...allGroups[baseIdx],
-      proxies: (allGroups[baseIdx].proxies || []).filter(
-        (p) => !referencingBase.has(p),
-      ),
+      proxies: (allGroups[baseIdx].proxies || []).filter((p) => !referencingBase.has(p)),
     };
   }
 }
@@ -222,11 +196,7 @@ function formatProxies(template: ClashTemplate) {
   }));
 }
 
-function addExtraGroups(
-  template: ClashTemplate,
-  groups: GroupItem[],
-  baseGroupName: string,
-) {
+function addExtraGroups(template: ClashTemplate, groups: GroupItem[], baseGroupName: string) {
   const extraGroups: ProxyGroupItem[] = groups.map((g) => {
     const dto: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(g)) {
@@ -273,12 +243,7 @@ function getBaseGroup(
 }
 
 function fixOrphanRuleTargets(template: ClashTemplate, baseGroupName: string) {
-  const validTargets = new Set<string>([
-    'DIRECT',
-    'REJECT',
-    'GLOBAL',
-    baseGroupName,
-  ]);
+  const validTargets = new Set<string>(['DIRECT', 'REJECT', 'GLOBAL', baseGroupName]);
   for (const g of template['proxy-groups'] || []) {
     validTargets.add(g.name);
   }
@@ -294,8 +259,7 @@ function fixOrphanRuleTargets(template: ClashTemplate, baseGroupName: string) {
     const parts = rule.split(',');
     if (parts.length < 2) return rule;
     const lastPart = parts[parts.length - 1].trim();
-    const targetIndex =
-      lastPart === 'no-resolve' ? parts.length - 2 : parts.length - 1;
+    const targetIndex = lastPart === 'no-resolve' ? parts.length - 2 : parts.length - 1;
     const target = parts[targetIndex]?.trim();
     if (target && !validTargets.has(target)) {
       parts[targetIndex] = baseGroupName;
@@ -317,7 +281,5 @@ export function loadDefaultTemplateYaml(): string {
       // try next candidate
     }
   }
-  throw new Error(
-    'Default template.yaml not found, searched: ' + candidates.join(', '),
-  );
+  throw new Error('Default template.yaml not found, searched: ' + candidates.join(', '));
 }

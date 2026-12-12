@@ -15,10 +15,7 @@ export class ControllerApiService {
 
   private getSecret(host: Host): string {
     if (!host.controllerSecretEnc) return '';
-    return decryptSecret(
-      host.controllerSecretEnc,
-      getAppConfig().encryptionKey,
-    );
+    return decryptSecret(host.controllerSecretEnc, getAppConfig().encryptionKey);
   }
 
   private async requestJson<T = Record<string, unknown>>(
@@ -33,17 +30,14 @@ export class ControllerApiService {
     const url = `${base}${path.startsWith('/') ? path : '/' + path}`;
     const secret = this.getSecret(host);
     const controller = new AbortController();
-    const timer = setTimeout(
-      () => controller.abort(),
-      options.timeoutMs ?? 6000,
-    );
+    const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 6000);
 
     try {
       const headers: Record<string, string> = {
         Accept: 'application/json',
       };
       if (secret) {
-        headers['Authorization'] = `Bearer ${secret}`;
+        headers.Authorization = `Bearer ${secret}`;
       }
       if (options.body !== undefined) {
         headers['Content-Type'] = 'application/json';
@@ -51,8 +45,7 @@ export class ControllerApiService {
       const res = await fetch(url, {
         method: options.method || 'GET',
         headers,
-        body:
-          options.body !== undefined ? JSON.stringify(options.body) : undefined,
+        body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
         signal: controller.signal,
       });
       if (!res.ok) {
@@ -77,8 +70,7 @@ export class ControllerApiService {
         ...(host.lastStatus || {}),
         online: Boolean(
           host.lastStatus?.checkedAt &&
-            Date.now() - new Date(host.lastStatus.checkedAt).getTime() <
-              180_000,
+            Date.now() - new Date(host.lastStatus.checkedAt).getTime() < 180_000,
         ),
         checkedAt,
         error: host.lastStatus?.checkedAt
@@ -88,31 +80,23 @@ export class ControllerApiService {
     }
 
     try {
-      const [verRes, cfgRes, proxyRes, connRes, ruleRes] =
-        await Promise.allSettled([
-          this.requestJson<{ version?: string; meta?: boolean }>(
-            host,
-            '/version',
-          ),
-          this.requestJson<{ mode?: string }>(host, '/configs'),
-          this.requestJson<{ proxies?: Record<string, unknown> }>(
-            host,
-            '/proxies',
-          ),
-          this.requestJson<{
-            downloadTotal?: number;
-            uploadTotal?: number;
-            connections?: unknown[];
-          }>(host, '/connections'),
-          this.requestJson<{ rules?: unknown[] }>(host, '/rules'),
-        ]);
+      const [verRes, cfgRes, proxyRes, connRes, ruleRes] = await Promise.allSettled([
+        this.requestJson<{ version?: string; meta?: boolean }>(host, '/version'),
+        this.requestJson<{ mode?: string }>(host, '/configs'),
+        this.requestJson<{ proxies?: Record<string, unknown> }>(host, '/proxies'),
+        this.requestJson<{
+          downloadTotal?: number;
+          uploadTotal?: number;
+          connections?: unknown[];
+        }>(host, '/connections'),
+        this.requestJson<{ rules?: unknown[] }>(host, '/rules'),
+      ]);
 
       if (verRes.status === 'rejected' && connRes.status === 'rejected') {
         throw verRes.reason || connRes.reason;
       }
 
-      const verStr =
-        verRes.status === 'fulfilled' ? verRes.value.version || '' : '';
+      const verStr = verRes.status === 'fulfilled' ? verRes.value.version || '' : '';
       let detectedEngine: 'sing-box' | 'mihomo' | 'unknown' = 'unknown';
       if (verStr.toLowerCase().includes('sing-box')) {
         detectedEngine = 'sing-box';
@@ -125,14 +109,9 @@ export class ControllerApiService {
         detectedEngine = host.engine;
       }
 
-      const totalUp =
-        connRes.status === 'fulfilled'
-          ? Number(connRes.value.uploadTotal || 0)
-          : 0;
+      const totalUp = connRes.status === 'fulfilled' ? Number(connRes.value.uploadTotal || 0) : 0;
       const totalDown =
-        connRes.status === 'fulfilled'
-          ? Number(connRes.value.downloadTotal || 0)
-          : 0;
+        connRes.status === 'fulfilled' ? Number(connRes.value.downloadTotal || 0) : 0;
       const activeConns =
         connRes.status === 'fulfilled' && Array.isArray(connRes.value.connections)
           ? connRes.value.connections.length
@@ -190,10 +169,7 @@ export class ControllerApiService {
   }
 
   async getProxies(host: Host) {
-    return this.requestJson<{ proxies: Record<string, unknown> }>(
-      host,
-      '/proxies',
-    );
+    return this.requestJson<{ proxies: Record<string, unknown> }>(host, '/proxies');
   }
 
   async testProxyDelay(
@@ -214,11 +190,10 @@ export class ControllerApiService {
   }
 
   async selectProxy(host: Host, groupName: string, proxyName: string) {
-    await this.requestJson(
-      host,
-      `/proxies/${encodeURIComponent(groupName)}`,
-      { method: 'PUT', body: { name: proxyName } },
-    );
+    await this.requestJson(host, `/proxies/${encodeURIComponent(groupName)}`, {
+      method: 'PUT',
+      body: { name: proxyName },
+    });
     return { group: groupName, selected: proxyName };
   }
 

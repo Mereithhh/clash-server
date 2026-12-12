@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, Radio } from 'lucide-react';
 import { api } from '../api/client';
-import { TrafficChart, TrafficPoint } from '../components/TrafficChart';
-import {
-  formatBytes,
-  formatRateBps,
-  formatTimeShort,
-  formatUptime,
-} from '../utils/format';
+import { TrafficChart, type TrafficPoint } from '../components/TrafficChart';
+import { formatBytes, formatRateBps, formatTimeShort, formatUptime } from '../utils/format';
 import { useToast } from '../components/ToastContext';
 
 interface OverviewData {
@@ -141,11 +136,7 @@ export function OverviewPage({
           <span className="note">
             uptime {formatUptime(data.uptimeSec)} · updated {formatTimeShort(data.ts)}
           </span>
-          <button
-            className="btn sm"
-            onClick={handleProbeAll}
-            disabled={probing}
-          >
+          <button className="btn sm" onClick={handleProbeAll} disabled={probing}>
             <Radio size={11} />
             {probing ? 'probing...' : 'probe hosts'}
           </button>
@@ -164,9 +155,7 @@ export function OverviewPage({
               </span>
               <span className="dim"> / {data.counts.hostsTotal}</span>
             </div>
-            <div className="kpi-sub">
-              active conns: {data.fleet.activeConnections}
-            </div>
+            <div className="kpi-sub">active conns: {data.fleet.activeConnections}</div>
           </div>
 
           <div className="card col-3">
@@ -189,9 +178,7 @@ export function OverviewPage({
                 ({data.counts.subsActive30d} active 30d)
               </span>
             </div>
-            <div className="kpi-sub">
-              suspended: {data.counts.subsSuspended}
-            </div>
+            <div className="kpi-sub">suspended: {data.counts.subsSuspended}</div>
           </div>
 
           <div className="card col-3">
@@ -201,9 +188,7 @@ export function OverviewPage({
             </div>
             <div className="kpi-sub">
               ↑ {formatRateBps(data.fleet.uploadRateBps)} · total{' '}
-              {formatBytes(
-                data.fleet.totalUploadBytes + data.fleet.totalDownloadBytes,
-              )}
+              {formatBytes(data.fleet.totalUploadBytes + data.fleet.totalDownloadBytes)}
             </div>
           </div>
         </div>
@@ -240,10 +225,7 @@ export function OverviewPage({
               <div className="empty-box">
                 no hosts registered yet
                 <div style={{ marginTop: 8 }}>
-                  <button
-                    className="btn primary sm"
-                    onClick={() => onNavigate('hosts')}
-                  >
+                  <button className="btn primary sm" onClick={() => onNavigate('hosts')}>
                     + add / setup host
                   </button>
                 </div>
@@ -272,9 +254,7 @@ export function OverviewPage({
                         <td className="mono" style={{ fontSize: 10.5 }}>
                           {h.lastStatus?.engineVersion || h.engine}
                         </td>
-                        <td className="num">
-                          {h.lastStatus?.activeConnections ?? '·'}
-                        </td>
+                        <td className="num">{h.lastStatus?.activeConnections ?? '·'}</td>
                         <td className="num">
                           {formatRateBps(
                             (h.lastStatus?.uploadRateBps || 0) +
@@ -305,10 +285,7 @@ export function OverviewPage({
               <h3>traffic quota waterline</h3>
               <span className="sub">top {Math.min(12, data.userQuotas.length)} users</span>
               <div className="tools">
-                <button
-                  className="btn sm"
-                  onClick={() => onNavigate('subscriptions')}
-                >
+                <button className="btn sm" onClick={() => onNavigate('subscriptions')}>
                   all users
                 </button>
               </div>
@@ -370,10 +347,8 @@ export function OverviewPage({
                         )}
                       </div>
                       <div className="num">
-                        <span style={{ color: 'var(--ink)' }}>
-                          {formatBytes(u.used)}
-                        </span>{' '}
-                        / {u.limit > 0 ? formatBytes(u.limit) : '∞'}
+                        <span style={{ color: 'var(--ink)' }}>{formatBytes(u.used)}</span> /{' '}
+                        {u.limit > 0 ? formatBytes(u.limit) : '∞'}
                       </div>
                     </div>
                   );
@@ -388,9 +363,7 @@ export function OverviewPage({
               <span className="sub">latest {data.recentAccess.length} fetches</span>
             </div>
             {data.recentAccess.length === 0 ? (
-              <div className="empty-box">
-                no subscription downloads recorded yet since v2 boot
-              </div>
+              <div className="empty-box">no subscription downloads recorded yet since v2 boot</div>
             ) : (
               <div style={{ maxHeight: 360, overflowY: 'auto' }}>
                 {data.recentAccess.slice(0, 20).map((ev) => (
@@ -401,13 +374,9 @@ export function OverviewPage({
                     </div>
                     <div className="body">
                       <div>
-                        <span style={{ color: 'var(--ink)', fontWeight: 600 }}>
-                          {ev.subName}
-                        </span>{' '}
+                        <span style={{ color: 'var(--ink)', fontWeight: 600 }}>{ev.subName}</span>{' '}
                         <span className="tag">{ev.format}</span>{' '}
-                        <span
-                          className={`tag ${ev.statusCode >= 400 ? 'critical' : 'good'}`}
-                        >
+                        <span className={`tag ${ev.statusCode >= 400 ? 'critical' : 'good'}`}>
                           {ev.statusCode}
                         </span>
                         {ev.blockedReason && (

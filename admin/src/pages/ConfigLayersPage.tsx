@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  CheckCircle2,
-  Eye,
-  Layers,
-  Play,
-  Plus,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { CheckCircle2, Eye, Layers, Play, Plus, Trash2, X } from 'lucide-react';
 import { api } from '../api/client';
 import { useToast } from '../components/ToastContext';
 
@@ -354,9 +346,7 @@ export function ConfigLayersPage() {
                         {t.name}
                       </td>
                       <td>
-                        <span
-                          className={`tag ${t.mode === 'layered' ? 'accent' : ''}`}
-                        >
+                        <span className={`tag ${t.mode === 'layered' ? 'accent' : ''}`}>
                           {t.mode || 'raw'}
                         </span>
                       </td>
@@ -377,17 +367,11 @@ export function ConfigLayersPage() {
                             <Eye size={11} />
                             preview
                           </button>
-                          <button
-                            className="btn sm"
-                            onClick={() => void handleValidateTemplate(t)}
-                          >
+                          <button className="btn sm" onClick={() => void handleValidateTemplate(t)}>
                             <CheckCircle2 size={11} />
                             validate
                           </button>
-                          <button
-                            className="btn sm"
-                            onClick={() => openEditTemplate(t)}
-                          >
+                          <button className="btn sm" onClick={() => openEditTemplate(t)}>
                             edit
                           </button>
                           {t.name !== 'default' && (
@@ -574,9 +558,7 @@ export function ConfigLayersPage() {
                           <td className="num">#{r.ruleIndex}</td>
                           <td className="mono" style={{ fontSize: 10.5 }}>
                             {r.matchedRule}
-                            {r.note && (
-                              <span className="dim"> ({r.note})</span>
-                            )}
+                            {r.note && <span className="dim"> ({r.note})</span>}
                           </td>
                           <td>
                             <span
@@ -626,9 +608,7 @@ export function ConfigLayersPage() {
                 <select
                   className="select"
                   value={tplModal.mode}
-                  onChange={(e) =>
-                    setTplModal({ ...tplModal, mode: e.target.value as any })
-                  }
+                  onChange={(e) => setTplModal({ ...tplModal, mode: e.target.value as any })}
                 >
                   <option value="layered">layered (recommended)</option>
                   <option value="raw">raw yaml (legacy)</option>
@@ -650,9 +630,7 @@ export function ConfigLayersPage() {
                     className="textarea"
                     rows={16}
                     value={tplModal.content}
-                    onChange={(e) =>
-                      setTplModal({ ...tplModal, content: e.target.value })
-                    }
+                    onChange={(e) => setTplModal({ ...tplModal, content: e.target.value })}
                   />
                 </div>
               ) : (
@@ -767,10 +745,7 @@ export function ConfigLayersPage() {
               <button className="btn" onClick={() => setTplModal(null)}>
                 cancel
               </button>
-              <button
-                className="btn primary"
-                onClick={() => void handleSaveTemplate()}
-              >
+              <button className="btn primary" onClick={() => void handleSaveTemplate()}>
                 save template
               </button>
             </div>
@@ -794,9 +769,7 @@ export function ConfigLayersPage() {
                 <input
                   className="input"
                   value={layerModal.name}
-                  onChange={(e) =>
-                    setLayerModal({ ...layerModal, name: e.target.value })
-                  }
+                  onChange={(e) => setLayerModal({ ...layerModal, name: e.target.value })}
                 />
               </div>
               <div className="field col-3">
@@ -804,9 +777,7 @@ export function ConfigLayersPage() {
                 <select
                   className="select"
                   value={layerModal.kind}
-                  onChange={(e) =>
-                    setLayerModal({ ...layerModal, kind: e.target.value as any })
-                  }
+                  onChange={(e) => setLayerModal({ ...layerModal, kind: e.target.value as any })}
                 >
                   <option value="base">base</option>
                   <option value="dns">dns</option>
@@ -849,9 +820,7 @@ export function ConfigLayersPage() {
                 <input
                   className="input"
                   value={layerModal.description}
-                  onChange={(e) =>
-                    setLayerModal({ ...layerModal, description: e.target.value })
-                  }
+                  onChange={(e) => setLayerModal({ ...layerModal, description: e.target.value })}
                 />
               </div>
               {layerModal.kind === 'rules' ? (
@@ -861,9 +830,7 @@ export function ConfigLayersPage() {
                     className="textarea"
                     rows={12}
                     value={layerModal.rulesText}
-                    onChange={(e) =>
-                      setLayerModal({ ...layerModal, rulesText: e.target.value })
-                    }
+                    onChange={(e) => setLayerModal({ ...layerModal, rulesText: e.target.value })}
                   />
                 </div>
               ) : (
@@ -873,9 +840,7 @@ export function ConfigLayersPage() {
                     className="textarea"
                     rows={12}
                     value={layerModal.content}
-                    onChange={(e) =>
-                      setLayerModal({ ...layerModal, content: e.target.value })
-                    }
+                    onChange={(e) => setLayerModal({ ...layerModal, content: e.target.value })}
                   />
                 </div>
               )}
@@ -884,10 +849,7 @@ export function ConfigLayersPage() {
               <button className="btn" onClick={() => setLayerModal(null)}>
                 cancel
               </button>
-              <button
-                className="btn primary"
-                onClick={() => void handleSaveLayer()}
-              >
+              <button className="btn primary" onClick={() => void handleSaveLayer()}>
                 save layer
               </button>
             </div>
@@ -912,9 +874,7 @@ export function ConfigLayersPage() {
                 <button
                   className="btn sm"
                   aria-pressed={previewData.tab === 'singbox'}
-                  onClick={() =>
-                    setPreviewData({ ...previewData, tab: 'singbox' })
-                  }
+                  onClick={() => setPreviewData({ ...previewData, tab: 'singbox' })}
                 >
                   sing-box json ({previewData.singboxOk ? 'ok' : 'err'})
                 </button>

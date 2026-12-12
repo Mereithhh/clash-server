@@ -3,7 +3,7 @@ import {
   Controller,
   Get,
   Headers,
-  MessageEvent,
+  type MessageEvent,
   Post,
   Query,
   Sse,
@@ -35,25 +35,16 @@ export class TelemetryController {
   ) {
     return {
       status: 'success',
-      data: await this.telemetryService.getTrafficSeries(
-        scope,
-        Number(hours) || 24,
-      ),
+      data: await this.telemetryService.getTrafficSeries(scope, Number(hours) || 24),
     };
   }
 
   @UseGuards(AuthGuard)
   @Get('access-logs')
-  async getAccessLogs(
-    @Query('subId') subId?: string,
-    @Query('limit') limit?: string,
-  ) {
+  async getAccessLogs(@Query('subId') subId?: string, @Query('limit') limit?: string) {
     return {
       status: 'success',
-      data: await this.telemetryService.getAccessLogs(
-        subId,
-        Number(limit) || 100,
-      ),
+      data: await this.telemetryService.getAccessLogs(subId, Number(limit) || 100),
     };
   }
 
@@ -65,10 +56,7 @@ export class TelemetryController {
 
   /** Host heartbeat & per-user traffic report endpoint (Bearer host agentToken) */
   @Post('report')
-  async report(
-    @Headers('authorization') auth: string,
-    @Body() body: HostReportPayload,
-  ) {
+  async report(@Headers('authorization') auth: string, @Body() body: HostReportPayload) {
     const token = auth?.startsWith('Bearer ') ? auth.slice(7).trim() : '';
     const res = await this.telemetryService.ingestHostReport(token, body || {});
     if (!res) {

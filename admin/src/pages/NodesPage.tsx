@@ -123,13 +123,8 @@ export function NodesPage() {
                         {n.type || '·'}
                       </td>
                       <td>
-                        <button
-                          className="btn sm"
-                          onClick={() => void toggleNodeEnabled(n)}
-                        >
-                          <span
-                            className={`dot ${n.enabled !== false ? 'good' : 'muted'}`}
-                          />
+                        <button className="btn sm" onClick={() => void toggleNodeEnabled(n)}>
+                          <span className={`dot ${n.enabled !== false ? 'good' : 'muted'}`} />
                           {n.enabled !== false ? 'on' : 'off'}
                         </button>
                       </td>
@@ -270,9 +265,7 @@ export function NodesPage() {
               <div className="tools">
                 <button
                   className="btn primary sm"
-                  onClick={() =>
-                    setPlaneModal({ _id: null, name: '', link: '', interval: 1800 })
-                  }
+                  onClick={() => setPlaneModal({ _id: null, name: '', link: '', interval: 1800 })}
                 >
                   <Plus size={11} />
                   add provider
@@ -331,9 +324,7 @@ export function NodesPage() {
                 className="input"
                 type="number"
                 value={urlTest.interval}
-                onChange={(e) =>
-                  setUrlTest({ ...urlTest, interval: Number(e.target.value) })
-                }
+                onChange={(e) => setUrlTest({ ...urlTest, interval: Number(e.target.value) })}
               />
             </div>
             <div className="field">
@@ -342,9 +333,7 @@ export function NodesPage() {
                 className="input"
                 type="number"
                 value={urlTest.tolerance}
-                onChange={(e) =>
-                  setUrlTest({ ...urlTest, tolerance: Number(e.target.value) })
-                }
+                onChange={(e) => setUrlTest({ ...urlTest, tolerance: Number(e.target.value) })}
               />
             </div>
             <button
@@ -441,9 +430,7 @@ export function NodesPage() {
                   className="textarea"
                   rows={10}
                   value={nodeModal.clashRule || ''}
-                  onChange={(e) =>
-                    setNodeModal({ ...nodeModal, clashRule: e.target.value })
-                  }
+                  onChange={(e) => setNodeModal({ ...nodeModal, clashRule: e.target.value })}
                 />
               </div>
             </div>
@@ -520,9 +507,7 @@ export function NodesPage() {
                   className="input"
                   type="number"
                   value={groupModal.sort ?? 0}
-                  onChange={(e) =>
-                    setGroupModal({ ...groupModal, sort: Number(e.target.value) })
-                  }
+                  onChange={(e) => setGroupModal({ ...groupModal, sort: Number(e.target.value) })}
                 />
               </div>
               <div className="field col-12">
@@ -601,9 +586,7 @@ export function NodesPage() {
                 className="input"
                 type="number"
                 value={planeModal.interval || 1800}
-                onChange={(e) =>
-                  setPlaneModal({ ...planeModal, interval: Number(e.target.value) })
-                }
+                onChange={(e) => setPlaneModal({ ...planeModal, interval: Number(e.target.value) })}
               />
             </div>
             <div className="modal-foot">

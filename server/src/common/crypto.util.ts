@@ -8,8 +8,7 @@ import {
   timingSafeEqual,
 } from 'crypto';
 
-const ALPHANUM =
-  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+const ALPHANUM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
 export function makeRandomString(length: number): string {
   const buf = randomBytes(length);
@@ -42,12 +41,8 @@ export interface SignedTokenPayload {
 }
 
 export function signToken(payload: SignedTokenPayload, secret: string): string {
-  const encoded = Buffer.from(JSON.stringify(payload), 'utf-8').toString(
-    'base64url',
-  );
-  const sig = createHmac('sha256', secret)
-    .update(encoded)
-    .digest('base64url');
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf-8').toString('base64url');
+  const sig = createHmac('sha256', secret).update(encoded).digest('base64url');
   return `${encoded}.${sig}`;
 }
 
@@ -60,9 +55,7 @@ export function verifyToken(
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [encoded, sig] = parts;
-  const expectedSig = createHmac('sha256', secret)
-    .update(encoded)
-    .digest('base64url');
+  const expectedSig = createHmac('sha256', secret).update(encoded).digest('base64url');
   if (!safeEqual(sig, expectedSig)) return null;
   try {
     const payload = JSON.parse(
@@ -89,10 +82,7 @@ export function encryptSecret(plaintext: string, rawSecret: string): string {
   const key = deriveAesKey(rawSecret);
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', key, iv);
-  const enc = Buffer.concat([
-    cipher.update(plaintext, 'utf-8'),
-    cipher.final(),
-  ]);
+  const enc = Buffer.concat([cipher.update(plaintext, 'utf-8'), cipher.final()]);
   const tag = cipher.getAuthTag();
   return `v1:${iv.toString('base64url')}:${tag.toString('base64url')}:${enc.toString('base64url')}`;
 }
@@ -104,11 +94,7 @@ export function decryptSecret(ciphertext: string, rawSecret: string): string {
   if (!ivB64 || !tagB64 || !encB64) return '';
   try {
     const key = deriveAesKey(rawSecret);
-    const decipher = createDecipheriv(
-      'aes-256-gcm',
-      key,
-      Buffer.from(ivB64, 'base64url'),
-    );
+    const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(ivB64, 'base64url'));
     decipher.setAuthTag(Buffer.from(tagB64, 'base64url'));
     const dec = Buffer.concat([
       decipher.update(Buffer.from(encB64, 'base64url')),

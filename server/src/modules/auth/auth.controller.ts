@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Req,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { Request } from 'express';
 import { AuthenticatedPrincipal, AuthService } from './auth.service';
 import { AuthGuard } from './auth.guard';
@@ -23,14 +13,9 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('/login')
-  async login(
-    @Req() req: Request,
-    @Body() body: { username?: string; password?: string },
-  ) {
+  async login(@Req() req: Request, @Body() body: { username?: string; password?: string }) {
     const clientIp =
-      (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
-      req.ip ||
-      '';
+      (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || '';
     const result = await this.authService.login(
       body?.username || '',
       body?.password || '',
@@ -144,10 +129,7 @@ export class AuthController {
   @UseGuards(AuthGuard)
   @Roles('admin')
   @Post('/users/:id/reset-password')
-  async resetPassword(
-    @Param('id') id: string,
-    @Body() body: { newPassword: string },
-  ) {
+  async resetPassword(@Param('id') id: string, @Body() body: { newPassword: string }) {
     return {
       status: 'success',
       data: await this.authService.resetUserPassword(id, body.newPassword),

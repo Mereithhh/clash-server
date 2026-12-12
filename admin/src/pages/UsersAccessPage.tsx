@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Copy,
-  KeyRound,
-  LogOut,
-  Plus,
-  Shield,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { Copy, KeyRound, LogOut, Plus, Shield, Trash2, X } from 'lucide-react';
 import { api } from '../api/client';
 import { useToast } from '../components/ToastContext';
 import { copyText, formatTimeShort } from '../utils/format';
@@ -92,10 +84,7 @@ export function UsersAccessPage({
         setSubs(res[2] || []);
       }
     } catch (err: any) {
-      push(
-        err?.response?.data?.message || `load failed: ${(err as Error).message}`,
-        'critical',
-      );
+      push(err?.response?.data?.message || `load failed: ${(err as Error).message}`, 'critical');
     }
   }, [isAdmin, push]);
 
@@ -103,10 +92,7 @@ export function UsersAccessPage({
     void load();
   }, [load]);
 
-  const subNameById = useMemo(
-    () => new Map(subs.map((s) => [s._id, s.name])),
-    [subs],
-  );
+  const subNameById = useMemo(() => new Map(subs.map((s) => [s._id, s.name])), [subs]);
 
   const handleSaveUser = async () => {
     if (!userModal) return;
@@ -219,6 +205,28 @@ export function UsersAccessPage({
               </span>
               <div className="tools">
                 <button
+                  className="btn sm"
+                  onClick={async () => {
+                    try {
+                      const snap = await api.exportSystemSnapshot();
+                      const blob = new Blob([JSON.stringify(snap, null, 2)], {
+                        type: 'application/json',
+                      });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `proxy-manager-snapshot-${new Date().toISOString().slice(0, 10)}.json`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                      push('exported config snapshot JSON', 'good');
+                    } catch (err) {
+                      push(`export failed: ${(err as Error).message}`, 'critical');
+                    }
+                  }}
+                >
+                  export backup
+                </button>
+                <button
                   className="btn primary sm"
                   onClick={() =>
                     setUserModal({
@@ -263,11 +271,7 @@ export function UsersAccessPage({
                       <td>
                         <span
                           className={`tag ${
-                            u.role === 'admin'
-                              ? 'accent'
-                              : u.role === 'operator'
-                                ? 'warn'
-                                : ''
+                            u.role === 'admin' ? 'accent' : u.role === 'operator' ? 'warn' : ''
                           }`}
                         >
                           {u.role}
@@ -314,9 +318,7 @@ export function UsersAccessPage({
                           </button>
                           <button
                             className="btn sm"
-                            onClick={() =>
-                              setResetModal({ user: u, newPassword: '' })
-                            }
+                            onClick={() => setResetModal({ user: u, newPassword: '' })}
                           >
                             reset pw
                           </button>
@@ -342,10 +344,7 @@ export function UsersAccessPage({
                                   await load();
                                   push(`deleted ${u.username}`, 'good');
                                 } catch (err: any) {
-                                  push(
-                                    err?.response?.data?.message || 'delete failed',
-                                    'critical',
-                                  );
+                                  push(err?.response?.data?.message || 'delete failed', 'critical');
                                 }
                               }}
                             >
@@ -372,10 +371,30 @@ export function UsersAccessPage({
               </span>
               <div className="tools">
                 <button
+                  className="btn sm"
+                  onClick={async () => {
+                    try {
+                      const snap = await api.exportSystemSnapshot();
+                      const blob = new Blob([JSON.stringify(snap, null, 2)], {
+                        type: 'application/json',
+                      });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `proxy-manager-snapshot-${new Date().toISOString().slice(0, 10)}.json`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                      push('exported config snapshot JSON', 'good');
+                    } catch (err) {
+                      push(`export failed: ${(err as Error).message}`, 'critical');
+                    }
+                  }}
+                >
+                  export backup
+                </button>
+                <button
                   className="btn primary sm"
-                  onClick={() =>
-                    setTokenModal({ name: '', role: 'readonly', expireDays: 90 })
-                  }
+                  onClick={() => setTokenModal({ name: '', role: 'readonly', expireDays: 90 })}
                 >
                   <Plus size={11} />
                   issue token
@@ -438,11 +457,7 @@ export function UsersAccessPage({
                       <td>
                         <span
                           className={`tag ${
-                            t.role === 'admin'
-                              ? 'accent'
-                              : t.role === 'operator'
-                                ? 'warn'
-                                : ''
+                            t.role === 'admin' ? 'accent' : t.role === 'operator' ? 'warn' : ''
                           }`}
                         >
                           {t.role}
@@ -451,9 +466,7 @@ export function UsersAccessPage({
                       <td className="mono">{t.ownerUsername}</td>
                       <td className="mono">{formatTimeShort(t.lastUsedAt)}</td>
                       <td className="mono">
-                        {t.expiresAt
-                          ? new Date(t.expiresAt).toISOString().slice(0, 10)
-                          : 'never'}
+                        {t.expiresAt ? new Date(t.expiresAt).toISOString().slice(0, 10) : 'never'}
                       </td>
                       <td>
                         <span className={`tag ${t.revoked ? 'critical' : 'good'}`}>
@@ -515,10 +528,7 @@ export function UsersAccessPage({
                 onChange={(e) => setPwForm({ ...pwForm, confirm: e.target.value })}
               />
             </div>
-            <button
-              className="btn primary"
-              onClick={() => void handleChangeOwnPassword()}
-            >
+            <button className="btn primary" onClick={() => void handleChangeOwnPassword()}>
               update password
             </button>
           </div>
@@ -543,9 +553,7 @@ export function UsersAccessPage({
                   disabled={Boolean(userModal.id)}
                   value={userModal.username}
                   placeholder="alice"
-                  onChange={(e) =>
-                    setUserModal({ ...userModal, username: e.target.value })
-                  }
+                  onChange={(e) => setUserModal({ ...userModal, username: e.target.value })}
                 />
               </div>
               <div className="field col-6">
@@ -554,9 +562,7 @@ export function UsersAccessPage({
                   className="input"
                   value={userModal.displayName}
                   placeholder="Alice"
-                  onChange={(e) =>
-                    setUserModal({ ...userModal, displayName: e.target.value })
-                  }
+                  onChange={(e) => setUserModal({ ...userModal, displayName: e.target.value })}
                 />
               </div>
               {!userModal.id && (
@@ -566,9 +572,7 @@ export function UsersAccessPage({
                     className="input"
                     type="password"
                     value={userModal.password}
-                    onChange={(e) =>
-                      setUserModal({ ...userModal, password: e.target.value })
-                    }
+                    onChange={(e) => setUserModal({ ...userModal, password: e.target.value })}
                   />
                 </div>
               )}
@@ -577,9 +581,7 @@ export function UsersAccessPage({
                 <select
                   className="select"
                   value={userModal.role}
-                  onChange={(e) =>
-                    setUserModal({ ...userModal, role: e.target.value as any })
-                  }
+                  onChange={(e) => setUserModal({ ...userModal, role: e.target.value as any })}
                 >
                   <option value="user">user (self portal)</option>
                   <option value="operator">operator (ops)</option>
@@ -607,9 +609,18 @@ export function UsersAccessPage({
               {userModal.role === 'user' && (
                 <div className="field col-12">
                   <label>
-                    bind subscriptions ({userModal.boundSubIds.length} selected — user will only see these)
+                    bind subscriptions ({userModal.boundSubIds.length} selected — user will only see
+                    these)
                   </label>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, maxHeight: 140, overflowY: 'auto' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: 4,
+                      maxHeight: 140,
+                      overflowY: 'auto',
+                    }}
+                  >
                     {subs.map((s) => {
                       const active = userModal.boundSubIds.includes(s._id);
                       return (
@@ -639,10 +650,7 @@ export function UsersAccessPage({
               <button className="btn" onClick={() => setUserModal(null)}>
                 cancel
               </button>
-              <button
-                className="btn primary"
-                onClick={() => void handleSaveUser()}
-              >
+              <button className="btn primary" onClick={() => void handleSaveUser()}>
                 save user
               </button>
             </div>
@@ -653,7 +661,11 @@ export function UsersAccessPage({
       {/* Reset User Password Modal */}
       {resetModal && (
         <div className="modal-backdrop" onClick={() => setResetModal(null)}>
-          <div className="modal-panel" style={{ maxWidth: 400 }} onClick={(e) => e.stopPropagation()}>
+          <div
+            className="modal-panel"
+            style={{ maxWidth: 400 }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-head">
               <h3>reset password · {resetModal.user.username}</h3>
               <button className="btn sm" onClick={() => setResetModal(null)}>
@@ -666,9 +678,7 @@ export function UsersAccessPage({
                 className="input"
                 type="password"
                 value={resetModal.newPassword}
-                onChange={(e) =>
-                  setResetModal({ ...resetModal, newPassword: e.target.value })
-                }
+                onChange={(e) => setResetModal({ ...resetModal, newPassword: e.target.value })}
               />
             </div>
             <div className="modal-foot">
@@ -679,10 +689,7 @@ export function UsersAccessPage({
                 className="btn primary"
                 onClick={async () => {
                   try {
-                    await api.resetUserPassword(
-                      resetModal.user.id,
-                      resetModal.newPassword,
-                    );
+                    await api.resetUserPassword(resetModal.user.id, resetModal.newPassword);
                     setResetModal(null);
                     push(`reset password for ${resetModal.user.username}`, 'good');
                   } catch (err: any) {
@@ -700,7 +707,11 @@ export function UsersAccessPage({
       {/* Issue API Token Modal */}
       {tokenModal && (
         <div className="modal-backdrop" onClick={() => setTokenModal(null)}>
-          <div className="modal-panel" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+          <div
+            className="modal-panel"
+            style={{ maxWidth: 420 }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-head">
               <h3>issue scoped api token</h3>
               <button className="btn sm" onClick={() => setTokenModal(null)}>
@@ -713,9 +724,7 @@ export function UsersAccessPage({
                 className="input"
                 placeholder="e.g. proxy-check-ci"
                 value={tokenModal.name}
-                onChange={(e) =>
-                  setTokenModal({ ...tokenModal, name: e.target.value })
-                }
+                onChange={(e) => setTokenModal({ ...tokenModal, name: e.target.value })}
               />
             </div>
             <div className="field">
@@ -723,9 +732,7 @@ export function UsersAccessPage({
               <select
                 className="select"
                 value={tokenModal.role}
-                onChange={(e) =>
-                  setTokenModal({ ...tokenModal, role: e.target.value as any })
-                }
+                onChange={(e) => setTokenModal({ ...tokenModal, role: e.target.value as any })}
               >
                 <option value="readonly">readonly (GET endpoints only)</option>
                 <option value="operator">operator (read + ops/config writes)</option>
@@ -750,10 +757,7 @@ export function UsersAccessPage({
               <button className="btn" onClick={() => setTokenModal(null)}>
                 cancel
               </button>
-              <button
-                className="btn primary"
-                onClick={() => void handleCreateToken()}
-              >
+              <button className="btn primary" onClick={() => void handleCreateToken()}>
                 issue token
               </button>
             </div>

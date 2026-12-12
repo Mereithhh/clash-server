@@ -33,5 +33,4 @@ export class TrafficSnapshot {
   activeConnections: number;
 }
 
-export const TrafficSnapshotSchema =
-  SchemaFactory.createForClass(TrafficSnapshot);
+export const TrafficSnapshotSchema = SchemaFactory.createForClass(TrafficSnapshot);

@@ -4,9 +4,9 @@ import { Model } from 'mongoose';
 import { execFile } from 'child_process';
 import { randomUUID } from 'crypto';
 import * as yaml from 'js-yaml';
-import { Host, HostDocument, HostSetupConfig } from './host.schema';
-import { Node, NodeDocument } from 'src/schema/node.schema';
-import { Sub, SubDocument } from 'src/schema/sub.schema';
+import { Host, type HostDocument, type HostSetupConfig } from './host.schema';
+import { Node, type NodeDocument } from 'src/schema/node.schema';
+import { Sub, type SubDocument } from 'src/schema/sub.schema';
 import { getAppConfig } from 'src/common/config.util';
 import {
   encryptSecret,
@@ -57,9 +57,7 @@ export class HostSetupService {
    */
   async collectActiveUsers(): Promise<Array<{ name: string; uuid: string }>> {
     const now = Date.now();
-    const subs = await this.subModel
-      .find({ hide: { $ne: true }, enabled: { $ne: false } })
-      .exec();
+    const subs = await this.subModel.find({ hide: { $ne: true }, enabled: { $ne: false } }).exec();
     const users: Array<{ name: string; uuid: string }> = [];
     for (const s of subs) {
       if (!s.userUuid) continue;
@@ -73,10 +71,7 @@ export class HostSetupService {
     return users;
   }
 
-  async generateSetupPackage(
-    hostId: string,
-    panelBaseUrl?: string,
-  ): Promise<SetupCommandResult> {
+  async generateSetupPackage(hostId: string, panelBaseUrl?: string): Promise<SetupCommandResult> {
     const host = await this.hostModel.findById(hostId).exec();
     if (!host) throw new Error('Host not found');
 
@@ -84,9 +79,7 @@ export class HostSetupService {
     const base = (panelBaseUrl || cfg.publicUrl || 'http://127.0.0.1:3020').replace(/\/+$/, '');
     const agentToken = makeRandomString(40);
     const agentTokenHash = sha256Hex(agentToken);
-    await this.hostModel
-      .updateOne({ _id: host._id }, { $set: { agentTokenHash } })
-      .exec();
+    await this.hostModel.updateOne({ _id: host._id }, { $set: { agentTokenHash } }).exec();
 
     const exp = Date.now() + SETUP_TOKEN_TTL_MS;
     const token = signToken(
@@ -315,6 +308,25 @@ curl -fsS --max-time 5 -X POST "\${PANEL_URL}/api/telemetry/report" \\
   -H "Authorization: Bearer \${AGENT_TOKEN}" \\
   -H "Content-Type: application/json" \\
   -d "$PAYLOAD" >/dev/null || true
+
+# Optional per-user UUID sync (enforces user disable / over-quota on VPS when jq is installed)
+if command -v jq >/dev/null 2>&1; then
+  SYNC_JSON="$(curl -fsS --max-time 5 -H "Authorization: Bearer \${AGENT_TOKEN}" "\${PANEL_URL}/api/hosts/agent/users" 2>/dev/null || true)"
+  NEW_HASH="$(echo "$SYNC_JSON" | jq -r '.data.hash // empty' 2>/dev/null || true)"
+  USER_CNT="$(echo "$SYNC_JSON" | jq -r '.data.users | length // 0' 2>/dev/null || echo 0)"
+  OLD_HASH="$(cat /var/lib/sing-box/users.hash 2>/dev/null || true)"
+  if [[ -n "$NEW_HASH" && "$NEW_HASH" != "$OLD_HASH" && "$USER_CNT" -gt 0 ]]; then
+    echo "$SYNC_JSON" | jq '.data.users' >/tmp/pm-users.json
+    jq --slurpfile u /tmp/pm-users.json '.inbounds[0].users = $u[0]' /etc/sing-box/config.json >/tmp/pm-config.json
+    if sing-box check -c /tmp/pm-config.json >/dev/null 2>&1; then
+      mv /tmp/pm-config.json /etc/sing-box/config.json
+      chmod 600 /etc/sing-box/config.json
+      printf '%s' "$NEW_HASH" >/var/lib/sing-box/users.hash
+      systemctl reload-or-restart sing-box.service || true
+    fi
+    rm -f /tmp/pm-users.json /tmp/pm-config.json
+  fi
+fi
 HB
 chmod 700 /usr/local/bin/proxy-manager-heartbeat.sh
 
@@ -394,7 +406,7 @@ echo "DONE: sing-box VLESS-Reality is live on :${sc.listenPort} (PublicKey=\${PU
     await this.hostModel.updateOne({ _id: host._id }, { $set: updateFields }).exec();
 
     // Auto-create or update matching Clash/mihomo VLESS Reality node
-    let nodeName = `${host.name}-vless-reality`;
+    const nodeName = `${host.name}-vless-reality`;
     if (body.publicKey && body.uuid) {
       const clashObj = {
         name: nodeName,

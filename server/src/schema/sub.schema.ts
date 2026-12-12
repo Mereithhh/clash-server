@@ -27,7 +27,7 @@ export class Sub {
   @Prop({ type: [String], default: [] })
   proxyTags?: string[];
 
-  @Prop()
+  @Prop({ index: true })
   pathname: string;
 
   @Prop({ default: false })

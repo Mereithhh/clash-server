@@ -1,14 +1,14 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { ConfigLayer, ConfigLayerDocument } from './config-layer.schema';
-import { Template, TemplateDocument } from 'src/schema/template.schema';
+import { ConfigLayer, type ConfigLayerDocument } from './config-layer.schema';
+import { Template, type TemplateDocument } from 'src/schema/template.schema';
 import {
   composeLayeredTemplate,
-  ComposeResult,
-  ConfigLayerInput,
+  type ComposeResult,
+  type ConfigLayerInput,
 } from 'src/common/layer-composer';
-import { simulateRoute, RouteTestResult } from 'src/common/route-matcher';
+import { simulateRoute, type RouteTestResult } from 'src/common/route-matcher';
 import { ValidateService } from 'src/service/validate.service';
 import { SingboxConvertService } from 'src/service/singbox-convert.service';
 
@@ -110,10 +110,7 @@ rule-providers: {}
     priority: 10,
     builtIn: true,
     tags: ['starter', 'base'],
-    rules: [
-      'GEOSITE,category-ads-all,REJECT',
-      'GEOSITE,private,DIRECT',
-    ],
+    rules: ['GEOSITE,category-ads-all,REJECT', 'GEOSITE,private,DIRECT'],
   },
   {
     name: 'rules-ai-services',
@@ -218,13 +215,8 @@ export class ConfigLayersService implements OnModuleInit {
     return this.layerModel.create({ ...dto, builtIn: false });
   }
 
-  async updateLayer(
-    id: string,
-    dto: Partial<ConfigLayer>,
-  ): Promise<ConfigLayer | null> {
-    return this.layerModel
-      .findByIdAndUpdate(id, dto, { new: true })
-      .exec();
+  async updateLayer(id: string, dto: Partial<ConfigLayer>): Promise<ConfigLayer | null> {
+    return this.layerModel.findByIdAndUpdate(id, dto, { new: true }).exec();
   }
 
   async deleteLayer(id: string) {
@@ -243,7 +235,8 @@ export class ConfigLayersService implements OnModuleInit {
     if (mode === 'raw') {
       return {
         yamlString: template.content || '',
-        ruleCount: (template.content || '').split('\n').filter((l) => l.trim().startsWith('- ')).length,
+        ruleCount: (template.content || '').split('\n').filter((l) => l.trim().startsWith('- '))
+          .length,
         appliedLayers: ['raw'],
         warnings: [],
       };
@@ -265,26 +258,20 @@ export class ConfigLayersService implements OnModuleInit {
     let parentYaml = '';
     const parentWarnings: string[] = [];
     if (template.parentTemplateId) {
-      const parentDoc = await this.templateModel
-        .findById(template.parentTemplateId)
-        .exec();
+      const parentDoc = await this.templateModel.findById(template.parentTemplateId).exec();
       if (parentDoc) {
         const parentRes = await this.resolveTemplateYaml(parentDoc, visited);
         parentYaml = parentRes.yamlString;
         parentWarnings.push(...parentRes.warnings);
       } else {
-        parentWarnings.push(
-          `parentTemplateId ${template.parentTemplateId} not found`,
-        );
+        parentWarnings.push(`parentTemplateId ${template.parentTemplateId} not found`);
       }
     }
 
     const layerIds = template.layerIds || [];
     const layers: ConfigLayerInput[] = [];
     if (layerIds.length > 0) {
-      const found = await this.layerModel
-        .find({ _id: { $in: layerIds } })
-        .exec();
+      const found = await this.layerModel.find({ _id: { $in: layerIds } }).exec();
       const byId = new Map(found.map((l) => [String(l._id), l]));
       for (const lid of layerIds) {
         const layer = byId.get(String(lid));
@@ -319,9 +306,7 @@ export class ConfigLayersService implements OnModuleInit {
 
   async previewTemplate(dto: Partial<Template>) {
     const composed = await this.resolveTemplateYaml(dto as Template);
-    const singbox = await this.singboxConvertService.convert(
-      composed.yamlString,
-    );
+    const singbox = await this.singboxConvertService.convert(composed.yamlString);
     return {
       ...composed,
       singboxOk: singbox.success,
@@ -337,9 +322,7 @@ export class ConfigLayersService implements OnModuleInit {
     }
     const composed = await this.resolveTemplateYaml(tpl);
     const clashCheck = await this.validateService.validate(composed.yamlString);
-    const sbCheck = await this.singboxConvertService.convert(
-      composed.yamlString,
-    );
+    const sbCheck = await this.singboxConvertService.convert(composed.yamlString);
     const anchors = (tpl.anchorTests || []).map((a) => {
       const sim = simulateRoute(composed.yamlString, a.url);
       return {
@@ -351,10 +334,7 @@ export class ConfigLayersService implements OnModuleInit {
     });
 
     return {
-      valid:
-        clashCheck.valid &&
-        sbCheck.success &&
-        anchors.every((a) => a.pass),
+      valid: clashCheck.valid && sbCheck.success && anchors.every((a) => a.pass),
       clash: clashCheck,
       singbox: { valid: sbCheck.success, error: sbCheck.error },
       appliedLayers: composed.appliedLayers,
@@ -369,9 +349,7 @@ export class ConfigLayersService implements OnModuleInit {
   ): Promise<RouteTestResult[]> {
     let yamlStr = templateIdOrYaml.yamlString || '';
     if (!yamlStr && templateIdOrYaml.templateId) {
-      const tpl = await this.templateModel
-        .findById(templateIdOrYaml.templateId)
-        .exec();
+      const tpl = await this.templateModel.findById(templateIdOrYaml.templateId).exec();
       if (tpl) {
         const res = await this.resolveTemplateYaml(tpl);
         yamlStr = res.yamlString;

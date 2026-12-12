@@ -5,7 +5,7 @@ import {
   HttpStatus,
   Injectable,
   Logger,
-  OnModuleInit,
+  type OnModuleInit,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -18,13 +18,9 @@ import {
   verifyPassword,
   verifyToken,
 } from 'src/common/crypto.util';
-import { User, UserDocument, UserRole } from './user.schema';
-import {
-  ApiToken,
-  ApiTokenDocument,
-  ApiTokenRole,
-} from './api-token.schema';
-import { Sub, SubDocument } from 'src/schema/sub.schema';
+import { User, type UserDocument, type UserRole } from './user.schema';
+import { ApiToken, type ApiTokenDocument, type ApiTokenRole } from './api-token.schema';
+import { Sub, type SubDocument } from 'src/schema/sub.schema';
 
 const AUTH_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const RATE_WINDOW_MS = 15 * 60 * 1000; // 15 min
@@ -42,9 +38,7 @@ export interface AuthenticatedPrincipal {
 
 function sanitizeUser(u: UserDocument | User) {
   const plain =
-    typeof (u as UserDocument).toObject === 'function'
-      ? (u as UserDocument).toObject()
-      : { ...u };
+    typeof (u as UserDocument).toObject === 'function' ? (u as UserDocument).toObject() : { ...u };
   return {
     id: String((plain as { _id?: unknown })._id || ''),
     _id: (plain as { _id?: unknown })._id,
@@ -105,13 +99,9 @@ export class AuthService implements OnModuleInit {
 
   private checkRateLimit(key: string) {
     const now = Date.now();
-    const list = (this.failBuckets.get(key) || []).filter(
-      (t) => now - t < RATE_WINDOW_MS,
-    );
+    const list = (this.failBuckets.get(key) || []).filter((t) => now - t < RATE_WINDOW_MS);
     if (list.length >= RATE_MAX_FAILS) {
-      const retryAfterSec = Math.ceil(
-        (RATE_WINDOW_MS - (now - list[0])) / 1000,
-      );
+      const retryAfterSec = Math.ceil((RATE_WINDOW_MS - (now - list[0])) / 1000);
       throw new HttpException(
         {
           status: 'fail',
@@ -126,9 +116,7 @@ export class AuthService implements OnModuleInit {
 
   private recordFail(key: string) {
     const now = Date.now();
-    const list = (this.failBuckets.get(key) || []).filter(
-      (t) => now - t < RATE_WINDOW_MS,
-    );
+    const list = (this.failBuckets.get(key) || []).filter((t) => now - t < RATE_WINDOW_MS);
     list.push(now);
     this.failBuckets.set(key, list);
   }
@@ -158,7 +146,9 @@ export class AuthService implements OnModuleInit {
     user?: ReturnType<typeof sanitizeUser>;
     reason?: string;
   }> {
-    const username = String(usernameRaw || '').trim().toLowerCase();
+    const username = String(usernameRaw || '')
+      .trim()
+      .toLowerCase();
     const rateKey = `${clientIp}|${username}`;
     this.checkRateLimit(rateKey);
 
@@ -189,9 +179,7 @@ export class AuthService implements OnModuleInit {
     };
   }
 
-  async verifyRequestToken(
-    rawToken: string | undefined,
-  ): Promise<AuthenticatedPrincipal | null> {
+  async verifyRequestToken(rawToken: string | undefined): Promise<AuthenticatedPrincipal | null> {
     if (!rawToken) return null;
 
     // 1. Scoped API Token (pm_...)
@@ -237,9 +225,7 @@ export class AuthService implements OnModuleInit {
 
     const user = payload.uid
       ? await this.userModel.findById(payload.uid).exec()
-      : await this.userModel
-          .findOne({ username: payload.sub.toLowerCase() })
-          .exec();
+      : await this.userModel.findOne({ username: payload.sub.toLowerCase() }).exec();
     if (!user || user.enabled === false) return null;
 
     // Enforce instant session revocation via tokenVersion
@@ -278,10 +264,7 @@ export class AuthService implements OnModuleInit {
   // ── User Management (Admin) ──
 
   async listUsers() {
-    const users = await this.userModel
-      .find()
-      .sort({ role: 1, username: 1 })
-      .exec();
+    const users = await this.userModel.find().sort({ role: 1, username: 1 }).exec();
     return users.map(sanitizeUser);
   }
 
@@ -293,11 +276,11 @@ export class AuthService implements OnModuleInit {
     boundSubIds?: string[];
     note?: string;
   }) {
-    const username = String(dto.username || '').trim().toLowerCase();
+    const username = String(dto.username || '')
+      .trim()
+      .toLowerCase();
     if (!/^[a-z0-9._-]{2,32}$/.test(username)) {
-      throw new BadRequestException(
-        'username must be 2-32 chars (a-z, 0-9, ., _, -)',
-      );
+      throw new BadRequestException('username must be 2-32 chars (a-z, 0-9, ., _, -)');
     }
     if (!dto.password || dto.password.length < 6) {
       throw new BadRequestException('password must be at least 6 characters');
@@ -334,19 +317,14 @@ export class AuthService implements OnModuleInit {
     if (!target) throw new BadRequestException('User not found');
 
     // Protect against locking out the last active admin
-    if (
-      target.role === 'admin' &&
-      (dto.role && dto.role !== 'admin' || dto.enabled === false)
-    ) {
+    if (target.role === 'admin' && ((dto.role && dto.role !== 'admin') || dto.enabled === false)) {
       const otherAdmins = await this.userModel.countDocuments({
         _id: { $ne: target._id },
         role: 'admin',
         enabled: { $ne: false },
       });
       if (otherAdmins === 0) {
-        throw new ForbiddenException(
-          'cannot demote or disable the last active admin',
-        );
+        throw new ForbiddenException('cannot demote or disable the last active admin');
       }
       if (String(target._id) === actorId && dto.enabled === false) {
         throw new ForbiddenException('cannot disable your own account');
@@ -406,11 +384,7 @@ export class AuthService implements OnModuleInit {
     return { deleted: true };
   }
 
-  async changeOwnPassword(
-    userId: string,
-    currentPassword: string,
-    newPassword: string,
-  ) {
+  async changeOwnPassword(userId: string, currentPassword: string, newPassword: string) {
     if (!newPassword || newPassword.length < 6) {
       throw new BadRequestException('new password must be at least 6 characters');
     }
@@ -431,12 +405,8 @@ export class AuthService implements OnModuleInit {
   // ── Scoped API Tokens ──
 
   async listApiTokens(principal: AuthenticatedPrincipal) {
-    const filter =
-      principal.role === 'admin' ? {} : { userId: principal.userId };
-    const list = await this.apiTokenModel
-      .find(filter)
-      .sort({ createdAt: -1 })
-      .exec();
+    const filter = principal.role === 'admin' ? {} : { userId: principal.userId };
+    const list = await this.apiTokenModel.find(filter).sort({ createdAt: -1 }).exec();
     return list.map((t) => ({
       id: String(t._id),
       name: t.name,

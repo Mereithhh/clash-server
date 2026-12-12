@@ -23,11 +23,14 @@ export class SubProvider {
   }
 
   async getAllCustomSub(): Promise<Sub[]> {
-    const arr = await this.nodeModel.find({ hide: { $ne: true } }).sort({_id:-1}).exec()
+    const arr = await this.nodeModel
+      .find({ hide: { $ne: true } })
+      .sort({ _id: -1 })
+      .exec();
     // 把 subType 为 all 的排列到最上面
-    const allSub = arr.filter((item) => item.subType === 'all')
-    const customSub = arr.filter((item) => item.subType !== 'all')
-    return [...allSub, ...customSub]
+    const allSub = arr.filter((item) => item.subType === 'all');
+    const customSub = arr.filter((item) => item.subType !== 'all');
+    return [...allSub, ...customSub];
   }
 
   async findAll(): Promise<Sub[]> {

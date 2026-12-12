@@ -9,7 +9,7 @@ import { TemplateProvider } from 'src/provider/template.provider';
 import { ConfigLayersService } from 'src/modules/config-layers/config-layers.service';
 import { Group } from 'src/schema/group.schema';
 import { Sub } from 'src/schema/sub.schema';
-import { GroupItem, generateClashConfig } from 'src/common/clash-generator';
+import { type GroupItem, generateClashConfig } from 'src/common/clash-generator';
 import { changeProxyRate } from 'src/common/proxy-rate.util';
 import { removeDoc } from 'src/util/wash';
 
@@ -49,9 +49,7 @@ export class SubGenerationService {
     const upload = Math.max(0, Math.floor(sub.trafficUsedUpload || 0));
     const download = Math.max(0, Math.floor(sub.trafficUsedDownload || 0));
     const total = Math.max(0, Math.floor(sub.trafficLimitBytes || 0));
-    const expire = sub.expireAt
-      ? Math.floor(new Date(sub.expireAt).getTime() / 1000)
-      : 0;
+    const expire = sub.expireAt ? Math.floor(new Date(sub.expireAt).getTime() / 1000) : 0;
     return `upload=${upload}; download=${download}; total=${total}; expire=${expire}`;
   }
 
@@ -69,9 +67,7 @@ export class SubGenerationService {
     return { allowed: true };
   }
 
-  async generateSubscription(
-    params: GenerateSubParams,
-  ): Promise<GenerateSubResult> {
+  async generateSubscription(params: GenerateSubParams): Promise<GenerateSubResult> {
     const { path } = params;
     let { upload, download } = params;
 
@@ -120,9 +116,7 @@ export class SubGenerationService {
       }
     }
 
-    const templateRecord = await this.templateProvider.getTemplateById(
-      sub.templateId,
-    );
+    const templateRecord = await this.templateProvider.getTemplateById(sub.templateId);
     if (!templateRecord) {
       return {
         success: false,
@@ -134,17 +128,14 @@ export class SubGenerationService {
     }
 
     // Supports BOTH legacy raw YAML templates AND v2 layered templates
-    const resolvedTpl =
-      await this.configLayersService.resolveTemplateYaml(templateRecord);
+    const resolvedTpl = await this.configLayersService.resolveTemplateYaml(templateRecord);
     const templateContent = resolvedTpl.yamlString;
     const baseGroupName = templateRecord.baseGroupName || 'PROXY';
     const autoTestGroupName = templateRecord.autoTestGroupName || '♻️自动测速';
     const defaultArr = [baseGroupName, 'DIRECT', autoTestGroupName];
 
     const allProxies = (await this.nodeProvider.findAll(true))
-      .map((i: unknown) =>
-        changeProxyRate(i as Record<string, unknown>, upload, download),
-      )
+      .map((i: unknown) => changeProxyRate(i as Record<string, unknown>, upload, download))
       .filter((i) => Boolean(i.clashRule));
 
     const proxies = this.filterProxies(allProxies, sub);
@@ -154,24 +145,11 @@ export class SubGenerationService {
 
     let planes = removeDoc(await this.planeProvider.findAll());
     if (subType === 'custom') {
-      planes = planes.filter((plane: { _id: string }) =>
-        sub.planeIds?.includes(String(plane._id)),
-      );
+      planes = planes.filter((plane: { _id: string }) => sub.planeIds?.includes(String(plane._id)));
     }
 
-    let groups = this.resolveGroups(
-      groupsRaw,
-      proxies,
-      allProxies,
-      planes,
-      defaultArr,
-    );
-    groups = this.filterOrphanGroups(
-      groups,
-      proxies,
-      baseGroupName,
-      autoTestGroupName,
-    );
+    let groups = this.resolveGroups(groupsRaw, proxies, allProxies, planes, defaultArr);
+    groups = this.filterOrphanGroups(groups, proxies, baseGroupName, autoTestGroupName);
 
     const rules = await this.filterRules(proxies, groups);
     const urlTestConfig = await this.configProvider.getByType('urlTestConfig');
@@ -202,9 +180,7 @@ export class SubGenerationService {
       return allProxies.filter((item: any) => {
         let tagPass = false;
         if (item.tags?.length && sub.proxyTags?.length) {
-          tagPass = item.tags.some((tag: string) =>
-            sub.proxyTags?.includes(tag),
-          );
+          tagPass = item.tags.some((tag: string) => sub.proxyTags?.includes(tag));
         }
         tagPass = tagPass || sub.proxyIds?.includes(String(item._id));
         if (sub.excludeTags?.length) {
@@ -218,8 +194,7 @@ export class SubGenerationService {
     if (subType === 'all') {
       if (sub.excludeTags?.length) {
         return allProxies.filter(
-          (item: any) =>
-            !sub.excludeTags.some((tag: string) => item.tags?.includes(tag)),
+          (item: any) => !sub.excludeTags.some((tag: string) => item.tags?.includes(tag)),
         );
       }
       return allProxies;
@@ -241,10 +216,7 @@ export class SubGenerationService {
         .map((group: any) => ({
           ...(group._doc || group),
           proxies: (group.proxies || []).filter(
-            (id: string) =>
-              proxyIdSet.has(id) ||
-              groupIdSet.has(id) ||
-              defaultArr.includes(id),
+            (id: string) => proxyIdSet.has(id) || groupIdSet.has(id) || defaultArr.includes(id),
           ),
         }))
         .filter((group: any) => Boolean(group.proxies));
@@ -281,9 +253,7 @@ export class SubGenerationService {
         .filter((item: any) => each.proxies?.includes(String(item._id)))
         .map((g: any) => (g._doc ? g._doc.name : g.name));
 
-      const defaultProxies = (each.proxies || []).filter((p: string) =>
-        defaultArr.includes(p),
-      );
+      const defaultProxies = (each.proxies || []).filter((p: string) => defaultArr.includes(p));
 
       const group: GroupItem = {
         name: each.name,
@@ -325,9 +295,7 @@ export class SubGenerationService {
       .map((thisGroup) => {
         const validGroups = new Set(
           groups
-            .filter(
-              (g) => g.name !== baseGroupName && g.name !== thisGroup.name,
-            )
+            .filter((g) => g.name !== baseGroupName && g.name !== thisGroup.name)
             .map((g) => g.name),
         );
         validGroups.add(baseGroupName);
@@ -342,16 +310,11 @@ export class SubGenerationService {
       })
       .filter(
         (g) =>
-          (g.proxies && g.proxies.length > 0) ||
-          (g.use && g.use.length > 0) ||
-          Boolean(g.filter),
+          (g.proxies && g.proxies.length > 0) || (g.use && g.use.length > 0) || Boolean(g.filter),
       );
   }
 
-  private async filterRules(
-    proxies: any[],
-    groups: GroupItem[],
-  ): Promise<string[]> {
+  private async filterRules(proxies: any[], groups: GroupItem[]): Promise<string[]> {
     const proxyNames = new Set(proxies.map((i: any) => i.name));
     const groupNames = new Set(groups.map((i: any) => i.name));
     const builtins = new Set(['GLOBAL', 'DIRECT', 'REJECT']);
@@ -360,15 +323,8 @@ export class SubGenerationService {
       .filter((j: string) => {
         const parts = j.split(',');
         const last = parts[parts.length - 1]?.trim();
-        const target =
-          last === 'no-resolve'
-            ? parts[parts.length - 2]?.trim()
-            : last;
-        return (
-          builtins.has(target) ||
-          proxyNames.has(target) ||
-          groupNames.has(target)
-        );
+        const target = last === 'no-resolve' ? parts[parts.length - 2]?.trim() : last;
+        return builtins.has(target) || proxyNames.has(target) || groupNames.has(target);
       });
   }
 }

@@ -5,21 +5,19 @@ WORKDIR /src
 COPY ./tools/clash2singbox/ ./
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-s -w" -o /out/clash2singbox .
 
-FROM node:20-alpine AS server_builder
+FROM node:22-alpine AS builder
+RUN corepack enable && corepack prepare pnpm@10.22.0 --activate
 WORKDIR /app
-COPY ./server/package.json ./server/yarn.lock ./
-RUN yarn install --frozen-lockfile
-COPY ./server/ ./
-RUN yarn build && yarn install --production --frozen-lockfile --ignore-scripts
+COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY server/package.json ./server/
+COPY admin/package.json ./admin/
+RUN pnpm install --frozen-lockfile
+COPY server/ ./server/
+COPY admin/ ./admin/
+RUN pnpm build
+RUN pnpm --filter proxy-manager-server --prod deploy /prod/server
 
-FROM node:20-alpine AS admin_builder
-WORKDIR /app
-COPY ./admin/package.json ./admin/yarn.lock ./
-RUN yarn install --frozen-lockfile
-COPY ./admin/ ./
-RUN yarn build
-
-FROM node:20-alpine AS runtime
+FROM node:22-alpine AS runtime
 ARG TARGETARCH=amd64
 ARG MIHOMO_VERSION=v1.19.11
 RUN apk add --no-cache curl ca-certificates openssh-client \
@@ -31,9 +29,9 @@ RUN apk add --no-cache curl ca-certificates openssh-client \
 
 WORKDIR /app
 COPY --from=singbox_builder /out/clash2singbox /app/bin/clash2singbox
-COPY --from=server_builder /app/node_modules ./node_modules
-COPY --from=server_builder /app/dist ./server
-COPY --from=admin_builder /app/dist ./admin
+COPY --from=builder /prod/server/node_modules ./node_modules
+COPY --from=builder /app/server/dist ./server
+COPY --from=builder /app/admin/dist ./admin
 
 RUN chown -R node:node /app
 USER node

@@ -5,7 +5,7 @@ import { Rule } from 'src/schema/rule.schema';
 
 @Injectable()
 export class RuleProvider {
-  constructor(@InjectModel(Rule.name) private nodeModel: Model<Rule>) { }
+  constructor(@InjectModel(Rule.name) private nodeModel: Model<Rule>) {}
 
   async create(createDto: Rule): Promise<Rule> {
     const createdCat = new this.nodeModel(createDto);
@@ -23,8 +23,4 @@ export class RuleProvider {
   async updateOneById(id: string, dto: Rule) {
     return this.nodeModel.updateOne({ _id: id }, dto).exec();
   }
-
-
-
-
 }

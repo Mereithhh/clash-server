@@ -17,10 +17,11 @@ export class SingboxConvertService {
 
   constructor() {
     const candidates = [
+      process.env.CLASH2SINGBOX_BIN,
       join(__dirname, '..', 'bin', 'clash2singbox'),
       join(process.cwd(), 'bin', 'clash2singbox'),
       join(process.cwd(), 'server', 'bin', 'clash2singbox'),
-    ];
+    ].filter((p): p is string => Boolean(p));
     this.binaryPath =
       candidates.find((p) => {
         try {

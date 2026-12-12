@@ -93,7 +93,7 @@ export function PortalPage({
           <rect x="1.5" y="1.5" width="13" height="13" stroke="#6aa7f4" strokeWidth="1.4" />
           <path d="M4.5 8H11.5M8 4.5V11.5" stroke="#6aa7f4" strokeWidth="1.4" />
         </svg>
-        <span className="topbar-title">proxy-manager // user portal</span>
+        <span className="topbar-title">{'proxy-manager // user portal'}</span>
         <div className="topbar-meta">
           <span className="tag accent">{user.username}</span>
           <span className="tag">{user.role}</span>
@@ -178,17 +178,11 @@ export function PortalPage({
                           <Copy size={11} />
                           copy sing-box
                         </button>
-                        <button
-                          className="btn sm"
-                          onClick={() => void openQr(s, false)}
-                        >
+                        <button className="btn sm" onClick={() => void openQr(s, false)}>
                           <QrCode size={11} />
                           qr clash
                         </button>
-                        <button
-                          className="btn sm"
-                          onClick={() => void openQr(s, true)}
-                        >
+                        <button className="btn sm" onClick={() => void openQr(s, true)}>
                           <QrCode size={11} />
                           qr sb
                         </button>
@@ -206,11 +200,13 @@ export function PortalPage({
                         }}
                       >
                         <span style={{ color: 'var(--ink-2)' }}>
-                          used: <strong style={{ color: 'var(--ink)' }}>{formatBytes(s.used)}</strong>{' '}
-                          (↑ {formatBytes(s.upload)} · ↓ {formatBytes(s.download)})
+                          used:{' '}
+                          <strong style={{ color: 'var(--ink)' }}>{formatBytes(s.used)}</strong> (↑{' '}
+                          {formatBytes(s.upload)} · ↓ {formatBytes(s.download)})
                         </span>
                         <span style={{ color: 'var(--ink-3)' }}>
-                          quota: {s.limit > 0 ? `${formatBytes(s.limit)} (${s.percent}%)` : 'unlimited'}
+                          quota:{' '}
+                          {s.limit > 0 ? `${formatBytes(s.limit)} (${s.percent}%)` : 'unlimited'}
                         </span>
                       </div>
                       <div
@@ -264,7 +260,8 @@ export function PortalPage({
                     >
                       <span>monthly reset: day {s.trafficResetDay}</span>
                       <span>
-                        expires: {s.expireAt ? new Date(s.expireAt).toISOString().slice(0, 10) : 'never'}
+                        expires:{' '}
+                        {s.expireAt ? new Date(s.expireAt).toISOString().slice(0, 10) : 'never'}
                       </span>
                       <span>last fetch: {formatTimeShort(s.lastAccessedAt)}</span>
                       <span>fetches: {s.accessCount}</span>
@@ -319,7 +316,11 @@ export function PortalPage({
 
       {pwOpen && (
         <div className="modal-backdrop" onClick={() => setPwOpen(false)}>
-          <div className="modal-panel" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+          <div
+            className="modal-panel"
+            style={{ maxWidth: 420 }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-head">
               <h3>change password</h3>
               <button className="btn sm" onClick={() => setPwOpen(false)}>

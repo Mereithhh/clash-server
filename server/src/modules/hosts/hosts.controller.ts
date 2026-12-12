@@ -4,29 +4,29 @@ import {
   Delete,
   Get,
   Header,
+  Headers,
   NotFoundException,
   Param,
   Post,
   Put,
   Query,
   Req,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { AuthGuard } from 'src/modules/auth/auth.guard';
 import { Roles } from 'src/modules/auth/roles.decorator';
-import { Host, HostDocument } from './host.schema';
+import { Host, type HostDocument } from './host.schema';
 import { ControllerApiService } from './controller-api.service';
 import { HostSetupService } from './host-setup.service';
 import { getAppConfig } from 'src/common/config.util';
-import { encryptSecret } from 'src/common/crypto.util';
+import { encryptSecret, sha256Hex } from 'src/common/crypto.util';
 
 function sanitizeHost(h: HostDocument | Host) {
   const plain =
-    typeof (h as HostDocument).toObject === 'function'
-      ? (h as HostDocument).toObject()
-      : { ...h };
+    typeof (h as HostDocument).toObject === 'function' ? (h as HostDocument).toObject() : { ...h };
   return {
     ...plain,
     hasControllerSecret: Boolean(plain.controllerSecretEnc),
@@ -43,7 +43,24 @@ export class HostsController {
     private readonly hostSetup: HostSetupService,
   ) {}
 
-  // ── Public token-gated setup script & callback endpoints ──
+  // ── Public token-gated setup script, callback & agent user-sync endpoints ──
+
+  /** Agent-authenticated active UUID list for VPS-side quota & revocation enforcement */
+  @Get('agent/users')
+  async agentUsers(@Headers('authorization') auth: string) {
+    const token = auth?.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+    if (!token) throw new UnauthorizedException('Missing host agent token');
+    const host = await this.hostModel.findOne({ agentTokenHash: sha256Hex(token) }).exec();
+    if (!host) throw new UnauthorizedException('Invalid host agent token');
+    const users = await this.hostSetup.collectActiveUsers();
+    const list = users.map((u) => ({
+      name: u.name,
+      uuid: u.uuid,
+      flow: 'xtls-rprx-vision',
+    }));
+    const hash = sha256Hex(JSON.stringify(list));
+    return { status: 'success', data: { host: host.name, hash, users: list } };
+  }
 
   @Get('setup-script/:token')
   @Header('Content-Type', 'text/x-shellscript; charset=utf-8')
@@ -92,10 +109,7 @@ export class HostsController {
     const { controllerSecret, ...rest } = body;
     const payload: Record<string, unknown> = { ...rest };
     if (controllerSecret) {
-      payload.controllerSecretEnc = encryptSecret(
-        controllerSecret,
-        getAppConfig().encryptionKey,
-      );
+      payload.controllerSecretEnc = encryptSecret(controllerSecret, getAppConfig().encryptionKey);
     }
     const created = await this.hostModel.create(payload);
     return { status: 'success', data: sanitizeHost(created) };
@@ -111,10 +125,7 @@ export class HostsController {
     const { controllerSecret, ...rest } = body;
     const update: Record<string, unknown> = { ...rest };
     if (controllerSecret !== undefined && controllerSecret !== '') {
-      update.controllerSecretEnc = encryptSecret(
-        controllerSecret,
-        getAppConfig().encryptionKey,
-      );
+      update.controllerSecretEnc = encryptSecret(controllerSecret, getAppConfig().encryptionKey);
     }
     const updated = await this.hostModel
       .findByIdAndUpdate(id, { $set: update }, { new: true })
@@ -140,9 +151,7 @@ export class HostsController {
     const results = await Promise.all(
       hosts.map(async (host) => {
         const status = await this.controllerApi.probeHost(host);
-        await this.hostModel
-          .updateOne({ _id: host._id }, { $set: { lastStatus: status } })
-          .exec();
+        await this.hostModel.updateOne({ _id: host._id }, { $set: { lastStatus: status } }).exec();
         return { id: String(host._id), name: host.name, status };
       }),
     );
@@ -155,9 +164,7 @@ export class HostsController {
     const host = await this.hostModel.findById(id).exec();
     if (!host) throw new NotFoundException('Host not found');
     const status = await this.controllerApi.probeHost(host);
-    await this.hostModel
-      .updateOne({ _id: host._id }, { $set: { lastStatus: status } })
-      .exec();
+    await this.hostModel.updateOne({ _id: host._id }, { $set: { lastStatus: status } }).exec();
     return { status: 'success', data: status };
   }
 
@@ -221,10 +228,7 @@ export class HostsController {
 
   @UseGuards(AuthGuard)
   @Delete(':id/connections/:connId')
-  async closeConnection(
-    @Param('id') id: string,
-    @Param('connId') connId: string,
-  ) {
+  async closeConnection(@Param('id') id: string, @Param('connId') connId: string) {
     const host = await this.hostModel.findById(id).exec();
     if (!host) throw new NotFoundException('Host not found');
     return {
@@ -235,10 +239,7 @@ export class HostsController {
 
   @UseGuards(AuthGuard)
   @Post(':id/reload')
-  async reloadConfig(
-    @Param('id') id: string,
-    @Body() body?: { path?: string },
-  ) {
+  async reloadConfig(@Param('id') id: string, @Body() body?: { path?: string }) {
     const host = await this.hostModel.findById(id).exec();
     if (!host) throw new NotFoundException('Host not found');
     return {

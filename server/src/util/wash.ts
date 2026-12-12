@@ -4,4 +4,4 @@ export const removeDoc = (obj: any) => {
   } else {
     return obj;
   }
-}
+};

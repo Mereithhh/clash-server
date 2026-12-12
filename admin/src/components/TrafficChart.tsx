@@ -31,10 +31,8 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
     const stepX = points.length > 1 ? plotW / (points.length - 1) : 0;
     const cs = points.map((p, i) => {
       const x = pad.left + (points.length > 1 ? i * stepX : plotW / 2);
-      const yDown =
-        pad.top + plotH - Math.min(1, (p.downloadRateBps || 0) / rawMax) * plotH;
-      const yUp =
-        pad.top + plotH - Math.min(1, (p.uploadRateBps || 0) / rawMax) * plotH;
+      const yDown = pad.top + plotH - Math.min(1, (p.downloadRateBps || 0) / rawMax) * plotH;
+      const yUp = pad.top + plotH - Math.min(1, (p.uploadRateBps || 0) / rawMax) * plotH;
       return { x, yDown, yUp, p };
     });
 
@@ -55,7 +53,8 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
   if (!points.length) {
     return (
       <div className="empty-box">
-        no fleet telemetry samples yet — register a sing-box / mihomo host with controllerUrl or run one-click setup
+        no fleet telemetry samples yet — register a sing-box / mihomo host with controllerUrl or run
+        one-click setup
       </div>
     );
   }
@@ -73,7 +72,7 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
           const rect = e.currentTarget.getBoundingClientRect();
           const relX = ((e.clientX - rect.left) / rect.width) * width;
           let best = 0;
-          let bestDist = Infinity;
+          let bestDist = Number.POSITIVE_INFINITY;
           for (let i = 0; i < coords.length; i++) {
             const dist = Math.abs(coords[i].x - relX);
             if (dist < bestDist) {
@@ -111,12 +110,8 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
         })}
 
         {downArea && <path d={downArea} fill="rgba(25, 158, 112, 0.14)" />}
-        {downPath && (
-          <path d={downPath} fill="none" stroke="#199e70" strokeWidth="1.5" />
-        )}
-        {upPath && (
-          <path d={upPath} fill="none" stroke="#3987e5" strokeWidth="1.5" />
-        )}
+        {downPath && <path d={downPath} fill="none" stroke="#199e70" strokeWidth="1.5" />}
+        {upPath && <path d={upPath} fill="none" stroke="#3987e5" strokeWidth="1.5" />}
 
         {hovered && (
           <g>

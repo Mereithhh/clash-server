@@ -78,10 +78,7 @@ function extractRuleLines(layer: ConfigLayerInput): string[] {
   return lines;
 }
 
-export function remapRuleTarget(
-  rule: string,
-  remaps: Record<string, string>,
-): string {
+export function remapRuleTarget(rule: string, remaps: Record<string, string>): string {
   if (!remaps || Object.keys(remaps).length === 0) return rule;
   const parts = rule.split(',');
   if (parts.length < 2) return rule;
@@ -118,9 +115,7 @@ function dedupeRules(rules: string[]): string[] {
  *   5. `patch` layers (extra proxies, proxy-groups, config overrides)
  *   6. Template-level extraRulesPrepend / extraRulesAppend / overrideYaml / targetRemaps
  */
-export function composeLayeredTemplate(
-  input: ComposeTemplateInput,
-): ComposeResult {
+export function composeLayeredTemplate(input: ComposeTemplateInput): ComposeResult {
   const warnings: string[] = [];
   const appliedLayers: string[] = [];
 
@@ -199,10 +194,7 @@ export function composeLayeredTemplate(
         } = parsed;
         doc = deepMerge(doc, rest);
         if (Array.isArray(patchProxies)) {
-          doc.proxies = [
-            ...(Array.isArray(doc.proxies) ? doc.proxies : []),
-            ...patchProxies,
-          ];
+          doc.proxies = [...(Array.isArray(doc.proxies) ? doc.proxies : []), ...patchProxies];
         }
         if (Array.isArray(patchGroups)) {
           doc['proxy-groups'] = [
@@ -212,10 +204,7 @@ export function composeLayeredTemplate(
         }
         if (Array.isArray(patchRules)) {
           const list = patchRules.map((r) => String(r).trim()).filter(Boolean);
-          rules =
-            layer.position === 'prepend'
-              ? [...list, ...rules]
-              : [...rules, ...list];
+          rules = layer.position === 'prepend' ? [...list, ...rules] : [...rules, ...list];
         }
         appliedLayers.push(`patch:${layer.name}`);
       }
@@ -229,18 +218,10 @@ export function composeLayeredTemplate(
     try {
       const parsed = yaml.load(input.overrideYaml);
       if (isPlainObject(parsed)) {
-        const {
-          proxies: ovProxies,
-          'proxy-groups': ovGroups,
-          rules: ovRules,
-          ...rest
-        } = parsed;
+        const { proxies: ovProxies, 'proxy-groups': ovGroups, rules: ovRules, ...rest } = parsed;
         doc = deepMerge(doc, rest);
         if (Array.isArray(ovProxies)) {
-          doc.proxies = [
-            ...(Array.isArray(doc.proxies) ? doc.proxies : []),
-            ...ovProxies,
-          ];
+          doc.proxies = [...(Array.isArray(doc.proxies) ? doc.proxies : []), ...ovProxies];
         }
         if (Array.isArray(ovGroups)) {
           doc['proxy-groups'] = [
@@ -260,16 +241,10 @@ export function composeLayeredTemplate(
 
   // 5. Template-level prepend/append rules
   if (input.extraRulesPrepend?.length) {
-    rules = [
-      ...input.extraRulesPrepend.map((r) => r.trim()).filter(Boolean),
-      ...rules,
-    ];
+    rules = [...input.extraRulesPrepend.map((r) => r.trim()).filter(Boolean), ...rules];
   }
   if (input.extraRulesAppend?.length) {
-    rules = [
-      ...rules,
-      ...input.extraRulesAppend.map((r) => r.trim()).filter(Boolean),
-    ];
+    rules = [...rules, ...input.extraRulesAppend.map((r) => r.trim()).filter(Boolean)];
   }
 
   // Ensure MATCH stays at the very bottom if present

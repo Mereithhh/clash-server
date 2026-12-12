@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Activity,
-  Layers,
-  LogOut,
-  Menu,
-  Network,
-  Server,
-  Shield,
-  Users,
-} from 'lucide-react';
+import { Activity, Layers, LogOut, Menu, Network, Server, Shield, Users } from 'lucide-react';
 import { api } from './api/client';
 import { ToastProvider } from './components/ToastContext';
 import { LoginPage } from './pages/LoginPage';
@@ -37,18 +28,12 @@ interface CurrentUser {
 }
 
 function Shell() {
-  const [hasToken, setHasToken] = useState(() =>
-    Boolean(localStorage.getItem('token')),
-  );
+  const [hasToken, setHasToken] = useState(() => Boolean(localStorage.getItem('token')));
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [authLoading, setAuthLoading] = useState(hasToken);
-  const [tab, setTab] = useState<string>(
-    () => localStorage.getItem('pm_tab') || 'overview',
-  );
+  const [tab, setTab] = useState<string>(() => localStorage.getItem('pm_tab') || 'overview');
   const [railOpen, setRailOpen] = useState(false);
-  const [sseState, setSseState] = useState<'connected' | 'reconnecting'>(
-    'reconnecting',
-  );
+  const [sseState, setSseState] = useState<'connected' | 'reconnecting'>('reconnecting');
   const [liveTick, setLiveTick] = useState(0);
 
   const fetchMe = useCallback(async () => {
@@ -88,9 +73,7 @@ function Shell() {
     if (!user || user.role === 'user') return;
     const token = localStorage.getItem('token');
     if (!token) return;
-    const es = new EventSource(
-      `/api/telemetry/stream?token=${encodeURIComponent(token)}`,
-    );
+    const es = new EventSource(`/api/telemetry/stream?token=${encodeURIComponent(token)}`);
     es.onopen = () => setSseState('connected');
     es.onerror = () => setSseState('reconnecting');
     const bump = () => setLiveTick((t) => t + 1);
@@ -151,19 +134,8 @@ function Shell() {
       <aside className={`rail ${railOpen ? 'open' : ''}`}>
         <div className="brand">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <rect
-              x="1.5"
-              y="1.5"
-              width="13"
-              height="13"
-              stroke="#6aa7f4"
-              strokeWidth="1.4"
-            />
-            <path
-              d="M4.5 8H11.5M8 4.5V11.5"
-              stroke="#6aa7f4"
-              strokeWidth="1.4"
-            />
+            <rect x="1.5" y="1.5" width="13" height="13" stroke="#6aa7f4" strokeWidth="1.4" />
+            <path d="M4.5 8H11.5M8 4.5V11.5" stroke="#6aa7f4" strokeWidth="1.4" />
           </svg>
           <span className="brand-name">proxy-manager</span>
           <span className="brand-ver">v2</span>
@@ -206,16 +178,10 @@ function Shell() {
             </span>
           </div>
           <div className="sse-pill">
-            <span
-              className={`dot ${sseState === 'connected' ? 'good' : 'warn'}`}
-            />
+            <span className={`dot ${sseState === 'connected' ? 'good' : 'warn'}`} />
             <span>telemetry: {sseState}</span>
           </div>
-          <button
-            className="btn sm"
-            style={{ justifyContent: 'center' }}
-            onClick={signOut}
-          >
+          <button className="btn sm" style={{ justifyContent: 'center' }} onClick={signOut}>
             <LogOut size={11} />
             sign out
           </button>
@@ -240,11 +206,9 @@ function Shell() {
         </header>
 
         <main className="content-wrap">
-          {tab === 'overview' && (
-            <OverviewPage liveTick={liveTick} onNavigate={navigate} />
-          )}
-          {tab === 'hosts' && <HostsPage />}
-          {tab === 'subscriptions' && <SubscriptionsPage />}
+          {tab === 'overview' && <OverviewPage liveTick={liveTick} onNavigate={navigate} />}
+          {tab === 'hosts' && <HostsPage isAdmin={user.role === 'admin'} />}
+          {tab === 'subscriptions' && <SubscriptionsPage isAdmin={user.role === 'admin'} />}
           {tab === 'config' && <ConfigLayersPage />}
           {tab === 'nodes' && <NodesPage />}
           {tab === 'access' && <UsersAccessPage currentUser={user} />}

@@ -15,7 +15,7 @@ RUN pnpm install --frozen-lockfile
 COPY server/ ./server/
 COPY admin/ ./admin/
 RUN pnpm build
-RUN pnpm --filter proxy-manager-server --prod deploy /prod/server
+RUN pnpm --filter proxy-manager-server --prod --legacy deploy /app/prod-server
 
 FROM node:22-alpine AS runtime
 ARG TARGETARCH=amd64
@@ -29,7 +29,7 @@ RUN apk add --no-cache curl ca-certificates openssh-client \
 
 WORKDIR /app
 COPY --from=singbox_builder /out/clash2singbox /app/bin/clash2singbox
-COPY --from=builder /prod/server/node_modules ./node_modules
+COPY --from=builder /app/prod-server/node_modules ./node_modules
 COPY --from=builder /app/server/dist ./server
 COPY --from=builder /app/admin/dist ./admin
 

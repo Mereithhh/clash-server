@@ -74,7 +74,7 @@ Floating frosted glass bottom dock for effortless one-hand fleet and portal mana
 ### Option 1: Docker Compose (Recommended)
 
 ```bash
-git clone https://github.com/mereithhh/clash-server.git proxy-manager
+git clone https://github.com/Mereithhh/proxy-manager.git proxy-manager
 cd proxy-manager
 cp .env.example .env
 # Edit .env with ADMIN_PASSWORD, JWT_SECRET, ENCRYPTION_KEY, PUBLIC_URL

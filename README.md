@@ -74,7 +74,7 @@
 ### 方式一：Docker Compose（推荐）
 
 ```bash
-git clone https://github.com/mereithhh/clash-server.git proxy-manager
+git clone https://github.com/Mereithhh/proxy-manager.git proxy-manager
 cd proxy-manager
 cp .env.example .env
 # 编辑 .env 设置 ADMIN_PASSWORD / JWT_SECRET / ENCRYPTION_KEY / PUBLIC_URL

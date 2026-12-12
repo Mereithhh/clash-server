@@ -85,7 +85,7 @@ Proxy Manager v2 is designed as a drop-in upgrade for v1.x databases:
    ```
 2. **Environment variables**:
    - `PASSWD` is still accepted as a fallback for `ADMIN_PASSWORD`.
-   - If your scripts/tools log in with a legacy username (e.g. `mereith`), set `ADMIN_USERNAME=mereith` (or comma-separated `ADMIN_USERNAME=admin,mereith`).
+   - If your scripts/tools log in with a legacy username (e.g. `legacyadmin`), set `ADMIN_USERNAME=legacyadmin` (or comma-separated `ADMIN_USERNAME=admin,legacyadmin`).
    - Set `JWT_SECRET` and `ENCRYPTION_KEY` so admin sessions persist across container restarts and host controller secrets stay decryptable.
 3. **Existing subscriptions & templates**:
    - All existing `templates` default to `mode: "raw"` and render verbatim without modification.

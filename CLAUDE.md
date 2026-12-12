@@ -6,38 +6,49 @@ Architecture and development guide for **Proxy Manager v2**.
 
 ```text
 proxy-manager/
-├── server/                 # NestJS 9 + Mongoose 7 backend (port 3020)
+├── pnpm-workspace.yaml     # pnpm 10 monorepo workspace (server + admin)
+├── biome.json              # Unified Biome linter & formatter
+├── server/                 # NestJS 11 + Mongoose 8 + Vitest 3 backend (port 3020)
 │   └── src/
-│       ├── common/         # crypto, config, clash-generator, layer-composer, route-matcher
+│       ├── common/         # crypto, config, clash-generator, layer-composer, route-matcher, http-exception.filter
 │       ├── modules/
-│       │   ├── auth/           # HMAC-SHA256 stateless auth & AuthGuard
+│       │   ├── auth/           # Multi-user RBAC (admin/operator/user), scrypt, tokenVersion, pm_ API tokens
 │       │   ├── config-layers/  # Reusable base/dns/rules/patch layers & template compiler
-│       │   ├── hosts/          # Direct sing-box/Clash API client + one-click VPS setup
+│       │   ├── hosts/          # Direct sing-box/Clash API client, one-click VPS setup, agent UUID sync
 │       │   └── telemetry/      # Fleet poller, push reporter, SSE stream, access logs
 │       ├── controller/     # Legacy-compatible entity controllers (node, group, sub, plane, rule, config)
 │       ├── provider/       # Mongoose providers
 │       ├── schema/         # Core MongoDB schemas (v1-compatible collection names)
 │       └── service/        # SubGenerationService, ValidateService (mihomo), SingboxConvertService
-├── admin/                  # React 18 + Vite 5 Dark-Dashboard frontend (port 5544 dev)
-├── tools/clash2singbox/    # Go CLI converting Clash YAML -> sing-box 1.12+/1.14 JSON
+├── admin/                  # React 19 + Vite 6 Dark-Dashboard frontend (port 5544 dev)
+├── tools/clash2singbox/    # Go 1.24 CLI converting Clash YAML -> sing-box 1.12+/1.14 JSON
 ├── deploy/kubernetes/      # Parameterized Kubernetes manifests
-├── docs/                   # Deployment, Layered Config, Host Setup & API guides
-├── Dockerfile              # Multi-stage multi-arch build (Go + Node 20 + mihomo)
+├── docs/                   # Deployment, Layered Config, Host Setup, API guides & Retina screenshots
+├── Dockerfile              # Multi-stage multi-arch build (Go 1.24 + Node 22 + pnpm 10 + mihomo)
 └── docker-compose.yml      # One-command private deployment with MongoDB 7
 ```
 
-## Build & Test Commands
+## Build, Lint & Test Commands
 
 ```bash
-# Go converter
-cd tools/clash2singbox && go test -v ./... && go build -o ../../server/bin/clash2singbox .
+# Install workspace deps
+pnpm install
 
-# Backend
-cd server && yarn build && yarn test
+# Lint & format check (Biome)
+pnpm lint
 
-# Frontend
-cd admin && yarn build
+# Build Go converter + NestJS 11 server + React 19 admin
+pnpm build:converter
+pnpm build
+
+# Run all tests (Vitest + Go clash2singbox)
+pnpm test
 ```
+
+## Toolchain Notes
+
+- **Biome + NestJS DI**: Keep `useImportType: "off"` in `biome.json` so TypeScript `emitDecoratorMetadata` preserves runtime class tokens for NestJS dependency injection.
+- **Express 5 / ServeStaticModule**: Keep `exclude: ['/api/{*path}']` in `server/src/app.module.ts`.
 
 ## Compatibility Guarantees
 

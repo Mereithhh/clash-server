@@ -892,7 +892,7 @@ func isRuleEmpty(r SingBoxRouteRule) bool {
 }
 
 // parseLogicalExpr parses Clash AND/OR/NOT rule conditions such as:
-// ((DOMAIN-SUFFIX,mereith.com),(DOMAIN-KEYWORD,nav))
+// ((DOMAIN-SUFFIX,example.com),(DOMAIN-KEYWORD,nav))
 func parseLogicalExpr(ruleType, expr string, derivedRuleSets map[string]string) (SingBoxRouteRule, bool) {
 	expr = strings.TrimSpace(expr)
 	if !strings.HasPrefix(expr, "(") || !strings.HasSuffix(expr, ")") {

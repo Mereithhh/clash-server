@@ -132,8 +132,8 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
             d={downPath}
             fill="none"
             stroke="var(--s3)"
-            strokeWidth="2.2"
-            strokeLinecap="round"
+            strokeWidth="2.5"
+            strokeLinecap="square"
           />
         )}
         {upPath && (
@@ -141,9 +141,9 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
             d={upPath}
             fill="none"
             stroke="var(--s1)"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeOpacity="0.85"
+            strokeWidth="2"
+            strokeLinecap="square"
+            strokeOpacity="0.9"
           />
         )}
 

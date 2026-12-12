@@ -2,22 +2,22 @@
 
 # Proxy Manager v2
 
-**面向个人与小团队的 Clash (mihomo) & sing-box 全栈控制平面**
+**16-Bit 像素风 Clash (mihomo) & sing-box 全栈控制中心**
 
-直连节点 API · 一键 VPS 装机 · 分层配置引擎 · 双核真校验 · 用户级配额 · 多用户 RBAC 自助门户
+实时像素节点拓扑 · 自动运维巡检 · 线路/公告/Uptime · 套餐与兑换码 · 双核真校验 · 移动端原生适配
 
 **中文** · [English](./README.en.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-6aa7f4.svg?style=flat-square)](./LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-22-73bf69.svg?style=flat-square)](https://nodejs.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2c6bed.svg?style=flat-square)](./LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-22-16864a.svg?style=flat-square)](https://nodejs.org/)
 [![NestJS](https://img.shields.io/badge/NestJS-11-e0234e.svg?style=flat-square)](https://nestjs.com/)
-[![React](https://img.shields.io/badge/React-19-61dafb.svg?style=flat-square)](https://react.dev/)
+[![React](https://img.shields.io/badge/React-19-2c6bed.svg?style=flat-square)](https://react.dev/)
 [![Go](https://img.shields.io/badge/Go-1.24-00add8.svg?style=flat-square)](https://go.dev/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--Arch-2496ed.svg?style=flat-square)](./Dockerfile)
 
 <br />
 
-<img src="./docs/screenshots/overview.png" alt="Proxy Manager v2 Overview Dashboard" width="100%" />
+<img src="./docs/screenshots/overview.png" alt="Proxy Manager v2 — 16-Bit Pixel Topology & Fleet HUD (Day)" width="100%" />
 
 </div>
 
@@ -25,80 +25,47 @@
 
 ## 为什么选择 Proxy Manager v2？
 
-市面上常见方案要么只做「订阅转换」（不管机器状态和流量），要么只做「单机面板」（不管多客户端规则和团队分发）。**Proxy Manager v2** 把 **订阅编排、节点控制面、实时遥测与多用户门户** 整合进一个轻量自托管控制平面：
+大多数代理工具要么严肃枯燥像 3 点钟的告警墙，要么功能割裂（订阅转换不管节点健康，单机面板不管团队分发）。**Proxy Manager v2** 以 **16-Bit 像素掌机/街机美学** 把个人日常代理控制与可商业化的轻量机场能力合二为一：
 
-- **直连 sing-box & Clash / mihomo API + 一键 VPS 装机**：告别手工写 `sing-box` 配置、生成 Reality 密钥和配 `systemd`。面板支持一键生成初始化脚本或通过 SSH 直装，自动部署心跳上报，并可实时探活、延迟测速、查看/切断活动连接、热重载配置。
-- **分层配置引擎 + 路由仿真器（不再维护几千行重复 YAML）**：将基础配置、DNS、分流规则、补丁拆分为可复用的 `Config Layer`，按优先级组合并支持模板继承；内置 **Route Simulator**，推送前秒查任意域名 / IP 命中的规则与出口策略。
-- **Clash & sing-box 1.14 双核真校验 + 100% 兼容旧订阅**：同一条 `/api/sub/:path` 链接原生输出 Clash/mihomo YAML，附带 `?format=singbox` 实时由内置 Go 转换器输出 sing-box 1.12+/1.14 JSON；支持单条与全量**一键双核真校验**（真实 `mihomo -t` + `clash2singbox`）。
-- **用户级流量配额 + VPS 端 UUID 自动同步**：支持按订阅设置月度流量上限、自动重置日、过期时间、速率与连接数限制，自动下发标准 `Subscription-Userinfo` 响应头；主机侧 Agent 自动拉取有效 UUID 列表，**超额或禁用后自动从节点吊销**。
-- **企业级多用户 RBAC + 隔离式用户自助门户**：内置 `admin / operator / user` 三级角色、`scrypt` 密码哈希、`tokenVersion` 即时踢下线、防爆破限流与分级 `pm_...` API Token；普通用户登录仅可见专属自助门户（复制订阅、扫码导入、查看流量水位），零运维信息泄露。
-- **清爽通透的日间桌面体验（支持一键亮/暗切换）**：摒弃严肃压抑的传统监控黑屏，以原生桌面工具质感打造高可读性浅色界面，内置平滑吞吐曲线、实时 SSE 推送与侧边栏一键 Dark Mode；全栈采用 `pnpm` + `Node 22` + `NestJS 11` + `React 19` + `Vite 6` + `Go 1.24` + `Biome` + `Vitest`，单镜像开箱即用。
-
-### 能力对比
-
-| 能力维度 | 纯订阅转换（Subconverter 等） | 单机节点面板（3x-ui 等） | **Proxy Manager v2** |
-| --- | :---: | :---: | :---: |
-| Clash/mihomo + sing-box 1.14 双格式原生输出 | 部分 | ✗ | **✓ 内置 Go 转换器 + 双核真校验** |
-| 分层规则复用 + 推送前路由仿真 | ✗ | ✗ | **✓ Layer 继承 + Route Simulator** |
-| 多台 VPS 统一管控 + 一键装机 | ✗ | 单机为主 | **✓ 多机编队 + SSH / 一键脚本** |
-| 直连节点 API（测速 / 连接 / 切组 / 热重载） | ✗ | ✗ | **✓ 原生直连 sing-box & Clash API** |
-| 用户级配额 + `Subscription-Userinfo` + UUID 同步 | ✗ | 仅单机 | **✓ 跨主机聚合 + 自动吊销** |
-| 多用户 RBAC + 隔离自助门户 + API Token | ✗ | 弱 | **✓ 完整三角色 RBAC + 自助门户** |
+- **炫酷实时像素拓扑图 + 自动运维（Auto-Ops）**：接入主机后自动发现节点并编排为 `Clients → Core Hub → Relays → Egress` 交互式像素电路图，数据包沿实时链路流动，点击任意节点即查 CPU / 内存 / 延迟 / 30 格 Uptime 心跳条，异常自动告警。
+- **像机场一样的线路目录、公告板与历史 Uptime**：内置线路分级（`IEPL` / `PRO` / `AI` / `HOME`）、流量倍率（`0.5x` / `1.0x` / `1.5x`）、定时 TCP/API 自动探测与 `24h / 7d / 30d` Uptime 统计，支持置顶公告直达用户门户。
+- **个人额度管理 & 未来可售卖的套餐 + 兑换码体系**：内置多档套餐（`Starter / Pro / VIP`）与批量 `PM-XXXX-XXXX-XXXX` 兑换码生成；既可直接给亲友/同事一键分配额度，也支持用户在门户自助输入兑换码原子化叠加流量与有效期（防并发重复核销）。
+- **直连 sing-box & Clash API + 一键 VPS 装机**：支持一键脚本或 SSH 装机，自动部署心跳上报与 VPS 端按用户 UUID 同步（超额或禁用自动从节点吊销），实时测速、查看/切断活动连接、热重载。
+- **分层配置引擎 + 双核真校验 + 100% 兼容旧订阅**：可复用 `Config Layer` + 推送前 `Route Simulator` 路由仿真；同一订阅原生输出 Clash YAML 与 `?format=singbox`（sing-box 1.14），支持全量一键真实 `mihomo -t` + Go `clash2singbox` 双核校验。
+- **16-Bit 日间掌机 / 夜间街机双主题 + 移动端全兼容**：拒绝压抑黑屏，提供温润日间纸屏与暗夜街机双皮肤一键切换；手机端配备专属底部像素 Dock 与 0 横向溢出自适应布局。
 
 ---
 
 ## 界面预览
 
-### 1. 主机编队 & 直连 sing-box / Clash 控制面
-实时掌握每台 VPS 的 CPU / 内存 / 活跃连接 / 上下行吞吐，一键弹出初始化脚本或 SSH 装机，直接查看并管理远端代理组与实时连接。
+### 1. 夜间街机模式（Night Arcade）& 实时像素节点拓扑
+一键切换 `DAY / NIGHT` 主题，Canvas 拓扑图随 CSS 变量即时重绘。
 
-<img src="./docs/screenshots/hosts-api.png" alt="Host Fleet and Direct sing-box Clash API" width="100%" />
+<img src="./docs/screenshots/overview-night.png" alt="Night Arcade Mode & Live Pixel Topology" width="100%" />
 
-### 2. 分层配置引擎 & 实时路由仿真器
-把广告拦截、AI 分流、内网/Tailscale 直连、国内直连拆成独立图层，在发版前通过 Route Simulator 批量测试域名与 CIDR 命中情况。
+### 2. 公告板、线路目录 & 30 格像素 Uptime 心跳条
+自动巡检所有关联主机与独立线路，展示延迟、倍率、`24h/7d/30d` 可用率与公告推送。
 
-<img src="./docs/screenshots/config-layers.png" alt="Layered Config Engine and Route Simulator" width="100%" />
+<img src="./docs/screenshots/lines-uptime.png" alt="Notice Board, Airport Lines & 30-Slot Pixel Uptime" width="100%" />
 
-### 3. 订阅分发、用户配额与一键批量双核校验
-支持一键 `validate all` 对所有订阅同时执行 Clash + sing-box 真校验（实时显示 `2x ok` 徽章），精细管控流量限额、过期时间、独立 UUID 与客户端 UA 审计。
+### 3. 商业化套餐 & 兑换码金库（Plans & Redeem Codes）
+支持按套餐定价/流量/速率/线路权限分级，一键批量铸造兑换码或直接分配给指定用户。
 
-<img src="./docs/screenshots/subscriptions.png" alt="Subscriptions and Dual-Core Validation" width="100%" />
+<img src="./docs/screenshots/plans-codes.png" alt="Plans & Redeem Codes Vault" width="100%" />
 
-### 4. 多用户 RBAC、分级 API Token 与脱敏备份导出
-管理员可分配 `admin / operator / user` 角色、一键重置密码或即时踢下线（`kick`）、签发带角色与过期时间的 `pm_...` API Token，并支持一键导出脱敏系统快照。
+### 4. 独立用户自助门户（Player Portal）
+普通用户登录直达精简像素门户：看公告、输兑换码秒充流量、RPG 血条看剩余配额、一键复制 Clash / sing-box 订阅与扫码、实时查看线路 Uptime。
 
-<img src="./docs/screenshots/users-access.png" alt="RBAC Users and Scoped API Tokens" width="100%" />
+<img src="./docs/screenshots/user-portal.png" alt="User Self-Service Player Portal" width="100%" />
 
-### 5. 隔离式用户自助门户（`user` 角色专属视角）
-给同事、家人或客户分配普通账号后，登录后自动进入精简自助门户：直观查看流量水位、一键复制 Clash / sing-box 订阅链接或扫码导入，完全隔离后台节点与主机信息。
+### 5. 移动端原生体验（iPhone 390px 实测 0px 横向溢出）
+底部固定像素 Dock 导航，单手即可查看节点状态、核销兑换码、复制订阅与管理配额。
 
-<img src="./docs/screenshots/user-portal.png" alt="Isolated User Self-Service Portal" width="100%" />
-
----
-
-## 系统架构
-
-```text
-                    ┌───────────────────────────────────────────┐
-                    │     Proxy Manager Web UI (React 19)       │
-                    │  Light / Dark Theme · Console & Portal    │
-                    └────────────────────┬──────────────────────┘
-                                         │ HTTPS / REST / SSE
-                    ┌────────────────────▼──────────────────────┐
-                    │   Proxy Manager Server (NestJS 11 / N22)  │
-                    │  ┌──────────┬──────────────┬───────────┐  │
-                    │  │ RBAC &   │ Layer Engine │ Telemetry │  │
-                    │  │ API Auth │ & Route Sim  │ & Quotas  │  │
-                    │  └────┬─────┴──────┬───────┴─────┬─────┘  │
-                    │       │  mihomo -t │ clash2sb(Go)│        │
-                    └───────┼────────────┼─────────────┼────────┘
-                            │            │             │
-              ┌─────────────▼──┐    ┌────▼─────┐  ┌────▼──────────────────┐
-              │   MongoDB 7    │    │ Clients  │  │  Managed VPS Fleet    │
-              │ v1-compatible  │    │ Clash /  │  │ sing-box / mihomo API │
-              │  collections   │    │ sing-box │  │ Heartbeat + UUID Sync │
-              └────────────────┘    └──────────┘  └───────────────────────┘
-```
+<p align="center">
+  <img src="./docs/screenshots/mobile-admin.png" alt="Mobile Admin HUD & Bottom Dock" width="44%" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="./docs/screenshots/mobile-portal.png" alt="Mobile Player Portal" width="44%" />
+</p>
 
 ---
 
@@ -110,33 +77,16 @@
 git clone https://github.com/mereithhh/clash-server.git proxy-manager
 cd proxy-manager
 cp .env.example .env
-```
-
-编辑 `.env`，设置管理员密码与安全密钥（可用 `openssl rand -hex 32` 生成）：
-
-```bash
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=replace-with-a-strong-password
-JWT_SECRET=replace-with-64-hex-chars
-ENCRYPTION_KEY=replace-with-64-hex-chars
-PUBLIC_URL=https://proxy.example.com
-```
-
-启动服务（自动拉起 MongoDB 7 与多阶段构建的 Proxy Manager 镜像）：
-
-```bash
+# 编辑 .env 设置 ADMIN_PASSWORD / JWT_SECRET / ENCRYPTION_KEY / PUBLIC_URL
 docker compose up -d --build
 ```
 
-打开 `http://<your-host>:3020` 登录控制台。反代（Caddy / Nginx）请关闭 `/api/telemetry/stream` 的缓冲以确保 SSE 实时推送，完整配置见 [私有化部署与升级指南](./docs/DEPLOYMENT.md)。
+访问 `http://<your-host>:3020` 即可进入 16-Bit 控制台。反代（Caddy / Nginx）请对 `/api/telemetry/stream` 关闭缓冲以开启实时 SSE 推送，详见 [私有化部署与 v1 零停机升级指南](./docs/DEPLOYMENT.md)。
 
 ### 方式二：Kubernetes 部署
 
-项目内置参数化 K8s 清单，详见 [`deploy/kubernetes/`](./deploy/kubernetes/) 与 [部署指南](./docs/DEPLOYMENT.md#2-kubernetes-deployment)：
-
 ```bash
 cp deploy/kubernetes/secret.example.yaml deploy/kubernetes/secret.yaml
-# 填入真实 MONGO_URL、ADMIN_PASSWORD、JWT_SECRET、ENCRYPTION_KEY
 kubectl apply -f deploy/kubernetes/secret.yaml
 kubectl apply -f deploy/kubernetes/deployment.yaml
 kubectl apply -f deploy/kubernetes/service-ingress.yaml
@@ -146,35 +96,20 @@ kubectl apply -f deploy/kubernetes/service-ingress.yaml
 
 ## v1.x 零停机无缝升级
 
-如果你已在生产环境运行旧版 `clash-server` (v1)：
-
-- **100% 数据库集合兼容**：完整保留 `nodes`、`groups`、`subs`、`templates`、`planes`、`rules`、`configs` 集合结构，无需迁移脚本。
-- **已发订阅链接零中断**：所有历史 `/api/sub/:pathname` 与 `?format=singbox` 链接默认启用、不限流量，旧模板默认保持 `raw` 模式原样渲染。
-- **平滑鉴权兼容**：继续支持旧环境变量 `PASSWD` 与逗号分隔的 `ADMIN_USERNAME`（如 `ADMIN_USERNAME=admin,legacyuser`）。
-
-详细步骤见 [v1 升级检查清单](./docs/DEPLOYMENT.md#3-upgrading-from-v1x-zero-downtime--100-link-compatibility)。
+- **100% 兼容 v1 MongoDB 集合**：保留 `nodes`、`groups`、`subs`、`templates`、`planes`、`rules`、`configs`，新增集合纯增量扩展。
+- **已发订阅零中断**：所有历史 `/api/sub/:pathname` 与 `?format=singbox` 链接保持原样工作。
 
 ---
 
-## 本地开发
-
-环境要求：`Node.js >= 22`、`pnpm >= 10`、`Go >= 1.24`、本地或远程 MongoDB。
+## 本地开发（Node 22 + pnpm 10 + Go 1.24）
 
 ```bash
-# 1. 安装全仓工作区依赖
 pnpm install
-
-# 2. 编译 Go 转换器（Clash YAML -> sing-box 1.14 JSON）
 pnpm build:converter
+pnpm dev:server   # NestJS 11 API (:3020)
+pnpm dev:admin    # React 19 + Vite 6 (:5544)
 
-# 3. 并行启动后端（:3020）与前端开发服（:5544）
-pnpm dev:server
-pnpm dev:admin
-
-# 4. 代码检查、全量构建与单测（Biome + NestJS 11 + Vite 6 + Vitest + Go test）
-pnpm lint
-pnpm build
-pnpm test
+pnpm lint && pnpm build && pnpm test
 ```
 
 ---
@@ -183,10 +118,10 @@ pnpm test
 
 | 文档 | 说明 |
 | --- | --- |
-| [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) | Docker Compose / Kubernetes / Caddy / Nginx 反代与 v1 零停机升级指南 |
-| [docs/HOST_SETUP.md](./docs/HOST_SETUP.md) | 一键 VPS 装机（VLESS-Reality / Hysteria2 / SS）、直连 API 与 UUID 同步说明 |
-| [docs/LAYERED_CONFIG.md](./docs/LAYERED_CONFIG.md) | 分层配置引擎、继承优先级与路由仿真器使用手册 |
-| [docs/API.md](./docs/API.md) | REST API、RBAC 权限矩阵、API Token 与 SSE 实时遥测事件协议 |
+| [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) | Docker Compose / K8s / Caddy / Nginx 反代与 v1 无缝升级 |
+| [docs/HOST_SETUP.md](./docs/HOST_SETUP.md) | 一键 VPS 装机（VLESS-Reality / Hysteria2 / SS）与 UUID 同步 |
+| [docs/LAYERED_CONFIG.md](./docs/LAYERED_CONFIG.md) | 分层配置引擎、继承优先级与路由仿真器 |
+| [docs/API.md](./docs/API.md) | REST API、RBAC、套餐兑换、拓扑图与 SSE 协议 |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | 贡献规范与开发流程 |
 
 ---

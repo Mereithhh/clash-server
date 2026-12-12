@@ -26,6 +26,11 @@ import {
   TrafficSnapshot,
   TrafficSnapshotSchema,
 } from './modules/telemetry/traffic-snapshot.schema';
+import { Plan, PlanSchema } from './modules/commerce/plan.schema';
+import { RedeemCode, RedeemCodeSchema } from './modules/commerce/redeem-code.schema';
+import { Announcement, AnnouncementSchema } from './modules/airport/announcement.schema';
+import { Line, LineSchema } from './modules/airport/line.schema';
+import { UptimeCheck, UptimeCheckSchema } from './modules/airport/uptime-check.schema';
 
 // Providers & Services
 import { NodeProvider } from './provider/node.provider';
@@ -50,6 +55,10 @@ import { HostSetupService } from './modules/hosts/host-setup.service';
 import { HostsController } from './modules/hosts/hosts.controller';
 import { TelemetryService } from './modules/telemetry/telemetry.service';
 import { TelemetryController } from './modules/telemetry/telemetry.controller';
+import { CommerceService } from './modules/commerce/commerce.service';
+import { CommerceController } from './modules/commerce/commerce.controller';
+import { AutoOpsService } from './modules/airport/auto-ops.service';
+import { AirportController } from './modules/airport/airport.controller';
 
 // Existing Entity Controllers
 import { NodeController } from './controller/node.controller';
@@ -76,6 +85,11 @@ import { PlaneController } from './controller/plane.controller';
       { name: Host.name, schema: HostSchema },
       { name: SubAccessLog.name, schema: SubAccessLogSchema },
       { name: TrafficSnapshot.name, schema: TrafficSnapshotSchema },
+      { name: Plan.name, schema: PlanSchema },
+      { name: RedeemCode.name, schema: RedeemCodeSchema },
+      { name: Announcement.name, schema: AnnouncementSchema },
+      { name: Line.name, schema: LineSchema },
+      { name: UptimeCheck.name, schema: UptimeCheckSchema },
     ]),
     ServeStaticModule.forRoot({
       rootPath:
@@ -101,6 +115,8 @@ import { PlaneController } from './controller/plane.controller';
     ConfigLayersController,
     HostsController,
     TelemetryController,
+    CommerceController,
+    AirportController,
   ],
   providers: [
     AppService,
@@ -120,6 +136,8 @@ import { PlaneController } from './controller/plane.controller';
     ControllerApiService,
     HostSetupService,
     TelemetryService,
+    CommerceService,
+    AutoOpsService,
   ],
 })
 export class AppModule {}

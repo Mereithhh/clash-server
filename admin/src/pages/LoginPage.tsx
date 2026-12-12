@@ -39,21 +39,21 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
             marginBottom: 8,
           }}
         >
-          <BrandMark size={36} />
+          <BrandMark size={40} />
           <div>
             <div
+              className="pixel"
               style={{
-                fontWeight: 600,
-                fontSize: 18,
-                letterSpacing: '-0.02em',
+                fontWeight: 700,
+                fontSize: 16,
                 color: 'var(--ink)',
                 lineHeight: 1.2,
               }}
             >
-              Proxy Manager
+              PROXY MANAGER
             </div>
-            <div style={{ fontSize: 12.5, color: 'var(--ink-3)', marginTop: 2 }}>
-              Clash / mihomo & sing-box control center
+            <div style={{ fontSize: 12.5, color: 'var(--ink-3)', marginTop: 3 }}>
+              16-Bit Network Arcade · Clash &amp; sing-box
             </div>
           </div>
         </div>
@@ -113,7 +113,7 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
             disabled={loading}
             style={{ width: '100%', justifyContent: 'center', padding: '10px 16px', marginTop: 4 }}
           >
-            {loading ? 'Signing in...' : 'Sign in'}
+            {loading ? 'CONNECTING...' : 'PRESS START // SIGN IN'}
           </button>
         </form>
       </div>

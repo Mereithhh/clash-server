@@ -142,4 +142,36 @@ export const api = {
   getUrlTestConfig: () => http.get('/config/urlTestConfig').then((r) => r.data.data),
   updateUrlTestConfig: (dto: { interval: number; tolerance: number }) =>
     http.put('/config/urlTestConfig', dto).then((r) => r.data.data),
+
+  // Commercial Plans, Quotas & Redeem Codes
+  listPlans: () => http.get('/plans').then((r) => r.data.data),
+  createPlan: (dto: Record<string, unknown>) => http.post('/plans', dto).then((r) => r.data.data),
+  updatePlan: (id: string, dto: Record<string, unknown>) =>
+    http.put(`/plans/${id}`, dto).then((r) => r.data.data),
+  deletePlan: (id: string) => http.delete(`/plans/${id}`).then((r) => r.data.data),
+  applyPlanToSub: (planId: string, subId: string, mode: 'replace' | 'extend' = 'extend') =>
+    http.post(`/plans/${planId}/apply/${subId}`, { mode }).then((r) => r.data.data),
+  listRedeemCodes: () => http.get('/redeem-codes').then((r) => r.data.data),
+  createRedeemCodes: (dto: Record<string, unknown>) =>
+    http.post('/redeem-codes', dto).then((r) => r.data.data),
+  deleteRedeemCode: (id: string) => http.delete(`/redeem-codes/${id}`).then((r) => r.data.data),
+  redeemCode: (code: string, subId?: string) =>
+    http.post('/portal/redeem', { code, subId }).then((r) => r.data.data),
+
+  // Airport Lines, Announcements, Uptime & Auto-Ops Topology
+  listAnnouncements: () => http.get('/announcements').then((r) => r.data.data),
+  createAnnouncement: (dto: Record<string, unknown>) =>
+    http.post('/announcements', dto).then((r) => r.data.data),
+  updateAnnouncement: (id: string, dto: Record<string, unknown>) =>
+    http.put(`/announcements/${id}`, dto).then((r) => r.data.data),
+  deleteAnnouncement: (id: string) => http.delete(`/announcements/${id}`).then((r) => r.data.data),
+  listLines: () => http.get('/lines').then((r) => r.data.data),
+  createLine: (dto: Record<string, unknown>) => http.post('/lines', dto).then((r) => r.data.data),
+  updateLine: (id: string, dto: Record<string, unknown>) =>
+    http.put(`/lines/${id}`, dto).then((r) => r.data.data),
+  deleteLine: (id: string) => http.delete(`/lines/${id}`).then((r) => r.data.data),
+  getTopology: () => http.get('/topology').then((r) => r.data.data),
+  syncTopology: (autoDiscover = true) =>
+    http.post('/topology/sync', { autoDiscover }).then((r) => r.data.data),
+  getPortalSummary: () => http.get('/portal/summary').then((r) => r.data.data),
 };

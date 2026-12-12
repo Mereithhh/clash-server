@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
+  Gift,
   Layers,
   LogOut,
   Menu,
   Moon,
   Network,
+  Radio,
   Server,
   Shield,
   Sun,
@@ -16,6 +18,8 @@ import { BrandMark } from './components/BrandMark';
 import { ToastProvider } from './components/ToastContext';
 import { LoginPage } from './pages/LoginPage';
 import { OverviewPage } from './pages/OverviewPage';
+import { LinesStatusPage } from './pages/LinesStatusPage';
+import { PlansQuotasPage } from './pages/PlansQuotasPage';
 import { HostsPage } from './pages/HostsPage';
 import { SubscriptionsPage } from './pages/SubscriptionsPage';
 import { ConfigLayersPage } from './pages/ConfigLayersPage';
@@ -24,12 +28,14 @@ import { UsersAccessPage } from './pages/UsersAccessPage';
 import { PortalPage } from './pages/PortalPage';
 
 const NAV = [
-  { key: 'overview', label: 'Overview', icon: Activity },
-  { key: 'hosts', label: 'Hosts & API', icon: Server },
-  { key: 'subscriptions', label: 'Subscriptions', icon: Users },
-  { key: 'config', label: 'Config Layers', icon: Layers },
-  { key: 'nodes', label: 'Nodes & Groups', icon: Network },
-  { key: 'access', label: 'Users & Access', icon: Shield },
+  { key: 'overview', label: 'Node Map & HUD', short: 'Map', icon: Activity },
+  { key: 'lines', label: 'Lines & Uptime', short: 'Lines', icon: Radio },
+  { key: 'plans', label: 'Plans & Codes', short: 'Plans', icon: Gift },
+  { key: 'subscriptions', label: 'Subscriptions', short: 'Subs', icon: Users },
+  { key: 'hosts', label: 'Hosts & API', short: 'Hosts', icon: Server },
+  { key: 'config', label: 'Config Layers', short: 'Rules', icon: Layers },
+  { key: 'nodes', label: 'Nodes & Groups', short: 'Nodes', icon: Network },
+  { key: 'access', label: 'Users & Access', short: 'Access', icon: Shield },
 ] as const;
 
 interface CurrentUser {
@@ -100,6 +106,7 @@ function Shell() {
     es.addEventListener('fleet_tick', bump);
     es.addEventListener('host_report', bump);
     es.addEventListener('sub_access', bump);
+    es.addEventListener('topology_tick', bump);
     return () => es.close();
   }, [user]);
 
@@ -122,8 +129,8 @@ function Shell() {
   if (authLoading || !user) {
     return (
       <div className="login-shell">
-        <div className="empty-box" style={{ minWidth: 260 }}>
-          Verifying session...
+        <div className="empty-box pixel" style={{ minWidth: 260 }}>
+          LOADING SAVE FILE...
         </div>
       </div>
     );
@@ -140,15 +147,19 @@ function Shell() {
   };
 
   const currentNav = NAV.find((n) => n.key === tab) || NAV[0];
-  const initial = (user.displayName || user.username || 'U').slice(0, 1);
+  const initial = (user.displayName || user.username || 'P').slice(0, 1);
 
   return (
     <div className="shell">
+      <div
+        className={`rail-backdrop ${railOpen ? 'open' : ''}`}
+        onClick={() => setRailOpen(false)}
+      />
       <aside className={`rail ${railOpen ? 'open' : ''}`}>
         <div className="brand">
-          <BrandMark size={28} />
-          <span className="brand-name">Proxy Manager</span>
-          <span className="brand-ver">v2</span>
+          <BrandMark size={32} />
+          <span className="brand-name">PROXY MGR</span>
+          <span className="brand-ver">16B</span>
         </div>
 
         <nav className="nav-list" aria-label="Primary">
@@ -161,7 +172,7 @@ function Shell() {
                 aria-current={tab === item.key ? 'page' : undefined}
                 onClick={() => navigate(item.key)}
               >
-                <Icon size={16} strokeWidth={1.8} />
+                <Icon size={15} strokeWidth={2.1} />
                 <span>{item.label}</span>
               </button>
             );
@@ -175,7 +186,7 @@ function Shell() {
               <div
                 style={{
                   fontSize: 13,
-                  fontWeight: 600,
+                  fontWeight: 700,
                   color: 'var(--ink)',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -184,8 +195,8 @@ function Shell() {
               >
                 {user.displayName || user.username}
               </div>
-              <div style={{ fontSize: 11.5, color: 'var(--ink-3)', textTransform: 'capitalize' }}>
-                {user.role}
+              <div className="pixel" style={{ fontSize: 9.5, color: 'var(--ink-3)' }}>
+                {user.role.toUpperCase()}
               </div>
             </div>
           </div>
@@ -195,18 +206,18 @@ function Shell() {
               className="btn sm"
               style={{ flex: 1, justifyContent: 'center' }}
               onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-              title="Toggle Light / Dark theme"
+              title="Switch Day Handheld / Night Arcade theme"
             >
-              {theme === 'light' ? <Moon size={13} /> : <Sun size={13} />}
-              {theme === 'light' ? 'Dark' : 'Light'}
+              {theme === 'light' ? <Moon size={12} /> : <Sun size={12} />}
+              {theme === 'light' ? 'NIGHT' : 'DAY'}
             </button>
             <button
               className="btn sm"
               style={{ flex: 1, justifyContent: 'center' }}
               onClick={signOut}
             >
-              <LogOut size={13} />
-              Sign out
+              <LogOut size={12} />
+              EXIT
             </button>
           </div>
         </div>
@@ -217,22 +228,24 @@ function Shell() {
           <button
             className="btn sm mobile-toggle"
             onClick={() => setRailOpen((v) => !v)}
-            aria-label="Toggle navigation"
+            aria-label="Toggle menu"
           >
-            <Menu size={15} />
+            <Menu size={14} />
           </button>
           <span className="topbar-title">{currentNav.label}</span>
           <div className="topbar-meta">
-            <span className="tag">Clash / mihomo · sing-box 1.14</span>
+            <span className="tag hide-mobile">CLASH · SING-BOX 1.14</span>
             <span className="sse-pill">
               <span className={`dot ${sseState === 'connected' ? 'good' : 'warn'}`} />
-              <span>{sseState === 'connected' ? 'Live' : 'Reconnecting'}</span>
+              <span>{sseState === 'connected' ? 'LIVE' : 'SYNC'}</span>
             </span>
           </div>
         </header>
 
         <main className="content-wrap">
           {tab === 'overview' && <OverviewPage liveTick={liveTick} onNavigate={navigate} />}
+          {tab === 'lines' && <LinesStatusPage isAdmin={user.role === 'admin'} />}
+          {tab === 'plans' && <PlansQuotasPage isAdmin={user.role === 'admin'} />}
           {tab === 'hosts' && <HostsPage isAdmin={user.role === 'admin'} />}
           {tab === 'subscriptions' && <SubscriptionsPage isAdmin={user.role === 'admin'} />}
           {tab === 'config' && <ConfigLayersPage />}
@@ -240,6 +253,32 @@ function Shell() {
           {tab === 'access' && <UsersAccessPage currentUser={user} />}
         </main>
       </div>
+
+      {/* Mobile Bottom Pixel Dock */}
+      <nav className="mobile-dock" aria-label="Mobile navigation">
+        {NAV.slice(0, 4).map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.key}
+              className="dock-btn"
+              aria-current={tab === item.key ? 'page' : undefined}
+              onClick={() => navigate(item.key)}
+            >
+              <Icon size={16} strokeWidth={2.2} />
+              <span>{item.short}</span>
+            </button>
+          );
+        })}
+        <button
+          className="dock-btn"
+          aria-current={railOpen ? 'page' : undefined}
+          onClick={() => setRailOpen((v) => !v)}
+        >
+          <Menu size={16} strokeWidth={2.2} />
+          <span>More</span>
+        </button>
+      </nav>
     </div>
   );
 }

@@ -2,22 +2,22 @@
 
 # Proxy Manager v2
 
-**A Full-Stack Control Plane for Clash (mihomo) & sing-box Fleets**
+**A 16-Bit Pixel Network Arcade & Full-Stack Control Plane for Clash (mihomo) & sing-box**
 
-Direct Node API · 1-Click VPS Setup · Layered Config Engine · Dual-Core Validation · Per-User Quotas · Multi-User RBAC Portal
+Live Pixel Node Topology · Auto-Ops Probing · Lines, Notices & Uptime · Plans & Redeem Codes · Dual-Core Verify · Mobile-Ready
 
 [中文](./README.md) · **English**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-6aa7f4.svg?style=flat-square)](./LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-22-73bf69.svg?style=flat-square)](https://nodejs.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2c6bed.svg?style=flat-square)](./LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-22-16864a.svg?style=flat-square)](https://nodejs.org/)
 [![NestJS](https://img.shields.io/badge/NestJS-11-e0234e.svg?style=flat-square)](https://nestjs.com/)
-[![React](https://img.shields.io/badge/React-19-61dafb.svg?style=flat-square)](https://react.dev/)
+[![React](https://img.shields.io/badge/React-19-2c6bed.svg?style=flat-square)](https://react.dev/)
 [![Go](https://img.shields.io/badge/Go-1.24-00add8.svg?style=flat-square)](https://go.dev/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--Arch-2496ed.svg?style=flat-square)](./Dockerfile)
 
 <br />
 
-<img src="./docs/screenshots/overview.png" alt="Proxy Manager v2 Overview Dashboard" width="100%" />
+<img src="./docs/screenshots/overview.png" alt="Proxy Manager v2 — 16-Bit Pixel Topology & Fleet HUD (Day)" width="100%" />
 
 </div>
 
@@ -25,80 +25,47 @@ Direct Node API · 1-Click VPS Setup · Layered Config Engine · Dual-Core Valid
 
 ## Why Proxy Manager v2?
 
-Most self-hosted proxy tools either only handle **subscription conversion** (blind to server health and traffic) or only manage **a single VPS panel** (clumsy for multi-client routing rules and team distribution). **Proxy Manager v2** unifies **layered config orchestration, direct host fleet control, real-time telemetry, and a multi-user portal** in one lightweight self-hosted stack:
+Proxy infrastructure doesn't have to look like a gloomy 3 AM pager dashboard. **Proxy Manager v2** wraps **auto-ops fleet topology, airport-grade lines/announcements/uptime, commercial plans & redeem codes, and true dual-core Clash/sing-box subscription orchestration** in a joyful, mobile-first **16-Bit Pixel Arcade UI**:
 
-- **Direct sing-box & Clash / mihomo API + 1-Click VPS Provisioning**: Stop hand-editing `sing-box` configs, Reality keypairs, and systemd units. Provision new VPS hosts via a 1-click shell script or built-in SSH bootstrap, then probe health, test latency, inspect/close live connections, switch proxy groups, and hot-reload configs straight from the console.
-- **Layered Config Engine + Route Simulator**: Decompose base settings, DNS patches, and routing rules into reusable `Config Layers` with explicit priority and template inheritance. Dry-run any list of domains or IPs in the **Route Simulator** before rolling changes out to clients.
-- **True Dual-Core Validation & 100% Legacy Compatibility**: Every `/api/sub/:path` endpoint serves Clash/mihomo YAML natively and sing-box 1.12+/1.14 JSON via `?format=singbox` using a built-in Go converter. Validate single subscriptions or your entire fleet with one click (`validate all`) against real `mihomo -t` and `clash2singbox`.
-- **Per-User Traffic Quotas + Automatic VPS UUID Sync**: Enforce monthly byte quotas, reset days, expiration dates, bandwidth caps, and connection limits with standard `Subscription-Userinfo` headers. Host agents periodically reconcile active user UUIDs—**automatically revoking over-quota or disabled users at the VPS inbound layer**.
-- **Enterprise-Grade RBAC + Isolated User Self-Service Portal**: Three built-in roles (`admin`, `operator`, `user`), `scrypt` password hashing, instant session revocation via `tokenVersion`, brute-force login rate limiting, and scoped `pm_...` API tokens. Standard `user` accounts land in a dedicated self-service portal (copy links, QR codes, quota waterlines) with zero exposure to fleet internals.
-- **Approachable Daylight Indie UI (with Light / Dark Toggle)**: Designed like a crisp native desktop utility rather than a gloomy enterprise paging wall—complete with smooth SVG throughput curves, live SSE updates, and a one-click Dark theme toggle. Powered by `pnpm` workspaces, `Node 22`, `NestJS 11`, `React 19`, `Vite 6`, `Go 1.24`, `Biome`, and `Vitest` in a single multi-arch Docker image.
-
-### Comparison
-
-| Capability | Subscription Converters | Single-Host Panels (e.g. 3x-ui) | **Proxy Manager v2** |
-| --- | :---: | :---: | :---: |
-| Native Clash/mihomo + sing-box 1.14 dual output | Partial | ✗ | **✓ Built-in Go converter + dual-core verify** |
-| Reusable config layers + pre-deploy route simulator | ✗ | ✗ | **✓ Layer inheritance + Route Simulator** |
-| Multi-VPS fleet management + 1-click provisioning | ✗ | Single-host focus | **✓ Fleet console + SSH / 1-click script** |
-| Direct node API (delay test / connections / reload) | ✗ | ✗ | **✓ Direct sing-box & Clash controller API** |
-| Per-user quotas + `Subscription-Userinfo` + UUID sync | ✗ | Local only | **✓ Fleet-wide accounting + auto revocation** |
-| Multi-user RBAC + isolated self-service portal + API tokens | ✗ | Minimal | **✓ 3-tier RBAC + scoped `pm_` tokens** |
+- **Interactive Pixel Node Topology + Auto-Ops Engine**: Automatically discovers linked VPS hosts & routers into a live `Clients → Core Hub → Relays → Egress` pixel circuit map with animated packet flow. Click any node to inspect CPU, memory, RTT latency, and a 30-slot pixel Uptime strip.
+- **Airport-Style Lines, Notice Board & Rolling Uptime**: Organize lines by region, tier (`IEPL` / `PRO` / `AI` / `HOME`), and billing multiplier (`0.5x` / `1.0x` / `1.5x`). Automated TCP & controller probes track `24h / 7d / 30d` uptime alongside pinned portal announcements.
+- **Personal Quota Management & Commercial Plans + Redeem Codes**: Define tiered plans (`Starter / Pro / VIP`), assign quotas directly, or batch-mint `PM-XXXX-XXXX-XXXX` redeem codes. Users claim codes in the self-service portal with atomic double-redeem protection.
+- **Direct sing-box & Clash API + 1-Click VPS Provisioning**: Bootstrap hosts over SSH or 1-click shell scripts with heartbeat telemetry and VPS-side per-user UUID sync (automatic revocation when over-quota or disabled).
+- **Layered Config Engine + Dual-Core Validation + 100% v1 Compatibility**: Reusable `Config Layers`, pre-deploy `Route Simulator`, native Clash YAML + `?format=singbox` (1.14) output, and 1-click fleet-wide `mihomo -t` + Go `clash2singbox` verification.
+- **Daylight Handheld & Night Arcade Themes + True Mobile Support**: Toggle between warm handheld paper and retro dark arcade in one click; mobile viewports feature a tactile 5-tab Pixel Bottom Dock and zero horizontal overflow.
 
 ---
 
 ## Visual Tour
 
-### 1. Host Fleet & Direct sing-box / Clash API
-Monitor CPU, memory, active connections, and live throughput across every VPS. Generate 1-click setup scripts or bootstrap over SSH, inspect proxy groups, test delays, and close individual connections in real time.
+### 1. Night Arcade Mode & Live Pixel Topology
+Flip between `DAY` and `NIGHT` instantaneously—the Canvas 2D topology map dynamically adapts to theme CSS tokens.
 
-<img src="./docs/screenshots/hosts-api.png" alt="Host Fleet and Direct sing-box Clash API" width="100%" />
+<img src="./docs/screenshots/overview-night.png" alt="Night Arcade Mode & Live Pixel Topology" width="100%" />
 
-### 2. Layered Config Engine & Route Simulator
-Compose ad-blocking, AI routing, private LAN / Tailscale bypass, and GeoIP layers cleanly, then dry-run target domains and CIDRs in the Route Simulator before publishing.
+### 2. Notice Board, Airport Lines & 30-Slot Pixel Uptime
+Monitor every line's RTT latency, traffic multiplier, 24h/7d/30d uptime percentage, and publish pinned portal announcements.
 
-<img src="./docs/screenshots/config-layers.png" alt="Layered Config Engine and Route Simulator" width="100%" />
+<img src="./docs/screenshots/lines-uptime.png" alt="Notice Board, Airport Lines & 30-Slot Pixel Uptime" width="100%" />
 
-### 3. Subscriptions, Quotas & Batch Dual-Core Validation
-Run `validate all` to verify every subscription against real `mihomo` and `clash2singbox` binaries (`2x ok` inline badges), manage monthly quotas, bandwidth limits, dedicated UUIDs, and track client User-Agents.
+### 3. Commercial Plans & Redeem Codes Vault
+Create tiered quota plans, assign directly to subscriptions, or batch-mint single/multi-use redeem codes.
 
-<img src="./docs/screenshots/subscriptions.png" alt="Subscriptions and Dual-Core Validation" width="100%" />
+<img src="./docs/screenshots/plans-codes.png" alt="Plans & Redeem Codes Vault" width="100%" />
 
-### 4. Multi-User RBAC, Scoped API Tokens & Redacted Backup Export
-Manage `admin`, `operator`, and `user` accounts, reset passwords, kick active sessions immediately, issue role-scoped expiring `pm_...` API tokens for CI/automation, and export redacted system snapshots.
+### 4. Isolated User Self-Service Portal (`user` role)
+End users get a playful Player Portal with pinned notices, instant Redeem Code top-up, RPG segmented HP quota bars, 1-click Clash / sing-box links & QR codes, and live line uptime status.
 
-<img src="./docs/screenshots/users-access.png" alt="RBAC Users and Scoped API Tokens" width="100%" />
+<img src="./docs/screenshots/user-portal.png" alt="User Self-Service Player Portal" width="100%" />
 
-### 5. Isolated User Self-Service Portal (`user` role)
-End users sign in to a clean, isolated portal showing only their assigned subscriptions, traffic usage waterlines, 1-click Clash / sing-box link copy, and QR codes—never seeing admin infrastructure.
+### 5. Mobile-First Experience (390px iPhone Verified — 0px Overflow)
+Sticky 5-button Pixel Bottom Dock for effortless one-hand fleet and portal management on phones.
 
-<img src="./docs/screenshots/user-portal.png" alt="Isolated User Self-Service Portal" width="100%" />
-
----
-
-## Architecture
-
-```text
-                    ┌───────────────────────────────────────────┐
-                    │     Proxy Manager Web UI (React 19)       │
-                    │  Light / Dark Theme · Console & Portal    │
-                    └────────────────────┬──────────────────────┘
-                                         │ HTTPS / REST / SSE
-                    ┌────────────────────▼──────────────────────┐
-                    │   Proxy Manager Server (NestJS 11 / N22)  │
-                    │  ┌──────────┬──────────────┬───────────┐  │
-                    │  │ RBAC &   │ Layer Engine │ Telemetry │  │
-                    │  │ API Auth │ & Route Sim  │ & Quotas  │  │
-                    │  └────┬─────┴──────┬───────┴─────┬─────┘  │
-                    │       │  mihomo -t │ clash2sb(Go)│        │
-                    └───────┼────────────┼─────────────┼────────┘
-                            │            │             │
-              ┌─────────────▼──┐    ┌────▼─────┐  ┌────▼──────────────────┐
-              │   MongoDB 7    │    │ Clients  │  │  Managed VPS Fleet    │
-              │ v1-compatible  │    │ Clash /  │  │ sing-box / mihomo API │
-              │  collections   │    │ sing-box │  │ Heartbeat + UUID Sync │
-              └────────────────┘    └──────────┘  └───────────────────────┘
-```
+<p align="center">
+  <img src="./docs/screenshots/mobile-admin.png" alt="Mobile Admin HUD & Bottom Dock" width="44%" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="./docs/screenshots/mobile-portal.png" alt="Mobile Player Portal" width="44%" />
+</p>
 
 ---
 
@@ -110,33 +77,16 @@ End users sign in to a clean, isolated portal showing only their assigned subscr
 git clone https://github.com/mereithhh/clash-server.git proxy-manager
 cd proxy-manager
 cp .env.example .env
-```
-
-Edit `.env` with a strong admin password and random cryptographic keys (`openssl rand -hex 32`):
-
-```bash
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=replace-with-a-strong-password
-JWT_SECRET=replace-with-64-hex-chars
-ENCRYPTION_KEY=replace-with-64-hex-chars
-PUBLIC_URL=https://proxy.example.com
-```
-
-Start MongoDB 7 and Proxy Manager v2:
-
-```bash
+# Edit .env with ADMIN_PASSWORD, JWT_SECRET, ENCRYPTION_KEY, PUBLIC_URL
 docker compose up -d --build
 ```
 
-Open `http://<your-host>:3020` to sign in. When placing Caddy or Nginx in front, disable response buffering on `/api/telemetry/stream` so SSE events flush immediately (see [Deployment Guide](./docs/DEPLOYMENT.md)).
+Visit `http://<your-host>:3020`. Disable reverse-proxy buffering on `/api/telemetry/stream` for real-time SSE (see [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)).
 
 ### Option 2: Kubernetes
 
-Parameterized manifests are ready under [`deploy/kubernetes/`](./deploy/kubernetes/):
-
 ```bash
 cp deploy/kubernetes/secret.example.yaml deploy/kubernetes/secret.yaml
-# Fill in MONGO_URL, ADMIN_PASSWORD, JWT_SECRET, ENCRYPTION_KEY
 kubectl apply -f deploy/kubernetes/secret.yaml
 kubectl apply -f deploy/kubernetes/deployment.yaml
 kubectl apply -f deploy/kubernetes/service-ingress.yaml
@@ -144,37 +94,15 @@ kubectl apply -f deploy/kubernetes/service-ingress.yaml
 
 ---
 
-## Zero-Downtime Upgrade from v1.x
-
-Upgrading an existing `clash-server` v1 deployment requires **no database migration**:
-
-- **100% collection compatibility**: Keeps `nodes`, `groups`, `subs`, `templates`, `planes`, `rules`, and `configs` intact.
-- **Zero broken links**: Every existing `/api/sub/:pathname` and `?format=singbox` URL continues working unchanged (defaulting to enabled, unlimited traffic, and `raw` template mode).
-- **Backward-compatible env vars**: Legacy `PASSWD` and comma-separated `ADMIN_USERNAME` values remain supported.
-
-See the full checklist in [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md#3-upgrading-from-v1x-zero-downtime--100-link-compatibility).
-
----
-
-## Local Development
-
-Prerequisites: `Node.js >= 22`, `pnpm >= 10`, `Go >= 1.24`, and MongoDB.
+## Local Development (`Node 22` + `pnpm 10` + `Go 1.24`)
 
 ```bash
-# 1. Install workspace dependencies
 pnpm install
-
-# 2. Build the Go Clash -> sing-box 1.14 converter
 pnpm build:converter
+pnpm dev:server   # NestJS 11 (:3020)
+pnpm dev:admin    # React 19 + Vite 6 (:5544)
 
-# 3. Start backend (:3020) and frontend dev server (:5544)
-pnpm dev:server
-pnpm dev:admin
-
-# 4. Lint, build, and run all tests (Biome + NestJS 11 + Vite 6 + Vitest + Go)
-pnpm lint
-pnpm build
-pnpm test
+pnpm lint && pnpm build && pnpm test
 ```
 
 ---
@@ -183,11 +111,11 @@ pnpm test
 
 | Document | Scope |
 | --- | --- |
-| [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) | Docker Compose, Kubernetes, Caddy/Nginx SSE proxy config & v1 upgrade guide |
-| [docs/HOST_SETUP.md](./docs/HOST_SETUP.md) | 1-click VPS provisioning (VLESS-Reality / Hysteria2 / SS), direct API & UUID sync |
-| [docs/LAYERED_CONFIG.md](./docs/LAYERED_CONFIG.md) | Config layers, inheritance priority & Route Simulator guide |
-| [docs/API.md](./docs/API.md) | REST API reference, RBAC matrix, API tokens & SSE event stream |
-| [CONTRIBUTING.md](./CONTRIBUTING.md) | Contribution guidelines & local dev workflow |
+| [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) | Docker Compose, Kubernetes, Caddy/Nginx SSE proxy & v1 zero-downtime upgrade |
+| [docs/HOST_SETUP.md](./docs/HOST_SETUP.md) | 1-click VPS provisioning (VLESS-Reality / Hysteria2 / SS) & UUID sync |
+| [docs/LAYERED_CONFIG.md](./docs/LAYERED_CONFIG.md) | Layered config engine, inheritance & Route Simulator |
+| [docs/API.md](./docs/API.md) | REST API, RBAC, Plans/Redeem, Topology & SSE reference |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Contribution guidelines & workflow |
 
 ---
 

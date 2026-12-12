@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   Layers,
@@ -6,8 +6,10 @@ import {
   Menu,
   Network,
   Server,
+  Shield,
   Users,
 } from 'lucide-react';
+import { api } from './api/client';
 import { ToastProvider } from './components/ToastContext';
 import { LoginPage } from './pages/LoginPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -15,6 +17,8 @@ import { HostsPage } from './pages/HostsPage';
 import { SubscriptionsPage } from './pages/SubscriptionsPage';
 import { ConfigLayersPage } from './pages/ConfigLayersPage';
 import { NodesPage } from './pages/NodesPage';
+import { UsersAccessPage } from './pages/UsersAccessPage';
+import { PortalPage } from './pages/PortalPage';
 
 const NAV = [
   { key: 'overview', idx: '01', label: 'overview', icon: Activity },
@@ -22,28 +26,71 @@ const NAV = [
   { key: 'subscriptions', idx: '03', label: 'subscriptions', icon: Users },
   { key: 'config', idx: '04', label: 'config layers', icon: Layers },
   { key: 'nodes', idx: '05', label: 'nodes & groups', icon: Network },
+  { key: 'access', idx: '06', label: 'users & access', icon: Shield },
 ] as const;
 
+interface CurrentUser {
+  userId: string;
+  username: string;
+  displayName: string;
+  role: 'admin' | 'operator' | 'user' | 'readonly';
+}
+
 function Shell() {
-  const [authed, setAuthed] = useState(() => Boolean(localStorage.getItem('token')));
+  const [hasToken, setHasToken] = useState(() =>
+    Boolean(localStorage.getItem('token')),
+  );
+  const [user, setUser] = useState<CurrentUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(hasToken);
   const [tab, setTab] = useState<string>(
     () => localStorage.getItem('pm_tab') || 'overview',
   );
   const [railOpen, setRailOpen] = useState(false);
-  const [sseState, setSseState] = useState<'connected' | 'reconnecting'>('reconnecting');
+  const [sseState, setSseState] = useState<'connected' | 'reconnecting'>(
+    'reconnecting',
+  );
   const [liveTick, setLiveTick] = useState(0);
 
+  const fetchMe = useCallback(async () => {
+    if (!localStorage.getItem('token')) {
+      setUser(null);
+      setHasToken(false);
+      setAuthLoading(false);
+      return;
+    }
+    setAuthLoading(true);
+    try {
+      const me = await api.me();
+      setUser(me);
+    } catch {
+      localStorage.removeItem('token');
+      setUser(null);
+      setHasToken(false);
+    } finally {
+      setAuthLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    const onExpired = () => setAuthed(false);
+    void fetchMe();
+  }, [fetchMe, hasToken]);
+
+  useEffect(() => {
+    const onExpired = () => {
+      setUser(null);
+      setHasToken(false);
+    };
     window.addEventListener('pm-auth-expired', onExpired);
     return () => window.removeEventListener('pm-auth-expired', onExpired);
   }, []);
 
   useEffect(() => {
-    if (!authed) return;
+    if (!user || user.role === 'user') return;
     const token = localStorage.getItem('token');
     if (!token) return;
-    const es = new EventSource(`/api/telemetry/stream?token=${encodeURIComponent(token)}`);
+    const es = new EventSource(
+      `/api/telemetry/stream?token=${encodeURIComponent(token)}`,
+    );
     es.onopen = () => setSseState('connected');
     es.onerror = () => setSseState('reconnecting');
     const bump = () => setLiveTick((t) => t + 1);
@@ -51,10 +98,44 @@ function Shell() {
     es.addEventListener('host_report', bump);
     es.addEventListener('sub_access', bump);
     return () => es.close();
-  }, [authed]);
+  }, [user]);
 
-  if (!authed) {
-    return <LoginPage onSuccess={() => setAuthed(true)} />;
+  const signOut = () => {
+    localStorage.removeItem('token');
+    setUser(null);
+    setHasToken(false);
+  };
+
+  if (!hasToken) {
+    return (
+      <LoginPage
+        onSuccess={() => {
+          setHasToken(true);
+        }}
+      />
+    );
+  }
+
+  if (authLoading || !user) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <div className="empty-box" style={{ minWidth: 260 }}>
+          verifying session...
+        </div>
+      </div>
+    );
+  }
+
+  // Dedicated isolated self-service portal for standard subscription users
+  if (user.role === 'user') {
+    return <PortalPage user={user} onSignOut={signOut} />;
   }
 
   const navigate = (next: string) => {
@@ -107,6 +188,23 @@ function Shell() {
         </nav>
 
         <div className="rail-foot">
+          <div
+            className="mono"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              fontSize: 11,
+              padding: '2px 4px',
+            }}
+          >
+            <span style={{ color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {user.username}
+            </span>
+            <span className="tag accent" style={{ marginLeft: 'auto' }}>
+              {user.role}
+            </span>
+          </div>
           <div className="sse-pill">
             <span
               className={`dot ${sseState === 'connected' ? 'good' : 'warn'}`}
@@ -116,10 +214,7 @@ function Shell() {
           <button
             className="btn sm"
             style={{ justifyContent: 'center' }}
-            onClick={() => {
-              localStorage.removeItem('token');
-              setAuthed(false);
-            }}
+            onClick={signOut}
           >
             <LogOut size={11} />
             sign out
@@ -152,6 +247,7 @@ function Shell() {
           {tab === 'subscriptions' && <SubscriptionsPage />}
           {tab === 'config' && <ConfigLayersPage />}
           {tab === 'nodes' && <NodesPage />}
+          {tab === 'access' && <UsersAccessPage currentUser={user} />}
         </main>
       </div>
     </div>

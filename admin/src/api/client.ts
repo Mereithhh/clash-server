@@ -14,23 +14,43 @@ http.interceptors.request.use((config) => {
 http.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401 || err.response?.status === 403) {
+    // Only clear session on 401 Unauthorized (403 means valid login but insufficient RBAC role)
+    if (err.response?.status === 401) {
       localStorage.removeItem('token');
-      if (window.location.pathname !== '/') {
-        window.location.href = '/';
-      } else {
-        window.dispatchEvent(new Event('pm-auth-expired'));
-      }
+      window.dispatchEvent(new Event('pm-auth-expired'));
     }
     return Promise.reject(err);
   },
 );
 
 export const api = {
-  // Auth
+  // Auth, Users, RBAC, API Tokens & Self-Service Portal
   login: (username: string, password: string) =>
     http.post('/login', { username, password }).then((r) => r.data),
-  me: () => http.get('/auth/me').then((r) => r.data),
+  me: () => http.get('/auth/me').then((r) => r.data.data),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    http
+      .post('/auth/change-password', { currentPassword, newPassword })
+      .then((r) => r.data.data),
+  getMySubs: () => http.get('/portal/my-subs').then((r) => r.data.data),
+  listUsers: () => http.get('/users').then((r) => r.data.data),
+  createUser: (dto: Record<string, unknown>) =>
+    http.post('/users', dto).then((r) => r.data.data),
+  updateUser: (id: string, dto: Record<string, unknown>) =>
+    http.put(`/users/${id}`, dto).then((r) => r.data.data),
+  resetUserPassword: (id: string, newPassword: string) =>
+    http
+      .post(`/users/${id}/reset-password`, { newPassword })
+      .then((r) => r.data.data),
+  revokeUserSessions: (id: string) =>
+    http.post(`/users/${id}/revoke-sessions`).then((r) => r.data.data),
+  deleteUser: (id: string) =>
+    http.delete(`/users/${id}`).then((r) => r.data.data),
+  listApiTokens: () => http.get('/api-tokens').then((r) => r.data.data),
+  createApiToken: (dto: { name: string; role: string; expireDays?: number }) =>
+    http.post('/api-tokens', dto).then((r) => r.data.data),
+  revokeApiToken: (id: string) =>
+    http.delete(`/api-tokens/${id}`).then((r) => r.data.data),
 
   // Telemetry & SSE
   getOverview: () => http.get('/telemetry/overview').then((r) => r.data.data),

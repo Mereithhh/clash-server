@@ -13,6 +13,7 @@ Self-hosted control plane for **Clash / mihomo** and **sing-box (1.12+ / 1.14)**
 | **Direct sing-box & Clash API** | Connects directly to remote `sing-box` (`experimental.clash_api`) and `mihomo` REST controllers: live version/mode/connections, proxy group switching, on-demand node latency testing, connection killing, and config hot reload. |
 | **One-Click Host Setup** | Generates signed, idempotent Bash setup scripts (or runs over SSH) to configure BBR, pinned `sing-box` VLESS-Reality, X25519 keypair, `clash_api`, `v2ray_api` stats, 60s heartbeat telemetry, and auto-registers the node back into the panel. |
 | **Real-Time Telemetry & Quotas** | Live SSE event stream (`/api/telemetry/stream`), 24h fleet throughput chart, per-user monthly traffic quota & rate limit (`Subscription-Userinfo` standard header + HTTP 403 enforcement), per-user UUID isolation, and 90-day subscription access audit logs. |
+| **Multi-User RBAC & Portal** | Database-backed user accounts (`scrypt` salted passwords, login brute-force rate limiting, `tokenVersion` instant session revocation), 3 roles (`admin`, `operator`, `user`), isolated **User Self-Service Portal** (own subscriptions, QR codes, traffic waterline, change password), and scoped API tokens (`pm_...`) for CI/automation. |
 | **Zero-Downtime v1 Compatibility** | Existing v1 MongoDB collections (`nodes`, `groups`, `subs`, `templates`, `planes`, `rules`, `configs`) and all issued `/api/sub/:pathname` links continue working unchanged. |
 
 ---

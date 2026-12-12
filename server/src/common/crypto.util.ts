@@ -4,6 +4,7 @@ import {
   createHash,
   createHmac,
   randomBytes,
+  scryptSync,
   timingSafeEqual,
 } from 'crypto';
 
@@ -32,6 +33,9 @@ export function safeEqual(a: string, b: string): boolean {
 
 export interface SignedTokenPayload {
   sub: string;
+  uid?: string;
+  role?: 'admin' | 'operator' | 'user';
+  tv?: number;
   purpose: 'auth' | 'setup';
   exp: number;
   meta?: Record<string, string>;
@@ -113,6 +117,27 @@ export function decryptSecret(ciphertext: string, rawSecret: string): string {
     return dec.toString('utf-8');
   } catch {
     return '';
+  }
+}
+
+export function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString('hex');
+  const derived = scryptSync(password, salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+export function verifyPassword(password: string, stored: string): boolean {
+  if (!stored || !stored.startsWith('scrypt$')) return false;
+  const parts = stored.split('$');
+  if (parts.length !== 3) return false;
+  const [, salt, hashHex] = parts;
+  try {
+    const derived = scryptSync(password, salt, 64);
+    const expected = Buffer.from(hashHex, 'hex');
+    if (derived.length !== expected.length) return false;
+    return timingSafeEqual(derived, expected);
+  } catch {
+    return false;
   }
 }
 

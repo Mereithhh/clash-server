@@ -1,9 +1,11 @@
 import {
   decryptSecret,
   encryptSecret,
+  hashPassword,
   makeRandomString,
   redactMongoUrl,
   signToken,
+  verifyPassword,
   verifyToken,
 } from './crypto.util';
 import { composeLayeredTemplate } from './layer-composer';
@@ -31,6 +33,15 @@ describe('crypto.util', () => {
     expect(enc).not.toContain('super-secret');
     expect(decryptSecret(enc, key)).toBe('super-secret-controller-token');
     expect(decryptSecret(enc, 'wrong-key')).toBe('');
+  });
+
+  it('hashes and verifies passwords with scrypt + salt', () => {
+    const h1 = hashPassword('my-secret-pass');
+    const h2 = hashPassword('my-secret-pass');
+    expect(h1.startsWith('scrypt$')).toBe(true);
+    expect(h1).not.toBe(h2);
+    expect(verifyPassword('my-secret-pass', h1)).toBe(true);
+    expect(verifyPassword('wrong-pass', h1)).toBe(false);
   });
 
   it('redacts MongoDB passwords from connection strings', () => {

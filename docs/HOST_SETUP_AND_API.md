@@ -55,3 +55,22 @@ Every subscription under **03 / subscriptions** supports:
   Supported natively by Clash Verge, Mihomo Party, FlClash, Shadowrocket, and sing-box clients.
 - **Dedicated Per-User UUID (`userUuid`)**: When set, Proxy Manager injects that user's isolated UUID into their generated VLESS/VMess nodes so hosts can account traffic per user via `POST /api/telemetry/report` (`userTrafficDeltas`) and revoke individual users without rotating shared credentials.
 - **Link Rotation (`revoke & rotate link`)**: Generates a fresh 64-char random pathname to invalidate leaked URLs immediately.
+
+---
+
+## 4. Multi-User RBAC, Self-Service Portal & API Tokens
+
+Proxy Manager v2 includes a full database-backed user & RBAC system (`users` + `api_tokens` collections):
+
+| Role | Access Scope |
+|---|---|
+| **`admin`** | Full access: manage users/roles/bindings, run host one-click/SSH setup, edit hosts, rotate subscription links, manage nodes/templates/quotas, mint `admin`/`operator`/`readonly` API tokens. |
+| **`operator`** | Ops & config console: view fleet telemetry, probe hosts & inspect Controller API, manage nodes/groups/layered templates/subscriptions & quotas, mint `operator`/`readonly` API tokens. Denied from user management, host creation/deletion, SSH setup, and link rotation. |
+| **`user`** | **Isolated Self-Service Portal**: sees *only* subscriptions bound to their account (Clash/sing-box links, QR codes, traffic waterline, reset day, expiry) and can change their own password. Strictly blocked (HTTP `403`) from all admin/ops/telemetry/node/host APIs. |
+| **`readonly` API Token** | Scoped `pm_...` Bearer token restricted strictly to `GET` endpoints — ideal for read-only health checks (`proxy-check.py`) and monitoring scripts without storing admin passwords. |
+
+Security controls built in:
+- Passwords hashed with Node.js `scrypt` + per-user random 16-byte salt (`timingSafeEqual`).
+- Login brute-force protection: max 10 failed attempts per `(IP, username)` in 15 minutes → HTTP `429`.
+- Instant session revocation: disabling a user, changing/resetting password, or clicking **kick** increments `tokenVersion`, immediately invalidating all issued session tokens.
+- Last-admin guard: prevents deleting, demoting, or disabling the final active `admin` account.

@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { AuthGuard } from 'src/modules/auth/auth.guard';
+import { Roles } from 'src/modules/auth/roles.decorator';
 import { SubProvider } from 'src/provider/sub.provider';
 import { SubGenerationService } from 'src/service/sub-generation.service';
 import { ValidateService } from 'src/service/validate.service';
@@ -141,6 +142,7 @@ export class SubController {
   }
 
   @UseGuards(AuthGuard)
+  @Roles('admin')
   @Post('/custom/:id/rotate-path')
   async rotatePathname(@Param('id') id: string) {
     const pathname = makeRandomString(64);

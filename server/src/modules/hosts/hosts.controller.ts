@@ -15,6 +15,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { AuthGuard } from 'src/modules/auth/auth.guard';
+import { Roles } from 'src/modules/auth/roles.decorator';
 import { Host, HostDocument } from './host.schema';
 import { ControllerApiService } from './controller-api.service';
 import { HostSetupService } from './host-setup.service';
@@ -82,6 +83,7 @@ export class HostsController {
   }
 
   @UseGuards(AuthGuard)
+  @Roles('admin')
   @Post()
   async create(
     @Body()
@@ -100,6 +102,7 @@ export class HostsController {
   }
 
   @UseGuards(AuthGuard)
+  @Roles('admin')
   @Put(':id')
   async update(
     @Param('id') id: string,
@@ -121,6 +124,7 @@ export class HostsController {
   }
 
   @UseGuards(AuthGuard)
+  @Roles('admin')
   @Delete(':id')
   async remove(@Param('id') id: string) {
     return {
@@ -244,6 +248,7 @@ export class HostsController {
   }
 
   @UseGuards(AuthGuard)
+  @Roles('admin')
   @Post(':id/setup-package')
   async generateSetupPackage(
     @Param('id') id: string,
@@ -261,6 +266,7 @@ export class HostsController {
   }
 
   @UseGuards(AuthGuard)
+  @Roles('admin')
   @Post(':id/ssh-setup')
   async runSshSetup(
     @Param('id') id: string,

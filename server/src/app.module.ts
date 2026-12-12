@@ -16,6 +16,8 @@ import { Config, ConfigSchema } from './schema/config.schema';
 import { Plane, PlaneSchema } from './schema/plane.schema';
 
 // v2 Schemas
+import { User, UserSchema } from './modules/auth/user.schema';
+import { ApiToken, ApiTokenSchema } from './modules/auth/api-token.schema';
 import {
   ConfigLayer,
   ConfigLayerSchema,
@@ -73,6 +75,8 @@ import { PlaneController } from './controller/plane.controller';
       { name: Template.name, schema: TemplateSchema },
       { name: Config.name, schema: ConfigSchema },
       { name: Plane.name, schema: PlaneSchema },
+      { name: User.name, schema: UserSchema },
+      { name: ApiToken.name, schema: ApiTokenSchema },
       { name: ConfigLayer.name, schema: ConfigLayerSchema },
       { name: Host.name, schema: HostSchema },
       { name: SubAccessLog.name, schema: SubAccessLogSchema },

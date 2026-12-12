@@ -32,7 +32,7 @@
 - **Clash & sing-box 1.14 双核真校验 + 100% 兼容旧订阅**：同一条 `/api/sub/:path` 链接原生输出 Clash/mihomo YAML，附带 `?format=singbox` 实时由内置 Go 转换器输出 sing-box 1.12+/1.14 JSON；支持单条与全量**一键双核真校验**（真实 `mihomo -t` + `clash2singbox`）。
 - **用户级流量配额 + VPS 端 UUID 自动同步**：支持按订阅设置月度流量上限、自动重置日、过期时间、速率与连接数限制，自动下发标准 `Subscription-Userinfo` 响应头；主机侧 Agent 自动拉取有效 UUID 列表，**超额或禁用后自动从节点吊销**。
 - **企业级多用户 RBAC + 隔离式用户自助门户**：内置 `admin / operator / user` 三级角色、`scrypt` 密码哈希、`tokenVersion` 即时踢下线、防爆破限流与分级 `pm_...` API Token；普通用户登录仅可见专属自助门户（复制订阅、扫码导入、查看流量水位），零运维信息泄露。
-- **高密度 Dark-Dashboard + 现代全栈工具链**：受 Linear / Grafana 启发的冷石墨工程暗色仪表盘，实时 SSE 推送；全栈采用 `pnpm` + `Node 22` + `NestJS 11` + `React 19` + `Vite 6` + `Go 1.24` + `Biome` + `Vitest`，单镜像开箱即用。
+- **清爽通透的日间桌面体验（支持一键亮/暗切换）**：摒弃严肃压抑的传统监控黑屏，以原生桌面工具质感打造高可读性浅色界面，内置平滑吞吐曲线、实时 SSE 推送与侧边栏一键 Dark Mode；全栈采用 `pnpm` + `Node 22` + `NestJS 11` + `React 19` + `Vite 6` + `Go 1.24` + `Biome` + `Vitest`，单镜像开箱即用。
 
 ### 能力对比
 
@@ -80,8 +80,8 @@
 
 ```text
                     ┌───────────────────────────────────────────┐
-                    │      Dark-Dashboard SPA (React 19)        │
-                    │  Admin / Operator Console · User Portal   │
+                    │     Proxy Manager Web UI (React 19)       │
+                    │  Light / Dark Theme · Console & Portal    │
                     └────────────────────┬──────────────────────┘
                                          │ HTTPS / REST / SSE
                     ┌────────────────────▼──────────────────────┐

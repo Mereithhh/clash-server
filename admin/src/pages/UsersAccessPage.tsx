@@ -164,17 +164,16 @@ export function UsersAccessPage({
     <div>
       <section className="sec">
         <div className="sec-head">
-          <span className="idx">01</span>
-          <h2>users, rbac permissions & api tokens</h2>
-          <div style={{ display: 'flex', gap: 4, marginLeft: 'auto' }}>
+          <h2>Users, Permissions & API Tokens</h2>
+          <div style={{ display: 'flex', gap: 6, marginLeft: 'auto' }}>
             {isAdmin && (
               <button
                 className="btn sm"
                 aria-pressed={subTab === 'users'}
                 onClick={() => setSubTab('users')}
               >
-                <Shield size={11} />
-                users ({users.length})
+                <Shield size={13} />
+                Users ({users.length})
               </button>
             )}
             <button
@@ -182,15 +181,15 @@ export function UsersAccessPage({
               aria-pressed={subTab === 'tokens'}
               onClick={() => setSubTab('tokens')}
             >
-              <KeyRound size={11} />
-              api tokens ({tokens.filter((t) => !t.revoked).length})
+              <KeyRound size={13} />
+              API Tokens ({tokens.filter((t) => !t.revoked).length})
             </button>
             <button
               className="btn sm"
               aria-pressed={subTab === 'password'}
               onClick={() => setSubTab('password')}
             >
-              my password
+              My Password
             </button>
           </div>
         </div>
@@ -199,9 +198,9 @@ export function UsersAccessPage({
         {subTab === 'users' && isAdmin && (
           <div className="card">
             <div className="card-head">
-              <h3>dashboard accounts</h3>
+              <h3>Dashboard Accounts</h3>
               <span className="sub">
-                admin: full · operator: ops/config · user: self-service portal only
+                Admin: full control · Operator: ops & configs · User: self-service portal
               </span>
               <div className="tools">
                 <button
@@ -218,13 +217,13 @@ export function UsersAccessPage({
                       a.download = `proxy-manager-snapshot-${new Date().toISOString().slice(0, 10)}.json`;
                       a.click();
                       URL.revokeObjectURL(url);
-                      push('exported config snapshot JSON', 'good');
+                      push('Exported config snapshot JSON', 'good');
                     } catch (err) {
-                      push(`export failed: ${(err as Error).message}`, 'critical');
+                      push(`Export failed: ${(err as Error).message}`, 'critical');
                     }
                   }}
                 >
-                  export backup
+                  Export Backup
                 </button>
                 <button
                   className="btn primary sm"
@@ -241,8 +240,8 @@ export function UsersAccessPage({
                     })
                   }
                 >
-                  <Plus size={11} />
-                  create user
+                  <Plus size={13} />
+                  Create User
                 </button>
               </div>
             </div>
@@ -251,12 +250,12 @@ export function UsersAccessPage({
               <table className="data">
                 <thead>
                   <tr>
-                    <th>username</th>
-                    <th>role</th>
-                    <th>status</th>
-                    <th>bound subscriptions</th>
-                    <th>last login</th>
-                    <th>actions</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Bound Subscriptions</th>
+                    <th>Last Login</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>

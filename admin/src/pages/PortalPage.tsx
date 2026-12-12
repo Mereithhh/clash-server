@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import qrcode from 'qrcode';
 import { Copy, KeyRound, LogOut, QrCode, RefreshCw, X } from 'lucide-react';
 import { api } from '../api/client';
+import { BrandMark } from '../components/BrandMark';
 import { useToast } from '../components/ToastContext';
 import { copyText, formatBytes, formatTimeShort } from '../utils/format';
 
@@ -89,34 +90,34 @@ export function PortalPage({
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <header className="topbar">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-          <rect x="1.5" y="1.5" width="13" height="13" stroke="#6aa7f4" strokeWidth="1.4" />
-          <path d="M4.5 8H11.5M8 4.5V11.5" stroke="#6aa7f4" strokeWidth="1.4" />
-        </svg>
-        <span className="topbar-title">{'proxy-manager // user portal'}</span>
+        <BrandMark size={26} />
+        <span className="topbar-title">Proxy Manager</span>
+        <span className="tag accent">My Portal</span>
         <div className="topbar-meta">
-          <span className="tag accent">{user.username}</span>
-          <span className="tag">{user.role}</span>
+          <span style={{ fontWeight: 500, color: 'var(--ink)' }}>
+            {user.displayName || user.username}
+          </span>
           <button className="btn sm" onClick={() => setPwOpen(true)}>
-            <KeyRound size={11} />
-            password
+            <KeyRound size={13} />
+            Password
           </button>
           <button className="btn sm" onClick={onSignOut}>
-            <LogOut size={11} />
-            sign out
+            <LogOut size={13} />
+            Sign out
           </button>
         </div>
       </header>
 
-      <main className="content-wrap" style={{ maxWidth: 980 }}>
+      <main className="content-wrap" style={{ maxWidth: 920 }}>
         <section className="sec">
           <div className="sec-head">
-            <span className="idx">01</span>
-            <h2>my subscriptions & traffic quota</h2>
-            <span className="note">{subs.length} assigned</span>
+            <h2>Hi, {user.displayName || user.username}</h2>
+            <span className="note">
+              {subs.length} {subs.length === 1 ? 'subscription' : 'subscriptions'} ready to use
+            </span>
             <button className="btn sm" onClick={() => void load()}>
-              <RefreshCw size={11} />
-              refresh
+              <RefreshCw size={13} />
+              Refresh
             </button>
           </div>
 
@@ -134,7 +135,7 @@ export function PortalPage({
                     ? 'var(--critical)'
                     : s.percent >= 80
                       ? 'var(--warn)'
-                      : 'var(--s1)';
+                      : 'var(--accent)';
                 const barPct = s.limit > 0 ? Math.min(100, s.percent) : 0;
                 return (
                   <div key={s.id} className="card col-12">
@@ -144,15 +145,15 @@ export function PortalPage({
                           !s.enabled || s.expired || s.overQuota ? 'critical' : 'good'
                         }`}
                       />
-                      <h3 className="mono">{s.name}</h3>
+                      <h3>{s.name}</h3>
                       {!s.enabled ? (
-                        <span className="tag critical">disabled</span>
+                        <span className="tag critical">Disabled</span>
                       ) : s.expired ? (
-                        <span className="tag critical">expired</span>
+                        <span className="tag critical">Expired</span>
                       ) : s.overQuota ? (
-                        <span className="tag critical">over-quota</span>
+                        <span className="tag critical">Over Quota</span>
                       ) : (
-                        <span className="tag good">active</span>
+                        <span className="tag good">Active</span>
                       )}
                       {s.rateLimitMbps > 0 && (
                         <span className="tag">{s.rateLimitMbps} Mbps cap</span>
@@ -162,109 +163,104 @@ export function PortalPage({
                           className="btn primary sm"
                           onClick={async () => {
                             await copyText(subLink(s.pathname, false));
-                            push('copied Clash subscription URL', 'good');
+                            push('Copied Clash subscription URL', 'good');
                           }}
                         >
-                          <Copy size={11} />
-                          copy clash
+                          <Copy size={12} />
+                          Copy Clash
                         </button>
                         <button
                           className="btn sm"
                           onClick={async () => {
                             await copyText(subLink(s.pathname, true));
-                            push('copied sing-box subscription URL', 'good');
+                            push('Copied sing-box subscription URL', 'good');
                           }}
                         >
-                          <Copy size={11} />
-                          copy sing-box
+                          <Copy size={12} />
+                          Copy sing-box
                         </button>
                         <button className="btn sm" onClick={() => void openQr(s, false)}>
-                          <QrCode size={11} />
-                          qr clash
+                          <QrCode size={12} />
+                          QR Clash
                         </button>
                         <button className="btn sm" onClick={() => void openQr(s, true)}>
-                          <QrCode size={11} />
-                          qr sb
+                          <QrCode size={12} />
+                          QR sing-box
                         </button>
                       </div>
                     </div>
 
-                    <div style={{ margin: '10px 0' }}>
+                    <div style={{ margin: '12px 0 14px' }}>
                       <div
-                        className="mono"
                         style={{
                           display: 'flex',
                           justifyContent: 'space-between',
-                          fontSize: 11,
-                          marginBottom: 5,
+                          fontSize: 13,
+                          marginBottom: 8,
                         }}
                       >
                         <span style={{ color: 'var(--ink-2)' }}>
-                          used:{' '}
-                          <strong style={{ color: 'var(--ink)' }}>{formatBytes(s.used)}</strong> (↑{' '}
-                          {formatBytes(s.upload)} · ↓ {formatBytes(s.download)})
+                          Used:{' '}
+                          <strong className="mono" style={{ color: 'var(--ink)' }}>
+                            {formatBytes(s.used)}
+                          </strong>{' '}
+                          <span className="mono dim" style={{ fontSize: 12 }}>
+                            (↑ {formatBytes(s.upload)} · ↓ {formatBytes(s.download)})
+                          </span>
                         </span>
-                        <span style={{ color: 'var(--ink-3)' }}>
-                          quota:{' '}
-                          {s.limit > 0 ? `${formatBytes(s.limit)} (${s.percent}%)` : 'unlimited'}
+                        <span className="mono" style={{ color: 'var(--ink-3)', fontSize: 12.5 }}>
+                          Quota:{' '}
+                          {s.limit > 0 ? `${formatBytes(s.limit)} (${s.percent}%)` : 'Unlimited'}
                         </span>
                       </div>
                       <div
                         style={{
                           position: 'relative',
-                          height: 12,
+                          height: 10,
                           background: 'var(--recessed)',
-                          border: '1px solid var(--line)',
-                          borderRadius: 1,
+                          borderRadius: 999,
                           overflow: 'hidden',
                         }}
                       >
                         {s.limit > 0 && (
-                          <>
-                            <div
-                              style={{
-                                position: 'absolute',
-                                left: 0,
-                                top: 0,
-                                bottom: 0,
-                                width: `${barPct}%`,
-                                background: fillColor,
-                                opacity: 0.65,
-                              }}
-                            />
-                            {s.overQuota && (
-                              <div
-                                style={{
-                                  position: 'absolute',
-                                  inset: 0,
-                                  background:
-                                    'repeating-linear-gradient(45deg, var(--critical) 0 4px, transparent 4px 8px)',
-                                  opacity: 0.75,
-                                }}
-                              />
-                            )}
-                          </>
+                          <div
+                            style={{
+                              position: 'absolute',
+                              left: 0,
+                              top: 0,
+                              bottom: 0,
+                              width: `${barPct}%`,
+                              background: fillColor,
+                              borderRadius: 999,
+                            }}
+                          />
                         )}
                       </div>
                     </div>
 
                     <div
-                      className="mono"
                       style={{
                         display: 'flex',
-                        gap: 16,
-                        fontSize: 10.5,
+                        gap: 18,
+                        fontSize: 12.5,
                         color: 'var(--ink-3)',
                         flexWrap: 'wrap',
                       }}
                     >
-                      <span>monthly reset: day {s.trafficResetDay}</span>
+                      <span>Resets on day {s.trafficResetDay}</span>
                       <span>
-                        expires:{' '}
-                        {s.expireAt ? new Date(s.expireAt).toISOString().slice(0, 10) : 'never'}
+                        Expires:{' '}
+                        <span className="mono">
+                          {s.expireAt ? new Date(s.expireAt).toISOString().slice(0, 10) : 'Never'}
+                        </span>
                       </span>
-                      <span>last fetch: {formatTimeShort(s.lastAccessedAt)}</span>
-                      <span>fetches: {s.accessCount}</span>
+                      <span>
+                        Last fetch:{' '}
+                        <span className="mono">{formatTimeShort(s.lastAccessedAt)}</span>
+                      </span>
+                      <span>
+                        Fetches: <span className="mono">{s.accessCount}</span>
+                      </span>
                     </div>
                   </div>
                 );

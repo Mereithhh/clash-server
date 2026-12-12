@@ -32,7 +32,7 @@ Most self-hosted proxy tools either only handle **subscription conversion** (bli
 - **True Dual-Core Validation & 100% Legacy Compatibility**: Every `/api/sub/:path` endpoint serves Clash/mihomo YAML natively and sing-box 1.12+/1.14 JSON via `?format=singbox` using a built-in Go converter. Validate single subscriptions or your entire fleet with one click (`validate all`) against real `mihomo -t` and `clash2singbox`.
 - **Per-User Traffic Quotas + Automatic VPS UUID Sync**: Enforce monthly byte quotas, reset days, expiration dates, bandwidth caps, and connection limits with standard `Subscription-Userinfo` headers. Host agents periodically reconcile active user UUIDs—**automatically revoking over-quota or disabled users at the VPS inbound layer**.
 - **Enterprise-Grade RBAC + Isolated User Self-Service Portal**: Three built-in roles (`admin`, `operator`, `user`), `scrypt` password hashing, instant session revocation via `tokenVersion`, brute-force login rate limiting, and scoped `pm_...` API tokens. Standard `user` accounts land in a dedicated self-service portal (copy links, QR codes, quota waterlines) with zero exposure to fleet internals.
-- **High-Density Dark-Dashboard + Modern 2026 Toolchain**: Cold-graphite engineering dashboard inspired by Linear and Grafana with real-time SSE streaming. Powered by `pnpm` workspaces, `Node 22`, `NestJS 11`, `React 19`, `Vite 6`, `Go 1.24`, `Biome`, and `Vitest`—packaged as a single multi-arch Docker image.
+- **Approachable Daylight Indie UI (with Light / Dark Toggle)**: Designed like a crisp native desktop utility rather than a gloomy enterprise paging wall—complete with smooth SVG throughput curves, live SSE updates, and a one-click Dark theme toggle. Powered by `pnpm` workspaces, `Node 22`, `NestJS 11`, `React 19`, `Vite 6`, `Go 1.24`, `Biome`, and `Vitest` in a single multi-arch Docker image.
 
 ### Comparison
 
@@ -80,8 +80,8 @@ End users sign in to a clean, isolated portal showing only their assigned subscr
 
 ```text
                     ┌───────────────────────────────────────────┐
-                    │      Dark-Dashboard SPA (React 19)        │
-                    │  Admin / Operator Console · User Portal   │
+                    │     Proxy Manager Web UI (React 19)       │
+                    │  Light / Dark Theme · Console & Portal    │
                     └────────────────────┬──────────────────────┘
                                          │ HTTPS / REST / SSE
                     ┌────────────────────▼──────────────────────┐

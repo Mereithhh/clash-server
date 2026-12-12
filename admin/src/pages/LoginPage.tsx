@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useState } from 'react';
 import { api } from '../api/client';
+import { BrandMark } from '../components/BrandMark';
 
 export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
   const [username, setUsername] = useState('admin');
@@ -18,62 +19,68 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
         localStorage.setItem('token', res.data);
         onSuccess();
       } else {
-        setError(res.data || 'invalid credentials');
+        setError(res.data || 'Invalid username or password');
       }
     } catch (err: unknown) {
-      setError((err as Error).message || 'connection failed');
+      setError((err as Error).message || 'Connection failed');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
-    >
-      <div className="card" style={{ width: '100%', maxWidth: 360, padding: 22 }}>
+    <div className="login-shell">
+      <div className="card" style={{ width: '100%', maxWidth: 400, padding: '32px 28px' }}>
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 8,
-            borderBottom: '1px solid var(--line-2)',
-            paddingBottom: 12,
-            marginBottom: 16,
+            gap: 12,
+            marginBottom: 8,
           }}
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <rect x="1.5" y="1.5" width="13" height="13" stroke="#6aa7f4" strokeWidth="1.4" />
-            <path d="M4.5 8H11.5M8 4.5V11.5" stroke="#6aa7f4" strokeWidth="1.4" />
-          </svg>
-          <span className="mono" style={{ fontWeight: 600, fontSize: 13 }}>
-            proxy-manager
-          </span>
-          <span className="tag accent" style={{ marginLeft: 'auto' }}>
-            v2.0
-          </span>
+          <BrandMark size={36} />
+          <div>
+            <div
+              style={{
+                fontWeight: 600,
+                fontSize: 18,
+                letterSpacing: '-0.02em',
+                color: 'var(--ink)',
+                lineHeight: 1.2,
+              }}
+            >
+              Proxy Manager
+            </div>
+            <div style={{ fontSize: 12.5, color: 'var(--ink-3)', marginTop: 2 }}>
+              Clash / mihomo & sing-box control center
+            </div>
+          </div>
         </div>
+
+        <div
+          style={{
+            height: 1,
+            background: 'var(--line)',
+            margin: '18px 0 20px',
+          }}
+        />
 
         <form onSubmit={handleSubmit}>
           <div className="field">
-            <label htmlFor="pm-user">username</label>
+            <label htmlFor="pm-user">Username</label>
             <input
               id="pm-user"
               className="input"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
+              placeholder="Enter username"
               required
             />
           </div>
           <div className="field">
-            <label htmlFor="pm-pass">password</label>
+            <label htmlFor="pm-pass">Password</label>
             <input
               id="pm-pass"
               className="input"
@@ -81,28 +88,32 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
+              placeholder="Enter password"
               required
             />
           </div>
           {error && (
             <div
-              className="mono"
               style={{
                 color: 'var(--critical)',
-                fontSize: 11,
-                marginBottom: 10,
+                background: 'var(--critical-bg)',
+                border: '1px solid var(--critical-border)',
+                borderRadius: 'var(--r-sm)',
+                padding: '8px 10px',
+                fontSize: 12.5,
+                marginBottom: 14,
               }}
             >
-              ERR: {error}
+              {error}
             </div>
           )}
           <button
             type="submit"
             className="btn primary"
             disabled={loading}
-            style={{ width: '100%', justifyContent: 'center', padding: '7px 12px' }}
+            style={{ width: '100%', justifyContent: 'center', padding: '10px 16px', marginTop: 4 }}
           >
-            {loading ? 'authenticating...' : 'sign in'}
+            {loading ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
       </div>

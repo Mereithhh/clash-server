@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw, Radio } from 'lucide-react';
+import { Activity, Network, Radio, RefreshCw, Server, Users } from 'lucide-react';
 import { api } from '../api/client';
 import { TrafficChart, type TrafficPoint } from '../components/TrafficChart';
 import { formatBytes, formatRateBps, formatTimeShort, formatUptime } from '../utils/format';
@@ -128,38 +128,46 @@ export function OverviewPage({
 
   return (
     <div>
-      {/* 01 · KPI Strip */}
       <section className="sec">
         <div className="sec-head">
-          <span className="idx">01</span>
-          <h2>fleet overview</h2>
+          <h2>Fleet Overview</h2>
           <span className="note">
-            uptime {formatUptime(data.uptimeSec)} · updated {formatTimeShort(data.ts)}
+            Uptime {formatUptime(data.uptimeSec)} · Updated {formatTimeShort(data.ts)}
           </span>
           <button className="btn sm" onClick={handleProbeAll} disabled={probing}>
-            <Radio size={11} />
-            {probing ? 'probing...' : 'probe hosts'}
+            <Radio size={13} />
+            {probing ? 'Probing...' : 'Probe Hosts'}
           </button>
           <button className="btn sm" onClick={() => void load()}>
-            <RefreshCw size={11} />
-            refresh
+            <RefreshCw size={13} />
+            Refresh
           </button>
         </div>
 
         <div className="grid-12">
           <div className="card col-3">
-            <div className="lbl">managed hosts</div>
+            <div className="kpi-top">
+              <div className="lbl">Managed Hosts</div>
+              <span className="kpi-icon">
+                <Server size={15} />
+              </span>
+            </div>
             <div className="kpi-val">
               <span style={{ color: data.counts.hostsOnline > 0 ? 'var(--good)' : 'var(--ink)' }}>
                 {data.counts.hostsOnline}
               </span>
               <span className="dim"> / {data.counts.hostsTotal}</span>
             </div>
-            <div className="kpi-sub">active conns: {data.fleet.activeConnections}</div>
+            <div className="kpi-sub">{data.fleet.activeConnections} active connections</div>
           </div>
 
           <div className="card col-3">
-            <div className="lbl">proxy nodes</div>
+            <div className="kpi-top">
+              <div className="lbl">Proxy Nodes</div>
+              <span className="kpi-icon">
+                <Network size={15} />
+              </span>
+            </div>
             <div className="kpi-val">
               {data.counts.nodesEnabled}
               <span className="dim"> / {data.counts.nodesTotal}</span>
@@ -170,63 +178,71 @@ export function OverviewPage({
           </div>
 
           <div className="card col-3">
-            <div className="lbl">subscriptions</div>
-            <div className="kpi-val">
-              {data.counts.subsTotal}
-              <span className="dim" style={{ fontSize: 13 }}>
-                {' '}
-                ({data.counts.subsActive30d} active 30d)
+            <div className="kpi-top">
+              <div className="lbl">Subscriptions</div>
+              <span className="kpi-icon">
+                <Users size={15} />
               </span>
             </div>
-            <div className="kpi-sub">suspended: {data.counts.subsSuspended}</div>
+            <div className="kpi-val">
+              {data.counts.subsTotal}
+              <span className="dim" style={{ fontSize: 13.5, fontFamily: 'var(--sans)' }}>
+                {' '}
+                · {data.counts.subsActive30d} active
+              </span>
+            </div>
+            <div className="kpi-sub">{data.counts.subsSuspended} suspended or over quota</div>
           </div>
 
           <div className="card col-3">
-            <div className="lbl">fleet throughput</div>
-            <div className="kpi-val" style={{ fontSize: 16 }}>
+            <div className="kpi-top">
+              <div className="lbl">Live Throughput</div>
+              <span className="kpi-icon">
+                <Activity size={15} />
+              </span>
+            </div>
+            <div className="kpi-val" style={{ fontSize: 21 }}>
               ↓ {formatRateBps(data.fleet.downloadRateBps)}
             </div>
             <div className="kpi-sub">
-              ↑ {formatRateBps(data.fleet.uploadRateBps)} · total{' '}
+              ↑ {formatRateBps(data.fleet.uploadRateBps)} · Total{' '}
               {formatBytes(data.fleet.totalUploadBytes + data.fleet.totalDownloadBytes)}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 02 · Live Throughput & Host Matrix */}
       <section className="sec">
         <div className="sec-head">
-          <span className="idx">02</span>
-          <h2>traffic & host status</h2>
-          <span className="note">24h sampled fleet throughput · direct sing-box / clash api</span>
+          <h2>Traffic & Host Health</h2>
+          <span className="note">24-hour throughput sampled via direct sing-box / Clash API</span>
         </div>
 
         <div className="grid-12">
-          <div className="card col-8">
+          <div className="card col-7">
             <div className="card-head">
-              <h3>fleet throughput (24h)</h3>
-              <span className="sub">bytes/sec · P97 upper bound</span>
+              <h3>Fleet Throughput (24h)</h3>
+              <span className="sub">Bytes/sec · P97 upper bound</span>
             </div>
             <TrafficChart points={data.trafficSeries} />
           </div>
 
-          <div className="card col-4">
+          <div className="card col-5">
             <div className="card-head">
-              <h3>hosts health</h3>
+              <h3>Hosts Health</h3>
               <span className="sub">{data.hosts.length} registered</span>
               <div className="tools">
                 <button className="btn sm" onClick={() => onNavigate('hosts')}>
-                  manage
+                  Manage
                 </button>
               </div>
             </div>
             {data.hosts.length === 0 ? (
               <div className="empty-box">
-                no hosts registered yet
-                <div style={{ marginTop: 8 }}>
+                No hosts registered yet
+                <div style={{ marginTop: 10 }}>
                   <button className="btn primary sm" onClick={() => onNavigate('hosts')}>
-                    + add / setup host
+                    Add / Setup Host
                   </button>
                 </div>
               </div>
@@ -235,27 +251,38 @@ export function OverviewPage({
                 <table className="data">
                   <thead>
                     <tr>
-                      <th>host</th>
-                      <th>engine</th>
-                      <th className="num">conns</th>
-                      <th className="num">rate</th>
+                      <th>Host</th>
+                      <th>Engine</th>
+                      <th className="num">Conns</th>
+                      <th className="num">Rate</th>
                     </tr>
                   </thead>
                   <tbody>
                     {data.hosts.map((h) => (
                       <tr key={h.id}>
-                        <td className="mono" style={{ color: 'var(--ink)' }}>
+                        <td
+                          style={{
+                            color: 'var(--ink)',
+                            fontWeight: 500,
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
                           <span
                             className={`dot ${h.lastStatus?.online ? 'good' : 'critical'}`}
-                            style={{ marginRight: 6 }}
+                            style={{ marginRight: 7 }}
                           />
                           {h.name}
                         </td>
-                        <td className="mono" style={{ fontSize: 10.5 }}>
-                          {h.lastStatus?.engineVersion || h.engine}
+                        <td className="mono" style={{ fontSize: 11.5, whiteSpace: 'nowrap' }}>
+                          {(h.lastStatus?.engineVersion || h.engine).replace(
+                            /^(sing-box|mihomo)\s+/,
+                            '$1 ',
+                          )}
                         </td>
-                        <td className="num">{h.lastStatus?.activeConnections ?? '·'}</td>
-                        <td className="num">
+                        <td className="num" style={{ whiteSpace: 'nowrap' }}>
+                          {h.lastStatus?.activeConnections ?? '·'}
+                        </td>
+                        <td className="num" style={{ whiteSpace: 'nowrap' }}>
                           {formatRateBps(
                             (h.lastStatus?.uploadRateBps || 0) +
                               (h.lastStatus?.downloadRateBps || 0),
@@ -271,34 +298,32 @@ export function OverviewPage({
         </div>
       </section>
 
-      {/* 03 · User Traffic Quota Waterlines & Subscription Access Timeline */}
       <section className="sec">
         <div className="sec-head">
-          <span className="idx">03</span>
-          <h2>user traffic quotas & subscription access</h2>
-          <span className="note">per-user quota waterline · real client fetches</span>
+          <h2>User Quotas & Recent Activity</h2>
+          <span className="note">Per-user traffic limits and live subscription fetches</span>
         </div>
 
         <div className="grid-12">
           <div className="card col-6">
             <div className="card-head">
-              <h3>traffic quota waterline</h3>
-              <span className="sub">top {Math.min(12, data.userQuotas.length)} users</span>
+              <h3>Quota Utilization</h3>
+              <span className="sub">Top {Math.min(12, data.userQuotas.length)} users</span>
               <div className="tools">
                 <button className="btn sm" onClick={() => onNavigate('subscriptions')}>
-                  all users
+                  All Users
                 </button>
               </div>
             </div>
             {data.userQuotas.length === 0 ? (
-              <div className="empty-box">no subscriptions configured</div>
+              <div className="empty-box">No subscriptions configured yet</div>
             ) : (
               <div>
                 <div className="caphead">
-                  <div>user</div>
-                  <div>status</div>
-                  <div>quota utilization</div>
-                  <div className="num">used / cap</div>
+                  <div>User</div>
+                  <div>Status</div>
+                  <div>Quota Usage</div>
+                  <div className="num">Used / Cap</div>
                 </div>
                 {data.userQuotas.slice(0, 12).map((u) => {
                   const fillColor =
@@ -306,7 +331,7 @@ export function OverviewPage({
                       ? 'var(--critical)'
                       : u.percent >= 80
                         ? 'var(--warn)'
-                        : 'var(--s1)';
+                        : 'var(--accent)';
                   const barPct = u.limit > 0 ? Math.min(100, u.percent) : 0;
                   return (
                     <div key={u.id} className="cap">
@@ -315,13 +340,13 @@ export function OverviewPage({
                       </div>
                       <div>
                         {!u.enabled ? (
-                          <span className="tag critical">disabled</span>
+                          <span className="tag critical">Disabled</span>
                         ) : u.expired ? (
-                          <span className="tag critical">expired</span>
+                          <span className="tag critical">Expired</span>
                         ) : u.overQuota ? (
-                          <span className="tag critical">over</span>
+                          <span className="tag critical">Over</span>
                         ) : (
-                          <span className="tag good">active</span>
+                          <span className="tag good">Active</span>
                         )}
                       </div>
                       <div className="track">
@@ -336,19 +361,21 @@ export function OverviewPage({
                         ) : (
                           <div
                             style={{
-                              fontSize: 9.5,
+                              fontSize: 10.5,
                               color: 'var(--ink-3)',
-                              paddingLeft: 5,
-                              lineHeight: '10px',
+                              paddingLeft: 6,
+                              lineHeight: '8px',
                             }}
                           >
-                            unlimited
+                            Unlimited
                           </div>
                         )}
                       </div>
                       <div className="num">
-                        <span style={{ color: 'var(--ink)' }}>{formatBytes(u.used)}</span> /{' '}
-                        {u.limit > 0 ? formatBytes(u.limit) : '∞'}
+                        <span style={{ color: 'var(--ink)', fontWeight: 500 }}>
+                          {formatBytes(u.used)}
+                        </span>{' '}
+                        / {u.limit > 0 ? formatBytes(u.limit) : '∞'}
                       </div>
                     </div>
                   );
@@ -359,13 +386,13 @@ export function OverviewPage({
 
           <div className="card col-6">
             <div className="card-head">
-              <h3>subscription access timeline</h3>
-              <span className="sub">latest {data.recentAccess.length} fetches</span>
+              <h3>Recent Subscription Fetches</h3>
+              <span className="sub">Latest {data.recentAccess.length} requests</span>
             </div>
             {data.recentAccess.length === 0 ? (
-              <div className="empty-box">no subscription downloads recorded yet since v2 boot</div>
+              <div className="empty-box">No subscription downloads recorded yet</div>
             ) : (
-              <div style={{ maxHeight: 360, overflowY: 'auto' }}>
+              <div style={{ maxHeight: 380, overflowY: 'auto' }}>
                 {data.recentAccess.slice(0, 20).map((ev) => (
                   <div key={ev.id} className="chg">
                     <div className="when">{formatTimeShort(ev.createdAt)}</div>
@@ -373,29 +400,30 @@ export function OverviewPage({
                       <i className={ev.statusCode >= 400 ? 'err' : ''} />
                     </div>
                     <div className="body">
-                      <div>
-                        <span style={{ color: 'var(--ink)', fontWeight: 600 }}>{ev.subName}</span>{' '}
-                        <span className="tag">{ev.format}</span>{' '}
+                      <div
+                        style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}
+                      >
+                        <span style={{ color: 'var(--ink)', fontWeight: 600 }}>{ev.subName}</span>
+                        <span className="tag">{ev.format}</span>
                         <span className={`tag ${ev.statusCode >= 400 ? 'critical' : 'good'}`}>
                           {ev.statusCode}
                         </span>
                         {ev.blockedReason && (
-                          <span className="tag critical" style={{ marginLeft: 4 }}>
-                            {ev.blockedReason}
-                          </span>
+                          <span className="tag critical">{ev.blockedReason}</span>
                         )}
                       </div>
                       <div
+                        className="mono"
                         style={{
-                          fontSize: 10,
+                          fontSize: 11.5,
                           color: 'var(--ink-3)',
-                          marginTop: 2,
+                          marginTop: 3,
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        {ev.clientIp || '·'} · {ev.userAgent || 'unknown client'}
+                        {ev.clientIp || '·'} · {ev.userAgent || 'Unknown client'}
                       </div>
                     </div>
                   </div>

@@ -48,13 +48,13 @@ export function NodesPage() {
     <div>
       <section className="sec">
         <div className="sec-head">
-          <span className="idx">01</span>
-          <h2>nodes, proxy groups & upstream providers</h2>
-          <div style={{ display: 'flex', gap: 4, marginLeft: 'auto' }}>
+          <h2>Nodes, Groups & Upstream Providers</h2>
+          <div style={{ display: 'flex', gap: 6, marginLeft: 'auto' }}>
             {(['nodes', 'groups', 'planes', 'settings'] as const).map((k) => (
               <button
                 key={k}
                 className="btn sm"
+                style={{ textTransform: 'capitalize' }}
                 aria-pressed={subTab === k}
                 onClick={() => setSubTab(k)}
               >
@@ -74,7 +74,7 @@ export function NodesPage() {
         {subTab === 'nodes' && (
           <div className="card">
             <div className="card-head">
-              <h3>proxy nodes</h3>
+              <h3>Proxy Nodes</h3>
               <span className="sub">
                 {nodes.filter((n) => n.enabled !== false).length} active / {nodes.length} total
               </span>

@@ -333,24 +333,25 @@ export function HostsPage({ isAdmin = true }: { isAdmin?: boolean }) {
     <div>
       <section className="sec">
         <div className="sec-head">
-          <span className="idx">01</span>
-          <h2>managed hosts · sing-box & clash api</h2>
-          <span className="note">{hosts.length} hosts configured</span>
+          <h2>Managed Hosts</h2>
+          <span className="note">
+            {hosts.length} hosts configured · direct sing-box & Clash API
+          </span>
           <button
             className="btn sm"
             onClick={async () => {
               await api.probeAllHosts();
               await load();
-              push('probed all hosts', 'good');
+              push('Probed all hosts', 'good');
             }}
           >
-            <Radio size={11} />
-            probe all
+            <Radio size={13} />
+            Probe All
           </button>
           {isAdmin && (
             <button className="btn primary sm" onClick={openCreate}>
-              <Plus size={11} />
-              add host
+              <Plus size={13} />
+              Add Host
             </button>
           )}
         </div>
@@ -376,23 +377,23 @@ export function HostsPage({ isAdmin = true }: { isAdmin?: boolean }) {
                     <span className="tag">{h.role}</span>
                     <div className="tools">
                       <button className="btn sm" onClick={() => void handleProbe(h)}>
-                        <Activity size={11} />
-                        probe
+                        <Activity size={12} />
+                        Probe
                       </button>
                       {h.controllerUrl && (
                         <button className="btn sm" onClick={() => void openInspector(h)}>
-                          <Server size={11} />
-                          api
+                          <Server size={12} />
+                          API
                         </button>
                       )}
                       {isAdmin && (
                         <>
                           <button className="btn primary sm" onClick={() => void openSetup(h)}>
-                            <Terminal size={11} />
-                            setup
+                            <Terminal size={12} />
+                            Setup
                           </button>
                           <button className="btn sm" onClick={() => openEdit(h)}>
-                            edit
+                            Edit
                           </button>
                           <button
                             className="btn danger sm"

@@ -221,10 +221,9 @@ export function SubscriptionsPage({ isAdmin = true }: { isAdmin?: boolean }) {
     <div>
       <section className="sec">
         <div className="sec-head">
-          <span className="idx">01</span>
-          <h2>subscriptions & user traffic control</h2>
+          <h2>Subscriptions & Traffic Quotas</h2>
           <span className="note">
-            {filteredSubs.length} / {subs.length} shown · Subscription-Userinfo header enabled
+            {filteredSubs.length} of {subs.length} shown · Subscription-Userinfo header enabled
           </span>
           <button
             className="btn sm"
@@ -239,18 +238,18 @@ export function SubscriptionsPage({ isAdmin = true }: { isAdmin?: boolean }) {
                 }
                 setBatchResults(map);
                 push(
-                  `dual-core batch check: ${res.passed}/${res.total} passed`,
+                  `Dual-core batch check: ${res.passed}/${res.total} passed`,
                   res.failed === 0 ? 'good' : 'critical',
                 );
               } catch (err) {
-                push(`batch validate failed: ${(err as Error).message}`, 'critical');
+                push(`Batch validate failed: ${(err as Error).message}`, 'critical');
               } finally {
                 setBatchValidating(false);
               }
             }}
           >
-            <CheckCircle2 size={11} />
-            {batchValidating ? 'validating all...' : 'validate all'}
+            <CheckCircle2 size={13} />
+            {batchValidating ? 'Validating All...' : 'Validate All'}
           </button>
           <button
             className="btn primary sm"
@@ -267,8 +266,8 @@ export function SubscriptionsPage({ isAdmin = true }: { isAdmin?: boolean }) {
               })
             }
           >
-            <Plus size={11} />
-            new subscription
+            <Plus size={13} />
+            New Subscription
           </button>
         </div>
 
@@ -278,14 +277,15 @@ export function SubscriptionsPage({ isAdmin = true }: { isAdmin?: boolean }) {
             display: 'flex',
             gap: 8,
             alignItems: 'center',
-            marginBottom: 12,
+            marginBottom: 14,
+            padding: '12px 16px',
             flexWrap: 'wrap',
           }}
         >
           <input
             className="input"
-            style={{ maxWidth: 240 }}
-            placeholder="filter by user name..."
+            style={{ maxWidth: 260 }}
+            placeholder="Search by user name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -293,6 +293,7 @@ export function SubscriptionsPage({ isAdmin = true }: { isAdmin?: boolean }) {
             <button
               key={k}
               className="btn sm"
+              style={{ textTransform: 'capitalize' }}
               aria-pressed={filter === k}
               onClick={() => setFilter(k)}
             >
@@ -306,12 +307,12 @@ export function SubscriptionsPage({ isAdmin = true }: { isAdmin?: boolean }) {
             <table className="data">
               <thead>
                 <tr>
-                  <th>user</th>
-                  <th>status</th>
-                  <th>template</th>
-                  <th>traffic quota</th>
-                  <th>last fetch</th>
-                  <th>actions</th>
+                  <th>User</th>
+                  <th>Status</th>
+                  <th>Template</th>
+                  <th>Traffic Quota</th>
+                  <th>Last Fetch</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>

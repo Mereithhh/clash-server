@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, Layers, LogOut, Menu, Network, Server, Shield, Users } from 'lucide-react';
+import {
+  Activity,
+  Layers,
+  LogOut,
+  Menu,
+  Moon,
+  Network,
+  Server,
+  Shield,
+  Sun,
+  Users,
+} from 'lucide-react';
 import { api } from './api/client';
+import { BrandMark } from './components/BrandMark';
 import { ToastProvider } from './components/ToastContext';
 import { LoginPage } from './pages/LoginPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -12,12 +24,12 @@ import { UsersAccessPage } from './pages/UsersAccessPage';
 import { PortalPage } from './pages/PortalPage';
 
 const NAV = [
-  { key: 'overview', idx: '01', label: 'overview', icon: Activity },
-  { key: 'hosts', idx: '02', label: 'hosts & api', icon: Server },
-  { key: 'subscriptions', idx: '03', label: 'subscriptions', icon: Users },
-  { key: 'config', idx: '04', label: 'config layers', icon: Layers },
-  { key: 'nodes', idx: '05', label: 'nodes & groups', icon: Network },
-  { key: 'access', idx: '06', label: 'users & access', icon: Shield },
+  { key: 'overview', label: 'Overview', icon: Activity },
+  { key: 'hosts', label: 'Hosts & API', icon: Server },
+  { key: 'subscriptions', label: 'Subscriptions', icon: Users },
+  { key: 'config', label: 'Config Layers', icon: Layers },
+  { key: 'nodes', label: 'Nodes & Groups', icon: Network },
+  { key: 'access', label: 'Users & Access', icon: Shield },
 ] as const;
 
 interface CurrentUser {
@@ -35,6 +47,14 @@ function Shell() {
   const [railOpen, setRailOpen] = useState(false);
   const [sseState, setSseState] = useState<'connected' | 'reconnecting'>('reconnecting');
   const [liveTick, setLiveTick] = useState(0);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    localStorage.getItem('pm_theme') === 'dark' ? 'dark' : 'light',
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('pm_theme', theme);
+  }, [theme]);
 
   const fetchMe = useCallback(async () => {
     if (!localStorage.getItem('token')) {
@@ -101,22 +121,14 @@ function Shell() {
 
   if (authLoading || !user) {
     return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
+      <div className="login-shell">
         <div className="empty-box" style={{ minWidth: 260 }}>
-          verifying session...
+          Verifying session...
         </div>
       </div>
     );
   }
 
-  // Dedicated isolated self-service portal for standard subscription users
   if (user.role === 'user') {
     return <PortalPage user={user} onSignOut={signOut} />;
   }
@@ -128,16 +140,14 @@ function Shell() {
   };
 
   const currentNav = NAV.find((n) => n.key === tab) || NAV[0];
+  const initial = (user.displayName || user.username || 'U').slice(0, 1);
 
   return (
     <div className="shell">
       <aside className={`rail ${railOpen ? 'open' : ''}`}>
         <div className="brand">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <rect x="1.5" y="1.5" width="13" height="13" stroke="#6aa7f4" strokeWidth="1.4" />
-            <path d="M4.5 8H11.5M8 4.5V11.5" stroke="#6aa7f4" strokeWidth="1.4" />
-          </svg>
-          <span className="brand-name">proxy-manager</span>
+          <BrandMark size={28} />
+          <span className="brand-name">Proxy Manager</span>
           <span className="brand-ver">v2</span>
         </div>
 
@@ -151,8 +161,7 @@ function Shell() {
                 aria-current={tab === item.key ? 'page' : undefined}
                 onClick={() => navigate(item.key)}
               >
-                <span className="nav-idx">{item.idx}</span>
-                <Icon size={13} strokeWidth={1.6} />
+                <Icon size={16} strokeWidth={1.8} />
                 <span>{item.label}</span>
               </button>
             );
@@ -160,31 +169,46 @@ function Shell() {
         </nav>
 
         <div className="rail-foot">
-          <div
-            className="mono"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              fontSize: 11,
-              padding: '2px 4px',
-            }}
-          >
-            <span style={{ color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {user.username}
-            </span>
-            <span className="tag accent" style={{ marginLeft: 'auto' }}>
-              {user.role}
-            </span>
+          <div className="user-chip">
+            <span className="user-avatar">{initial}</span>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div
+                style={{
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: 'var(--ink)',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {user.displayName || user.username}
+              </div>
+              <div style={{ fontSize: 11.5, color: 'var(--ink-3)', textTransform: 'capitalize' }}>
+                {user.role}
+              </div>
+            </div>
           </div>
-          <div className="sse-pill">
-            <span className={`dot ${sseState === 'connected' ? 'good' : 'warn'}`} />
-            <span>telemetry: {sseState}</span>
+
+          <div style={{ display: 'flex', gap: 6 }}>
+            <button
+              className="btn sm"
+              style={{ flex: 1, justifyContent: 'center' }}
+              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+              title="Toggle Light / Dark theme"
+            >
+              {theme === 'light' ? <Moon size={13} /> : <Sun size={13} />}
+              {theme === 'light' ? 'Dark' : 'Light'}
+            </button>
+            <button
+              className="btn sm"
+              style={{ flex: 1, justifyContent: 'center' }}
+              onClick={signOut}
+            >
+              <LogOut size={13} />
+              Sign out
+            </button>
           </div>
-          <button className="btn sm" style={{ justifyContent: 'center' }} onClick={signOut}>
-            <LogOut size={11} />
-            sign out
-          </button>
         </div>
       </aside>
 
@@ -195,13 +219,15 @@ function Shell() {
             onClick={() => setRailOpen((v) => !v)}
             aria-label="Toggle navigation"
           >
-            <Menu size={13} />
+            <Menu size={15} />
           </button>
-          <span className="topbar-title">
-            {currentNav.idx} / {currentNav.label}
-          </span>
+          <span className="topbar-title">{currentNav.label}</span>
           <div className="topbar-meta">
-            <span>clash / mihomo + sing-box 1.14</span>
+            <span className="tag">Clash / mihomo · sing-box 1.14</span>
+            <span className="sse-pill">
+              <span className={`dot ${sseState === 'connected' ? 'good' : 'warn'}`} />
+              <span>{sseState === 'connected' ? 'Live' : 'Reconnecting'}</span>
+            </span>
           </div>
         </header>
 

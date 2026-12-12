@@ -267,31 +267,30 @@ export function ConfigLayersPage() {
     <div>
       <section className="sec">
         <div className="sec-head">
-          <span className="idx">01</span>
-          <h2>layered configuration & route workbench</h2>
-          <div style={{ display: 'flex', gap: 4, marginLeft: 'auto' }}>
+          <h2>Layered Config & Route Workbench</h2>
+          <div style={{ display: 'flex', gap: 6, marginLeft: 'auto' }}>
             <button
               className="btn sm"
               aria-pressed={subTab === 'templates'}
               onClick={() => setSubTab('templates')}
             >
-              templates ({templates.length})
+              Templates ({templates.length})
             </button>
             <button
               className="btn sm"
               aria-pressed={subTab === 'layers'}
               onClick={() => setSubTab('layers')}
             >
-              <Layers size={11} />
-              reusable layers ({layers.length})
+              <Layers size={13} />
+              Reusable Layers ({layers.length})
             </button>
             <button
               className="btn sm"
               aria-pressed={subTab === 'simulator'}
               onClick={() => setSubTab('simulator')}
             >
-              <Play size={11} />
-              route simulator
+              <Play size={13} />
+              Route Simulator
             </button>
           </div>
         </div>
@@ -300,8 +299,8 @@ export function ConfigLayersPage() {
         {subTab === 'templates' && (
           <div className="card">
             <div className="card-head">
-              <h3>subscription templates</h3>
-              <span className="sub">supports legacy raw YAML & v2 layered inheritance</span>
+              <h3>Subscription Templates</h3>
+              <span className="sub">Supports legacy raw YAML & v2 layered inheritance</span>
               <div className="tools">
                 <button
                   className="btn primary sm"
@@ -323,8 +322,8 @@ export function ConfigLayersPage() {
                     })
                   }
                 >
-                  <Plus size={11} />
-                  new template
+                  <Plus size={13} />
+                  New Template
                 </button>
               </div>
             </div>
@@ -332,11 +331,11 @@ export function ConfigLayersPage() {
               <table className="data">
                 <thead>
                   <tr>
-                    <th>name</th>
-                    <th>mode</th>
-                    <th>base / auto group</th>
-                    <th>layers / description</th>
-                    <th>actions</th>
+                    <th>Name</th>
+                    <th>Mode</th>
+                    <th>Base / Auto Group</th>
+                    <th>Layers / Description</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -500,10 +499,10 @@ export function ConfigLayersPage() {
           <div className="grid-12">
             <div className="card col-5">
               <div className="card-head">
-                <h3>route anchor input</h3>
+                <h3>Route Test Input</h3>
               </div>
               <div className="field">
-                <label>target template</label>
+                <label>Target Template</label>
                 <select
                   className="select"
                   value={simTplId}
@@ -517,7 +516,7 @@ export function ConfigLayersPage() {
                 </select>
               </div>
               <div className="field">
-                <label>urls / domains / ips (one per line)</label>
+                <label>URLs, Domains or IPs (one per line)</label>
                 <textarea
                   className="textarea"
                   rows={8}
@@ -526,27 +525,27 @@ export function ConfigLayersPage() {
                 />
               </div>
               <button className="btn primary" onClick={() => void runSimulation()}>
-                <Play size={11} />
-                simulate routing
+                <Play size={13} />
+                Simulate Routing
               </button>
             </div>
 
             <div className="card col-7">
               <div className="card-head">
-                <h3>matched rules</h3>
-                <span className="sub">instant dry-run rule evaluation</span>
+                <h3>Matched Rules</h3>
+                <span className="sub">Instant dry-run rule evaluation</span>
               </div>
               {simResults.length === 0 ? (
-                <div className="empty-box">run simulation to inspect rule matches</div>
+                <div className="empty-box">Run simulation to inspect rule matches</div>
               ) : (
                 <div className="tbl-wrap">
                   <table className="data">
                     <thead>
                       <tr>
-                        <th>input</th>
-                        <th className="num">line</th>
-                        <th>matched rule</th>
-                        <th>target</th>
+                        <th>Input</th>
+                        <th className="num">Line</th>
+                        <th>Matched Rule</th>
+                        <th>Target</th>
                       </tr>
                     </thead>
                     <tbody>

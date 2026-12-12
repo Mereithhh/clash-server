@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { formatRateBps, formatTimeShort } from '../utils/format';
 
 export interface TrafficPoint {
@@ -8,12 +8,26 @@ export interface TrafficPoint {
   activeConnections: number;
 }
 
+function buildSmoothPath(pts: Array<{ x: number; y: number }>): string {
+  if (pts.length === 0) return '';
+  if (pts.length === 1) return `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+  let d = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i];
+    const p1 = pts[i + 1];
+    const midX = ((p0.x + p1.x) / 2).toFixed(1);
+    d += ` C${midX},${p0.y.toFixed(1)} ${midX},${p1.y.toFixed(1)} ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`;
+  }
+  return d;
+}
+
 export function TrafficChart({ points }: { points: TrafficPoint[] }) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const gradId = useId();
 
   const width = 820;
-  const height = 180;
-  const pad = { top: 14, right: 16, bottom: 24, left: 64 };
+  const height = 200;
+  const pad = { top: 14, right: 16, bottom: 26, left: 82 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -21,7 +35,6 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
     if (!points.length) {
       return { maxY: 1, downPath: '', upPath: '', downArea: '', coords: [] };
     }
-    // Use P97 cap with sensible floor so one spike doesn't flatten the chart
     const vals = points
       .flatMap((p) => [p.downloadRateBps || 0, p.uploadRateBps || 0])
       .sort((a, b) => a - b);
@@ -36,12 +49,8 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
       return { x, yDown, yUp, p };
     });
 
-    const dPath = cs
-      .map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.yDown.toFixed(1)}`)
-      .join(' ');
-    const uPath = cs
-      .map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.yUp.toFixed(1)}`)
-      .join(' ');
+    const dPath = buildSmoothPath(cs.map((c) => ({ x: c.x, y: c.yDown })));
+    const uPath = buildSmoothPath(cs.map((c) => ({ x: c.x, y: c.yUp })));
     const dArea =
       cs.length > 1
         ? `${dPath} L${cs[cs.length - 1].x.toFixed(1)},${pad.top + plotH} L${cs[0].x.toFixed(1)},${pad.top + plotH} Z`
@@ -53,8 +62,8 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
   if (!points.length) {
     return (
       <div className="empty-box">
-        no fleet telemetry samples yet — register a sing-box / mihomo host with controllerUrl or run
-        one-click setup
+        No telemetry samples yet — connect a sing-box or mihomo host to start streaming live
+        throughput.
       </div>
     );
   }
@@ -83,6 +92,13 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
           setHoverIdx(best);
         }}
       >
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--s3)" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="var(--s3)" stopOpacity="0.01" />
+          </linearGradient>
+        </defs>
+
         {yTicks.map((t) => {
           const y = pad.top + plotH * (1 - t);
           return (
@@ -92,16 +108,17 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
                 x2={width - pad.right}
                 y1={y}
                 y2={y}
-                stroke="rgba(240,250,255,0.09)"
+                stroke="var(--chart-grid)"
                 strokeWidth="1"
+                strokeDasharray={t === 0 ? undefined : '3 3'}
               />
               <text
-                x={pad.left - 8}
-                y={y + 3}
+                x={pad.left - 10}
+                y={y + 3.5}
                 textAnchor="end"
-                fill="#787a7d"
-                fontSize="9.5"
-                fontFamily="ui-monospace, monospace"
+                fill="var(--ink-3)"
+                fontSize="10.5"
+                fontFamily="var(--mono)"
               >
                 {formatRateBps(maxY * t)}
               </text>
@@ -109,9 +126,26 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
           );
         })}
 
-        {downArea && <path d={downArea} fill="rgba(25, 158, 112, 0.14)" />}
-        {downPath && <path d={downPath} fill="none" stroke="#199e70" strokeWidth="1.5" />}
-        {upPath && <path d={upPath} fill="none" stroke="#3987e5" strokeWidth="1.5" />}
+        {downArea && <path d={downArea} fill={`url(#${gradId})`} />}
+        {downPath && (
+          <path
+            d={downPath}
+            fill="none"
+            stroke="var(--s3)"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        )}
+        {upPath && (
+          <path
+            d={upPath}
+            fill="none"
+            stroke="var(--s1)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeOpacity="0.85"
+          />
+        )}
 
         {hovered && (
           <g>
@@ -120,11 +154,26 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
               x2={hovered.x}
               y1={pad.top}
               y2={pad.top + plotH}
-              stroke="rgba(240,250,255,0.30)"
+              stroke="var(--crosshair)"
               strokeWidth="1"
+              strokeDasharray="3 3"
             />
-            <circle cx={hovered.x} cy={hovered.yDown} r="3" fill="#199e70" />
-            <circle cx={hovered.x} cy={hovered.yUp} r="3" fill="#3987e5" />
+            <circle
+              cx={hovered.x}
+              cy={hovered.yDown}
+              r="4.5"
+              fill="var(--s3)"
+              stroke="var(--surface)"
+              strokeWidth="2"
+            />
+            <circle
+              cx={hovered.x}
+              cy={hovered.yUp}
+              r="4"
+              fill="var(--s1)"
+              stroke="var(--surface)"
+              strokeWidth="2"
+            />
           </g>
         )}
 
@@ -133,9 +182,9 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
             <text
               x={pad.left}
               y={height - 6}
-              fill="#787a7d"
-              fontSize="9.5"
-              fontFamily="ui-monospace, monospace"
+              fill="var(--ink-3)"
+              fontSize="10.5"
+              fontFamily="var(--mono)"
             >
               {formatTimeShort(coords[0].p.ts)}
             </text>
@@ -143,9 +192,9 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
               x={width - pad.right}
               y={height - 6}
               textAnchor="end"
-              fill="#787a7d"
-              fontSize="9.5"
-              fontFamily="ui-monospace, monospace"
+              fill="var(--ink-3)"
+              fontSize="10.5"
+              fontFamily="var(--mono)"
             >
               {formatTimeShort(coords[coords.length - 1].p.ts)}
             </text>
@@ -154,28 +203,28 @@ export function TrafficChart({ points }: { points: TrafficPoint[] }) {
       </svg>
 
       <div
-        className="mono"
         style={{
           display: 'flex',
           gap: 16,
-          fontSize: 10.5,
+          fontSize: 12,
           color: 'var(--ink-3)',
-          marginTop: 6,
+          marginTop: 8,
+          alignItems: 'center',
           flexWrap: 'wrap',
         }}
       >
-        <span>
-          <i className="dot" style={{ background: 'var(--s3)', marginRight: 5 }} />
-          download
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <i className="dot" style={{ background: 'var(--s3)' }} />
+          Download
         </span>
-        <span>
-          <i className="dot" style={{ background: 'var(--s1)', marginRight: 5 }} />
-          upload
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <i className="dot" style={{ background: 'var(--s1)' }} />
+          Upload
         </span>
-        <span style={{ marginLeft: 'auto', color: 'var(--ink-2)' }}>
+        <span className="mono" style={{ marginLeft: 'auto', color: 'var(--ink-2)', fontSize: 12 }}>
           {hovered
             ? `${formatTimeShort(hovered.p.ts)} · ↓ ${formatRateBps(hovered.p.downloadRateBps)} · ↑ ${formatRateBps(hovered.p.uploadRateBps)} · ${hovered.p.activeConnections} conns`
-            : `samples: ${points.length} · cap: ${formatRateBps(maxY)}`}
+            : `${points.length} samples · peak ${formatRateBps(maxY)}`}
         </span>
       </div>
     </div>

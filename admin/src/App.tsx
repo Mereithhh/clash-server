@@ -5,12 +5,10 @@ import {
   Layers,
   LogOut,
   Menu,
-  Moon,
   Network,
   Radio,
   Server,
   Shield,
-  Sun,
   Users,
 } from 'lucide-react';
 import { api } from './api/client';
@@ -28,7 +26,7 @@ import { UsersAccessPage } from './pages/UsersAccessPage';
 import { PortalPage } from './pages/PortalPage';
 
 const NAV = [
-  { key: 'overview', label: 'Node Map & HUD', short: 'Map', icon: Activity },
+  { key: 'overview', label: 'Overview', short: 'Home', icon: Activity },
   { key: 'lines', label: 'Lines & Uptime', short: 'Lines', icon: Radio },
   { key: 'plans', label: 'Plans & Codes', short: 'Plans', icon: Gift },
   { key: 'subscriptions', label: 'Subscriptions', short: 'Subs', icon: Users },
@@ -37,6 +35,15 @@ const NAV = [
   { key: 'nodes', label: 'Nodes & Groups', short: 'Nodes', icon: Network },
   { key: 'access', label: 'Users & Access', short: 'Access', icon: Shield },
 ] as const;
+
+const THEMES = [
+  { id: 'sunset', label: 'Sunset', swatch: 'linear-gradient(135deg, #ff7e5f, #feb47b)' },
+  { id: 'aurora', label: 'Aurora', swatch: 'linear-gradient(135deg, #10b981, #0ea5e9)' },
+  { id: 'twilight', label: 'Twilight', swatch: 'linear-gradient(135deg, #7f5af0, #e84393)' },
+  { id: 'dark', label: 'Midnight', swatch: 'linear-gradient(135deg, #272738, #121218)' },
+] as const;
+
+type ThemeId = (typeof THEMES)[number]['id'];
 
 interface CurrentUser {
   userId: string;
@@ -53,9 +60,10 @@ function Shell() {
   const [railOpen, setRailOpen] = useState(false);
   const [sseState, setSseState] = useState<'connected' | 'reconnecting'>('reconnecting');
   const [liveTick, setLiveTick] = useState(0);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    localStorage.getItem('pm_theme') === 'dark' ? 'dark' : 'light',
-  );
+  const [theme, setTheme] = useState<ThemeId>(() => {
+    const saved = localStorage.getItem('pm_theme');
+    return THEMES.some((t) => t.id === saved) ? (saved as ThemeId) : 'sunset';
+  });
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -129,8 +137,8 @@ function Shell() {
   if (authLoading || !user) {
     return (
       <div className="login-shell">
-        <div className="empty-box pixel" style={{ minWidth: 260 }}>
-          LOADING SAVE FILE...
+        <div className="empty-box" style={{ minWidth: 260 }}>
+          Verifying session...
         </div>
       </div>
     );
@@ -147,7 +155,7 @@ function Shell() {
   };
 
   const currentNav = NAV.find((n) => n.key === tab) || NAV[0];
-  const initial = (user.displayName || user.username || 'P').slice(0, 1);
+  const initial = (user.displayName || user.username || 'U').slice(0, 1);
 
   return (
     <div className="shell">
@@ -157,9 +165,9 @@ function Shell() {
       />
       <aside className={`rail ${railOpen ? 'open' : ''}`}>
         <div className="brand">
-          <BrandMark size={32} />
-          <span className="brand-name">PROXY MGR</span>
-          <span className="brand-ver">16B</span>
+          <BrandMark size={30} />
+          <span className="brand-name">Proxy Manager</span>
+          <span className="brand-ver">v2</span>
         </div>
 
         <nav className="nav-list" aria-label="Primary">
@@ -172,7 +180,7 @@ function Shell() {
                 aria-current={tab === item.key ? 'page' : undefined}
                 onClick={() => navigate(item.key)}
               >
-                <Icon size={15} strokeWidth={2.1} />
+                <Icon size={16} strokeWidth={1.8} />
                 <span>{item.label}</span>
               </button>
             );
@@ -180,13 +188,30 @@ function Shell() {
         </nav>
 
         <div className="rail-foot">
+          <div className="theme-bar" aria-label="Space theme">
+            <span className="lbl">Theme</span>
+            <div className="theme-dots">
+              {THEMES.map((t) => (
+                <button
+                  key={t.id}
+                  className="theme-dot"
+                  style={{ background: t.swatch }}
+                  title={t.label}
+                  aria-label={`${t.label} theme`}
+                  aria-pressed={theme === t.id}
+                  onClick={() => setTheme(t.id)}
+                />
+              ))}
+            </div>
+          </div>
+
           <div className="user-chip">
             <span className="user-avatar">{initial}</span>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div
                 style={{
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: 'var(--ink)',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -195,29 +220,18 @@ function Shell() {
               >
                 {user.displayName || user.username}
               </div>
-              <div className="pixel" style={{ fontSize: 9.5, color: 'var(--ink-3)' }}>
-                {user.role.toUpperCase()}
+              <div style={{ fontSize: 11.5, color: 'var(--ink-3)', textTransform: 'capitalize' }}>
+                {user.role}
               </div>
             </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: 6 }}>
             <button
               className="btn sm"
-              style={{ flex: 1, justifyContent: 'center' }}
-              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-              title="Switch Day Handheld / Night Arcade theme"
-            >
-              {theme === 'light' ? <Moon size={12} /> : <Sun size={12} />}
-              {theme === 'light' ? 'NIGHT' : 'DAY'}
-            </button>
-            <button
-              className="btn sm"
-              style={{ flex: 1, justifyContent: 'center' }}
+              style={{ padding: '5px 8px' }}
               onClick={signOut}
+              title="Sign out"
+              aria-label="Sign out"
             >
-              <LogOut size={12} />
-              EXIT
+              <LogOut size={13} />
             </button>
           </div>
         </div>
@@ -228,16 +242,16 @@ function Shell() {
           <button
             className="btn sm mobile-toggle"
             onClick={() => setRailOpen((v) => !v)}
-            aria-label="Toggle menu"
+            aria-label="Toggle navigation"
           >
-            <Menu size={14} />
+            <Menu size={15} />
           </button>
           <span className="topbar-title">{currentNav.label}</span>
           <div className="topbar-meta">
-            <span className="tag hide-mobile">CLASH · SING-BOX 1.14</span>
+            <span className="tag hide-mobile">Clash / mihomo · sing-box 1.14</span>
             <span className="sse-pill">
               <span className={`dot ${sseState === 'connected' ? 'good' : 'warn'}`} />
-              <span>{sseState === 'connected' ? 'LIVE' : 'SYNC'}</span>
+              <span>{sseState === 'connected' ? 'Live' : 'Syncing'}</span>
             </span>
           </div>
         </header>
@@ -254,7 +268,7 @@ function Shell() {
         </main>
       </div>
 
-      {/* Mobile Bottom Pixel Dock */}
+      {/* Floating Frosted Mobile Dock */}
       <nav className="mobile-dock" aria-label="Mobile navigation">
         {NAV.slice(0, 4).map((item) => {
           const Icon = item.icon;
@@ -265,7 +279,7 @@ function Shell() {
               aria-current={tab === item.key ? 'page' : undefined}
               onClick={() => navigate(item.key)}
             >
-              <Icon size={16} strokeWidth={2.2} />
+              <Icon size={17} strokeWidth={1.9} />
               <span>{item.short}</span>
             </button>
           );
@@ -275,7 +289,7 @@ function Shell() {
           aria-current={railOpen ? 'page' : undefined}
           onClick={() => setRailOpen((v) => !v)}
         >
-          <Menu size={16} strokeWidth={2.2} />
+          <Menu size={17} strokeWidth={1.9} />
           <span>More</span>
         </button>
       </nav>

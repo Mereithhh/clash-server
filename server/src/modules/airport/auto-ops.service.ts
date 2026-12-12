@@ -90,7 +90,7 @@ export class AutoOpsService implements OnModuleInit, OnModuleDestroy {
     const annCount = await this.announcementModel.countDocuments().exec();
     if (annCount === 0) {
       await this.announcementModel.create({
-        title: 'Welcome to Proxy Manager v2 Pixel Edition',
+        title: 'Welcome to Proxy Manager v2',
         content:
           'Auto-Ops topology & real-time uptime monitoring are active. Use your Redeem Code in the portal to activate or extend quota.',
         level: 'release',

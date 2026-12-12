@@ -2,9 +2,9 @@
 
 # Proxy Manager v2
 
-**A 16-Bit Pixel Network Arcade & Full-Stack Control Plane for Clash (mihomo) & sing-box**
+**A Warm, Arc-Inspired Full-Stack Control Center for Clash (mihomo) & sing-box**
 
-Live Pixel Node Topology · Auto-Ops Probing · Lines, Notices & Uptime · Plans & Redeem Codes · Dual-Core Verify · Mobile-Ready
+Live Luminous Node Topology · Auto-Ops Probing · Lines, Notices & Uptime · Plans & Redeem Codes · Dual-Core Verify · Mobile-Ready
 
 [中文](./README.md) · **English**
 
@@ -17,7 +17,7 @@ Live Pixel Node Topology · Auto-Ops Probing · Lines, Notices & Uptime · Plans
 
 <br />
 
-<img src="./docs/screenshots/overview.png" alt="Proxy Manager v2 — 16-Bit Pixel Topology & Fleet HUD (Day)" width="100%" />
+<img src="./docs/screenshots/overview.png" alt="Proxy Manager v2 — Arc-Inspired Overview & Live Node Topology" width="100%" />
 
 </div>
 
@@ -25,28 +25,28 @@ Live Pixel Node Topology · Auto-Ops Probing · Lines, Notices & Uptime · Plans
 
 ## Why Proxy Manager v2?
 
-Proxy infrastructure doesn't have to look like a gloomy 3 AM pager dashboard. **Proxy Manager v2** wraps **auto-ops fleet topology, airport-grade lines/announcements/uptime, commercial plans & redeem codes, and true dual-core Clash/sing-box subscription orchestration** in a joyful, mobile-first **16-Bit Pixel Arcade UI**:
+Proxy infrastructure doesn't have to look like a gloomy 3 AM pager dashboard. Crafted with the **Arc Browser design system (`nexu-io/open-design`)**—translucent floating panes over warm user-selectable mood gradients (`Sunset`, `Aurora`, `Twilight`, `Midnight`)—**Proxy Manager v2** unifies personal proxy control with ready-to-scale multi-user quotas:
 
-- **Interactive Pixel Node Topology + Auto-Ops Engine**: Automatically discovers linked VPS hosts & routers into a live `Clients → Core Hub → Relays → Egress` pixel circuit map with animated packet flow. Click any node to inspect CPU, memory, RTT latency, and a 30-slot pixel Uptime strip.
-- **Airport-Style Lines, Notice Board & Rolling Uptime**: Organize lines by region, tier (`IEPL` / `PRO` / `AI` / `HOME`), and billing multiplier (`0.5x` / `1.0x` / `1.5x`). Automated TCP & controller probes track `24h / 7d / 30d` uptime alongside pinned portal announcements.
-- **Personal Quota Management & Commercial Plans + Redeem Codes**: Define tiered plans (`Starter / Pro / VIP`), assign quotas directly, or batch-mint `PM-XXXX-XXXX-XXXX` redeem codes. Users claim codes in the self-service portal with atomic double-redeem protection.
+- **Interactive Luminous Node Topology + Auto-Ops Engine**: Automatically discovers linked VPS hosts & routers into a live `Clients → Proxy Manager → Relays → Egress` smooth Bezier flow map with animated light pulses. Click any node to inspect CPU, memory, latency, and a 30-day Uptime capsule strip.
+- **Airport-Style Lines, Notice Board & Rolling Uptime**: Organize lines by region, tier (`IEPL` / `PRO` / `AI` / `HOME`), and traffic multiplier (`0.5x` / `1.0x` / `1.5x`). Automated TCP & controller probes track `24h / 7d / 30d` uptime alongside pinned portal announcements.
+- **Personal Quota Management & Commercial Plans + Redeem Codes**: Define tiered plans (`Starter / Pro / VIP`), assign quotas directly, or batch-mint `PM-XXXX-XXXX-XXXX` redeem codes with atomic double-redeem protection.
 - **Direct sing-box & Clash API + 1-Click VPS Provisioning**: Bootstrap hosts over SSH or 1-click shell scripts with heartbeat telemetry and VPS-side per-user UUID sync (automatic revocation when over-quota or disabled).
 - **Layered Config Engine + Dual-Core Validation + 100% v1 Compatibility**: Reusable `Config Layers`, pre-deploy `Route Simulator`, native Clash YAML + `?format=singbox` (1.14) output, and 1-click fleet-wide `mihomo -t` + Go `clash2singbox` verification.
-- **Daylight Handheld & Night Arcade Themes + True Mobile Support**: Toggle between warm handheld paper and retro dark arcade in one click; mobile viewports feature a tactile 5-tab Pixel Bottom Dock and zero horizontal overflow.
+- **4 User-Selectable Arc Mood Themes + Floating Glass Mobile Dock**: Switch seamlessly between `Sunset`, `Aurora`, `Twilight`, and `Midnight`; mobile viewports feature a floating frosted glass bottom dock and 0px horizontal overflow.
 
 ---
 
 ## Visual Tour
 
-### 1. Night Arcade Mode & Live Pixel Topology
-Flip between `DAY` and `NIGHT` instantaneously—the Canvas 2D topology map dynamically adapts to theme CSS tokens.
+### 1. Midnight Dark Glass Mode & Live Node Topology
+Switch between 4 sidebar mood themes instantaneously—the Canvas 2D topology map adapts dynamically to theme tokens.
 
-<img src="./docs/screenshots/overview-night.png" alt="Night Arcade Mode & Live Pixel Topology" width="100%" />
+<img src="./docs/screenshots/overview-night.png" alt="Midnight Dark Glass Mode & Live Node Topology" width="100%" />
 
-### 2. Notice Board, Airport Lines & 30-Slot Pixel Uptime
+### 2. Notice Board, Airport Lines & 30-Slot Uptime
 Monitor every line's RTT latency, traffic multiplier, 24h/7d/30d uptime percentage, and publish pinned portal announcements.
 
-<img src="./docs/screenshots/lines-uptime.png" alt="Notice Board, Airport Lines & 30-Slot Pixel Uptime" width="100%" />
+<img src="./docs/screenshots/lines-uptime.png" alt="Notice Board, Lines & 30-Slot Uptime" width="100%" />
 
 ### 3. Commercial Plans & Redeem Codes Vault
 Create tiered quota plans, assign directly to subscriptions, or batch-mint single/multi-use redeem codes.
@@ -54,12 +54,12 @@ Create tiered quota plans, assign directly to subscriptions, or batch-mint singl
 <img src="./docs/screenshots/plans-codes.png" alt="Plans & Redeem Codes Vault" width="100%" />
 
 ### 4. Isolated User Self-Service Portal (`user` role)
-End users get a playful Player Portal with pinned notices, instant Redeem Code top-up, RPG segmented HP quota bars, 1-click Clash / sing-box links & QR codes, and live line uptime status.
+End users land in a calm, friendly personal space with pinned notices, instant Redeem Code top-up, quota bars, 1-click Clash / sing-box links & QR codes, and live line uptime status.
 
-<img src="./docs/screenshots/user-portal.png" alt="User Self-Service Player Portal" width="100%" />
+<img src="./docs/screenshots/user-portal.png" alt="User Self-Service Portal" width="100%" />
 
 ### 5. Mobile-First Experience (390px iPhone Verified — 0px Overflow)
-Sticky 5-button Pixel Bottom Dock for effortless one-hand fleet and portal management on phones.
+Floating frosted glass bottom dock for effortless one-hand fleet and portal management on phones.
 
 <p align="center">
   <img src="./docs/screenshots/mobile-admin.png" alt="Mobile Admin HUD & Bottom Dock" width="44%" />

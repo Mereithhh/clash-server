@@ -30,8 +30,8 @@ export class CommerceService implements OnModuleInit {
     if (count === 0) {
       await this.planModel.insertMany([
         {
-          name: 'Starter Pixel',
-          slug: 'starter-pixel',
+          name: 'Starter',
+          slug: 'starter',
           badge: 'starter',
           description: 'Lightweight personal plan for daily browsing, messaging and docs.',
           priceCents: 1500,
@@ -46,8 +46,8 @@ export class CommerceService implements OnModuleInit {
           sortOrder: 10,
         },
         {
-          name: 'Pro Arcade',
-          slug: 'pro-arcade',
+          name: 'Pro',
+          slug: 'pro',
           badge: 'pro',
           description: 'Low-latency SG/JP/HK lines with dedicated AI routing and higher speed cap.',
           priceCents: 3500,
@@ -62,8 +62,8 @@ export class CommerceService implements OnModuleInit {
           sortOrder: 20,
         },
         {
-          name: 'VIP Boss',
-          slug: 'vip-boss',
+          name: 'VIP Unlimited',
+          slug: 'vip-unlimited',
           badge: 'vip',
           description:
             'Full IEPL + AI + streaming access with 1 TB monthly quota and priority support.',

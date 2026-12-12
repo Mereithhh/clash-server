@@ -199,16 +199,16 @@ export function OverviewPage({
       {/* KPI HUD */}
       <section className="sec">
         <div className="sec-head">
-          <h2>Fleet HUD</h2>
+          <h2>Fleet Overview</h2>
           <span className="note">
             Uptime {formatUptime(data.uptimeSec)} · Updated {formatTimeShort(data.ts)}
           </span>
           <button className="btn primary sm" onClick={handleAutoOpsSync} disabled={syncing}>
-            <Zap size={12} />
-            {syncing ? 'Auto-Ops Running...' : 'Auto-Ops Sync'}
+            <Zap size={13} />
+            {syncing ? 'Syncing...' : 'Auto-Ops Sync'}
           </button>
           <button className="btn sm" onClick={() => void load()}>
-            <RefreshCw size={12} />
+            <RefreshCw size={13} />
             Refresh
           </button>
         </div>
@@ -280,13 +280,15 @@ export function OverviewPage({
         </div>
       </section>
 
-      {/* Interactive 16-Bit Pixel Topology Map */}
+      {/* Interactive Live Node Topology Map */}
       <section className="sec">
         <div className="sec-head">
-          <h2>Live Pixel Node Topology</h2>
-          <span className="note">Click any node to inspect live CPU, RTT &amp; 30-slot Uptime</span>
+          <h2>Live Node Topology</h2>
+          <span className="note">
+            Click any node to inspect live CPU, latency &amp; 30-day Uptime
+          </span>
           <button className="btn sm" onClick={() => onNavigate('hosts')}>
-            <Network size={12} />
+            <Network size={13} />
             Hosts &amp; API
           </button>
         </div>
@@ -373,7 +375,7 @@ export function OverviewPage({
         <div className="grid-12">
           <div className="card col-6">
             <div className="card-head">
-              <h3>Quota HP Bars</h3>
+              <h3>User Quota Utilization</h3>
               <span className="sub">Top {Math.min(10, data.userQuotas.length)} users</span>
               <div className="tools">
                 <button className="btn sm" onClick={() => onNavigate('plans')}>
@@ -391,7 +393,7 @@ export function OverviewPage({
                 <div className="caphead">
                   <div>User</div>
                   <div>Status</div>
-                  <div>HP / Quota</div>
+                  <div>Usage</div>
                   <div className="num">Used / Cap</div>
                 </div>
                 {data.userQuotas.slice(0, 10).map((u) => {

@@ -85,8 +85,8 @@ export function PortalPage({
   const toggleTheme = () => {
     const next = theme === 'light' ? 'dark' : 'light';
     setTheme(next);
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem('pm_theme', next);
+    document.documentElement.dataset.theme = next === 'dark' ? 'dark' : 'sunset';
+    localStorage.setItem('pm_theme', next === 'dark' ? 'dark' : 'sunset');
   };
 
   const load = useCallback(async () => {
@@ -164,19 +164,19 @@ export function PortalPage({
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <header className="topbar">
         <BrandMark size={28} />
-        <span className="topbar-title">PROXY MANAGER</span>
-        <span className="tag accent hide-mobile">PLAYER PORTAL</span>
+        <span className="topbar-title">Proxy Manager</span>
+        <span className="tag accent hide-mobile">My Space</span>
         <div className="topbar-meta">
-          <span className="tag good hide-mobile">UPTIME {summary?.overallUptime24h ?? 100}%</span>
+          <span className="tag good hide-mobile">Uptime {summary?.overallUptime24h ?? 100}%</span>
           <button className="btn sm" onClick={toggleTheme} aria-label="Toggle theme">
-            {theme === 'light' ? <Moon size={12} /> : <Sun size={12} />}
+            {theme === 'light' ? <Moon size={13} /> : <Sun size={13} />}
           </button>
           <button className="btn sm" onClick={() => setPwOpen(true)}>
-            <KeyRound size={12} />
+            <KeyRound size={13} />
             <span className="hide-mobile">Password</span>
           </button>
           <button className="btn sm" onClick={onSignOut}>
-            <LogOut size={12} />
+            <LogOut size={13} />
             <span className="hide-mobile">Sign out</span>
           </button>
         </div>
@@ -250,7 +250,7 @@ export function PortalPage({
         {/* My Subscriptions */}
         <section className="sec">
           <div className="sec-head">
-            <h2>My Subscriptions &amp; HP Quota</h2>
+            <h2>My Subscriptions &amp; Quota</h2>
             <span className="note">{subs.length} active profile(s)</span>
             <button className="btn sm" onClick={() => void load()}>
               <RefreshCw size={12} />

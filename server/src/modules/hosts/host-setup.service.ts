@@ -361,6 +361,53 @@ echo "DONE: Host ${host.name} adopted cleanly (existing sing-box/realm configs u
     });
     const configJson = JSON.stringify(configObj, null, 2);
 
+    const localDecoyStep =
+      sc.protocol === 'vless-reality'
+        ? `
+# Guard against sing-box 1.14+ REALITY padding: -4 with Go/Caddy decoy servers (which omit TLS 1.3 server_name ack):
+# If the decoy SNI cert is managed locally by Caddy, terminate REALITY handshake via loopback OpenSSL nginx on 127.0.0.1:18444.
+CADDY_CERT="/var/lib/caddy/.local/share/caddy/certificates/acme-v02.api.letsencrypt.org-directory/${sc.sni}/${sc.sni}.crt"
+CADDY_KEY="/var/lib/caddy/.local/share/caddy/certificates/acme-v02.api.letsencrypt.org-directory/${sc.sni}/${sc.sni}.key"
+if [[ -f "$CADDY_CERT" && -f "$CADDY_KEY" ]]; then
+  echo "Detected local Caddy decoy cert for ${sc.sni}; configuring OpenSSL loopback decoy on 127.0.0.1:18444..."
+  if ! command -v nginx >/dev/null 2>&1; then
+    DEBIAN_FRONTEND=noninteractive apt-get update -qq 2>/dev/null || true
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nginx-light >/dev/null 2>&1 || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nginx >/dev/null 2>&1 || true
+    rm -f /etc/nginx/sites-enabled/default
+  fi
+  if command -v nginx >/dev/null 2>&1; then
+    if ss -tlnp 2>/dev/null | grep -q 'caddy' && [[ -L /etc/nginx/sites-enabled/default ]]; then
+      rm -f /etc/nginx/sites-enabled/default
+    fi
+    cat >/etc/nginx/conf.d/reality-decoy.conf <<'NGINX'
+server {
+    listen 127.0.0.1:18444 ssl http2;
+    server_name ${sc.sni};
+
+    ssl_certificate /var/lib/caddy/.local/share/caddy/certificates/acme-v02.api.letsencrypt.org-directory/${sc.sni}/${sc.sni}.crt;
+    ssl_certificate_key /var/lib/caddy/.local/share/caddy/certificates/acme-v02.api.letsencrypt.org-directory/${sc.sni}/${sc.sni}.key;
+    ssl_protocols TLSv1.3;
+
+    root /www/masq;
+    index index.html;
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+NGINX
+    if nginx -t >/dev/null 2>&1; then
+      systemctl enable --now nginx >/dev/null 2>&1 || true
+      systemctl reload nginx >/dev/null 2>&1 || true
+      printf '17 4 * * 1 root systemctl reload nginx >/dev/null 2>&1\\n' >/etc/cron.d/nginx-cert-reload
+      chmod 644 /etc/cron.d/nginx-cert-reload
+      if command -v jq >/dev/null 2>&1; then
+        jq '(.inbounds[] | select(.type=="vless" and .tls.reality.enabled==true) | .tls.reality.handshake) = {"server": "127.0.0.1", "server_port": 18444}' /etc/sing-box/config.json >/tmp/sb-decoy.json && mv /tmp/sb-decoy.json /etc/sing-box/config.json && chmod 600 /etc/sing-box/config.json
+      fi
+    fi
+  fi
+fi`
+        : '';
+
     const hy2CertStep =
       sc.protocol === 'hysteria2'
         ? `if [[ ! -f /etc/sing-box/hy2.crt ]]; then
@@ -450,6 +497,7 @@ cat >/etc/sing-box/config.json <<JSON
 ${configJson}
 JSON
 chmod 600 /etc/sing-box/config.json
+${localDecoyStep}
 sing-box check -c /etc/sing-box/config.json
 
 echo "[5/6] Installing systemd service & telemetry/auto-ops heartbeat..."

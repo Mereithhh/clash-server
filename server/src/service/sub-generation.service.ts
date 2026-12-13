@@ -45,12 +45,18 @@ export class SubGenerationService {
     private readonly configLayersService: ConfigLayersService,
   ) {}
 
-  private buildUserInfoHeader(sub: Sub): string {
+  private buildUserInfoHeader(sub: Sub): string | undefined {
     const upload = Math.max(0, Math.floor(sub.trafficUsedUpload || 0));
     const download = Math.max(0, Math.floor(sub.trafficUsedDownload || 0));
     const total = Math.max(0, Math.floor(sub.trafficLimitBytes || 0));
     const expire = sub.expireAt ? Math.floor(new Date(sub.expireAt).getTime() / 1000) : 0;
-    return `upload=${upload}; download=${download}; total=${total}; expire=${expire}`;
+    if (total === 0 && expire === 0) {
+      return undefined;
+    }
+    const parts = [`upload=${upload}`, `download=${download}`];
+    if (total > 0) parts.push(`total=${total}`);
+    if (expire > 0) parts.push(`expire=${expire}`);
+    return parts.join('; ');
   }
 
   private checkSubQuota(sub: Sub): { allowed: boolean; reason?: string } {
